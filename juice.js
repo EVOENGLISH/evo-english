@@ -88,6 +88,14 @@
   "html:not([data-tema=\"dark\"]) .av-run .es2{color:#5B6B85!important}",
   "html:not([data-tema=\"dark\"]) .av-run .rw-bubble,html:not([data-tema=\"dark\"]) .av-run .av-frase{background:#fff!important;color:#0B1B33!important;border:2px solid #D3E0F4!important;box-shadow:0 4px 0 #D3E0F4}",
 
+  /* PRONUNCIACION POR PALABRA */
+  ".pw{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px;font-size:18px;font-weight:800}",
+  ".pw span{padding:6px 12px;border-radius:12px;border:2px solid;border-bottom-width:4px}",
+  ".pwo{background:#D8F5E5;border-color:#12A85F;color:#0B5A33}",
+  ".pwn{background:#FFE3E3;border-color:#E5484D;color:#8A1C20}",
+  "html[data-tema=\"dark\"] .pwo{background:#12372A;color:#8BF0BC}",
+  "html[data-tema=\"dark\"] .pwn{background:#40191D;color:#FFB3B6}",
+
   /* TARJETAS Y HERRAMIENTAS QUE SE TOCAN */
   ".card[data-href],.tool,button.card{transition:transform .1s ease-out,box-shadow .1s ease-out;-webkit-tap-highlight-color:transparent}",
   ".card[data-href]:active,.tool:active,button.card:active{transform:translateY(3px) scale(.99)}",

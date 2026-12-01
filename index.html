@@ -2898,7 +2898,8 @@ function stepHTML(s,fresh){var h='<span class="stag"'+stagStyle(s.t)+'>'+(s.tag|
  else if(s.t=="speak"){var mc=RUN.mic;
   h+='<h2 class="q">Di esto en voz alta</h2><div class="bigp">'+T(s.say)+'</div><p>'+sbtn(s.say)+'<button class="sb2 sl" data-a="say" data-s="'+esc(T(s.say))+'" data-r=".6">Lento</button></p><p class="es2">'+T(s.es)+'</p>'+(s.tip?'<div class="note">'+ic("mic",18)+'<span>'+T(s.tip)+'</span></div>':"")
   +'<div class="micwrap"><button class="micbtn'+(mc&&mc.listening?" rec":"")+'" data-a="mic"'+""+' aria-label="Grabar tu pronunciación">'+ic("mic",28)+'</button><span class="micl">'+(mc&&mc.listening?"Escuchando… toca de nuevo para terminar":"Toca el micrófono, habla y toca otra vez para terminar")+'</span></div>'+micInfo(mc)
-  +(mc&&mc.pct!=null?'<div class="fb '+(mc.pct>=80?"ok":mc.pct>=50?"try":"no")+'"><b>'+(mc.pct>=80?"¡"+mc.pct+"% de precisión! Excelente pronunciación.":mc.pct>=50?mc.pct+"% de precisión. Vas bien, sigue practicando.":mc.pct+"% de precisión. Intenta de nuevo.")+'</b><small>Se entendió: “'+esc(mc.transcript)+'”'+(mc.demo?" · modo de prueba, sin usar tu micrófono":"")+'</small></div>':"");}
+  +(mc&&mc.pct!=null?'<div class="fb '+(mc.pct>=80?"ok":mc.pct>=50?"try":"no")+'"><b>'+(mc.pct>=80?"¡"+mc.pct+"% de precisión! Excelente pronunciación.":mc.pct>=50?mc.pct+"% de precisión. Vas bien, sigue practicando.":mc.pct+"% de precisión. Intenta de nuevo.")+'</b><small>Se entendió: “'+esc(mc.transcript)+'”'+(mc.demo?" · modo de prueba, sin usar tu micrófono":"")+'</small></div>'+(mc.demo?"":micWords(T(s.say),mc.transcript)):"")
+  +(RUN.gate?'<div class="fb try" style="margin-top:10px"><b>'+esc(RUN.gate)+'</b></div>':"");}
  else if(s.t=="situation"){var si=RUN.sit||{picked:null};
   h+='<h2>'+ic("users",20)+' Situation</h2><p class="goal">'+T(s.intro)+'</p>'+bub(s.start,1)
   +(si.picked==null?s.branches.map(function(br,i){return opBtn("branch",i,T(br.opt),"",fresh)}).join(""):
@@ -3013,6 +3014,29 @@ function recFlow(ctx){
   onText:function(t){MICREC=null;ctx.setResult(accPct(ctx.target,t),t,false)},
   onError:function(m){MICREC=null;ctx.setError(m)}});
  MICREC={__stop:function(){ctl.stop()}};ctx.setListening(true)}
+/* Pronunciación por palabra: marca cada palabra de la frase como bien o por repetir, y da un consejo de sonido para errores típicos del español */
+function pronWords(target,heard){var tw=String(target).split(/\s+/).filter(Boolean),tn=tw.map(norm),hn=norm(heard||"").split(" ").filter(Boolean),m=tn.length,n=hn.length,dp=[],i,j;
+ for(i=0;i<=m;i++)dp.push(new Array(n+1).fill(0));
+ for(i=1;i<=m;i++)for(j=1;j<=n;j++)dp[i][j]=(tn[i-1]&&tn[i-1]==hn[j-1])?dp[i-1][j-1]+1:Math.max(dp[i-1][j],dp[i][j-1]);
+ var ok=new Array(m).fill(false);i=m;j=n;
+ while(i>0&&j>0){if(tn[i-1]&&tn[i-1]==hn[j-1]){ok[i-1]=true;i--;j--}else if(dp[i-1][j]>=dp[i][j-1])i--;else j--}
+ return tw.map(function(w,k){return{w:w,ok:!tn[k]||ok[k]}})}
+function pronTip(w){var x=norm(w);
+ if(/th/.test(x))return "TH: saca la punta de la lengua entre los dientes y sopla suave. No es ni D ni T.";
+ if(/^v|[aeiou]v/.test(x))return "V: apoya los dientes de arriba en el labio de abajo y haz vibrar. No es B.";
+ if(/sh/.test(x))return "SH: como cuando pides silencio, “shhh”, con los labios redondeados.";
+ if(/^s[ptkcm]/.test(x))return "Empieza con S sin vocal antes: “school”, no “eschool”.";
+ if(/^h/.test(x)&&!/^h(our|onest|eir)/.test(x))return "H: es un soplido suave de aire, como empañar un vidrio. No es la J del español.";
+ if(/^j/.test(x))return "J: suena como una CH suave y con voz (“yei”), no como la J española.";
+ if(/ed$/.test(x)&&x.length>4)return "Final -ed: suena como T o D al final, no como “ed”.";
+ if(/^(sit|ship|live|fill|this|big|him|his|it|is|in|if|did|bit|kid|him)$/.test(x))return "I corta: más breve y relajada que la “i” del español, casi entre “i” y “e”.";
+ if(/(ee|ea)/.test(x))return "EE: sonido “i” largo, estira la sonrisa un poco más.";
+ return ""}
+function micWords(target,heard){if(!heard)return"";var ws=pronWords(target,heard),bad=ws.filter(function(x){return!x.ok});
+ var h='<div class="pw" aria-label="Resultado por palabra">'+ws.map(function(x){return '<span class="'+(x.ok?"pwo":"pwn")+'">'+esc(x.w)+'</span>'}).join(" ")+'</div>';
+ if(bad.length){var tips=[],seen={};bad.forEach(function(x){var t=pronTip(x.w);if(t&&!seen[t]&&tips.length<2){seen[t]=1;tips.push(t)}});
+  h+='<div class="note pwt">'+ic("mic",18)+'<span><b>Repite: '+bad.map(function(x){return esc(x.w.replace(/[^A-Za-z\u2019\']/g,""))}).join(", ")+'.</b>'+(tips.length?' '+tips.map(esc).join(' '):'')+'</span></div>'}
+ return h}
 function micInfo(mc){if(!mc)return"";
  if(mc.listening)return '<div class="note" style="margin-top:10px">'+ic("mic",18)+'<span>'+(mc.live?"“"+esc(mc.live)+"”":"Te escucho… di la frase en inglés.")+'</span></div>';
  if(mc.err)return '<div class="fb no" style="margin-top:10px"><b>'+esc(mc.err)+'</b></div>';
@@ -3046,7 +3070,7 @@ function startMicWith(ctx){MICCTX=ctx;
  try{rec.start()}catch(_){MICREC=null;fin();ctx.setError(micMsg("audio-capture"))}}
 function micFeedback(pct){return pct>=80?["Excellent!","Great pronunciation!","Nice job!"][pct%3]:"Keep practicing."}
 function startMic(s){if(RUN&&s&&s.t=="speak"){
-  startMicWith({target:s.say,setLive:function(t){if(RUN.mic){RUN.mic.live=t;drawRun()}},setError:function(m){RUN.mic={listening:false,pct:null,transcript:null,err:m};drawRun()},setListening:function(v){RUN.mic={listening:v,pct:null,transcript:null,err:null};drawRun()},setResult:function(pct,t,demo){RUN.mic={listening:false,pct:pct,transcript:t,demo:demo,err:null};RUN.say=micFeedback(pct);if(pct>=80)setTimeout(wolfReact,80);drawRun()}});return}
+  startMicWith({target:T(s.say),setLive:function(t){if(RUN.mic){RUN.mic.live=t;drawRun()}},setError:function(m){RUN.sp=(RUN.sp||0)+1;RUN.mic={listening:false,pct:null,transcript:null,err:m};drawRun()},setListening:function(v){RUN.gate=null;RUN.mic={listening:v,pct:null,transcript:null,err:null};drawRun()},setResult:function(pct,t,demo){RUN.sp=(RUN.sp||0)+1;RUN.mic={listening:false,pct:pct,transcript:t,demo:demo,err:null};RUN.say=micFeedback(pct);if(pct>=80)setTimeout(wolfReact,80);drawRun()}});return}
  if(PRACT&&PRACT.mode=="speaking"){var it=PRACT.pool[PRACT.i];
   startMicWith({target:it.en,setLive:function(t){if(PRACT.mic){PRACT.mic.live=t;drawPractice()}},setError:function(m){PRACT.mic={listening:false,pct:null,transcript:null,err:m};drawPractice()},setListening:function(v){PRACT.mic={listening:v,pct:null,transcript:null};drawPractice()},setResult:function(pct,t,demo){PRACT.mic={listening:false,pct:pct,transcript:t,demo:demo};if(pct>=80)setTimeout(wolfReact,80);drawPractice()}})}}
 /* estadoEvoActual(): deriva el estado emocional de Evo ('welcome' |
@@ -3123,11 +3147,15 @@ function triviaAction(s){var tv=RUN.tv;if(!tv)return;var q=s.qs[tv.i];
 function readingAction(s){var rd=RUN.rd;if(!rd)return;var q=s.qs[rd.i];
  if(rd.res==null){if(rd.sel==null)return;var ok=rd.sel==q.a;rd.res=ok?"ok":"no";if(ok){rd.ok++;RUN.say=["Nice work!","You're getting better.","That's it!"][rd.ok%3]}else RUN.say="Keep going.";if(ok){sfxOk();RetoEngine.celebrar()}else sfxNo();drawRun();return}
  if(rd.i<s.qs.length-1){rd.i++;rd.sel=null;rd.res=null;RUN.say=null;drawRun()}else nextStep()}
-function nextStep(){RUN.k++;RUN.att=0;RUN.res=null;RUN.sel=null;RUN.ans=[];RUN.say=null;RUN.mic=null;RUN.sit=null;RUN.wr=null;RUN.rd=null;RUN.fm=null;
+function nextStep(){RUN.k++;RUN.att=0;RUN.res=null;RUN.sel=null;RUN.ans=[];RUN.say=null;RUN.mic=null;RUN.sp=0;RUN.gate=null;RUN.sit=null;RUN.wr=null;RUN.rd=null;RUN.fm=null;
  if(RUN.k>=RUN.L.c.length){var id=pkey(RUN.lv||"A1",RUN.u,RUN.i),f=!PROG.done[id];PROG.done[id]=true;RUN.first=f;RUN.gain=f?25:5;addXP(RUN.gain);RetoEngine.vibrar();setTimeout(wolfReact,80)}
  else if(cs().wolf)RUN.say=cs().wolf;
  drawRun();window.scrollTo(0,0)}
-function mainAction(){var s=cs();if(s.t=="trivia"){triviaAction(s);return}
+function mainAction(){var s=cs();
+ if(s.t=="speak"){var mc0=RUN.mic,hablo=mc0&&mc0.pct!=null&&mc0.pct>=70;
+  if(!hablo&&(RUN.sp||0)<3){RUN.gate=(mc0&&mc0.pct!=null)?"Casi. Repite la frase hasta llegar a 70 % o más. Fíjate en las palabras marcadas.":"Primero toca el micrófono y di la frase en voz alta.";drawRun();return}
+  nextStep();return}
+ if(s.t=="trivia"){triviaAction(s);return}
  if(s.t=="reading"){readingAction(s);return}
  if(s.t=="write"){if(!RUN.wr)RUN.wr={phase:0,text:""};if(RUN.wr.phase==0){RUN.wr.phase=1;drawRun();return}nextStep();return}
  if(s.t=="form"){if(!RUN.fm)RUN.fm={phase:0,vals:{}};if(RUN.fm.phase==0){RUN.fm.phase=1;drawRun();return}nextStep();return}
@@ -3926,7 +3954,7 @@ function pracListen(it,n){var lv=PRACT.level||"all",tabs='<div class="sug" style
  +'</div>'+pracNav()}
 function pracSpeak(it,n){var mc=PRACT.mic;var estadoEvo=(mc&&mc.pct!=null)?(mc.pct>=80?"success":"error"):"question";return pracHead(n)+RetoEngine.wolfDialogo("Repite conmigo:",estadoEvo)+'<div class="card rcard" style="border-top:4px solid #B23A6B"><span class="stag" style="background:#B23A6B1a;color:#B23A6B">Speaking</span><h2 class="q" style="margin-top:18px">Di esto en voz alta</h2><div class="bigp">'+esc(it.en)+'</div><p>'+sbtn(it.en)+'</p><p class="es2">'+esc(it.es)+'</p>'
  +'<div class="micwrap"><button class="micbtn'+(mc&&mc.listening?" rec":"")+'" data-a="mic"'+""+' aria-label="Grabar tu pronunciación">'+ic("mic",28)+'</button><span class="micl">'+(mc&&mc.listening?"Escuchando… toca de nuevo para terminar":"Toca el micrófono, habla y toca otra vez para terminar")+'</span></div>'+micInfo(mc)
- +(mc&&mc.pct!=null?'<div class="fb '+(mc.pct>=80?"ok":mc.pct>=50?"try":"no")+'"><b>'+(mc.pct>=80?"¡"+mc.pct+"% de precisión! Excelente.":mc.pct+"% de precisión. Sigue practicando.")+'</b><small>Se entendió: “'+esc(mc.transcript)+'”'+(mc.demo?" · modo de prueba":"")+'</small></div>':"")+'</div>'+pracNav()}
+ +(mc&&mc.pct!=null?'<div class="fb '+(mc.pct>=80?"ok":mc.pct>=50?"try":"no")+'"><b>'+(mc.pct>=80?"¡"+mc.pct+"% de precisión! Excelente.":mc.pct+"% de precisión. Sigue practicando.")+'</b><small>Se entendió: “'+esc(mc.transcript)+'”'+(mc.demo?" · modo de prueba":"")+'</small></div>'+(mc.demo?"":micWords(it.en,mc.transcript)):"")+'</div>'+pracNav()}
 function drawPractice(){var el=$("prac");if(el)el.innerHTML=pracInner()}
 function reviewView(){var t=todayStr(),fromToday=PROG.seen&&PROG.seen.date==t&&PROG.seen.items.length,items=fromToday?PROG.seen.items:shuffle(vocabPool()).slice(0,8);
  return crumbs([["Práctica","#/practica"],["Repaso del día"]])+'<div class="hero"><div><h1>Repaso del día</h1><p class="sub">'+(fromToday?"Palabras y frases que viste hoy en tus lecciones":"Aún no has estudiado hoy — aquí tienes un repaso general")+'</p></div></div>'
