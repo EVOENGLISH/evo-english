@@ -107,6 +107,17 @@
   "html[data-tema=\"dark\"] body:has(.cv-lvs) .cv-lv:not(.on){background:var(--s1)!important;color:var(--ink)!important;border-color:var(--line)!important}",
   "body:has(.cv-lvs) .cv-gnote a{color:#0066FF}",
 
+  /* REACCION DEL GUIA EN EL MENSAJE Y FOTOS */
+  ".rcard .fb{display:flex!important;align-items:center;gap:12px}",
+  ".jz-fbt{flex:1;min-width:0;font-size:16px;line-height:1.35}",
+  ".jz-fbt b{display:block;font-size:19px;margin-bottom:2px}",
+  ".jz-fbg{flex:none;width:64px;height:auto;order:-1;animation:jzJump .6s cubic-bezier(.2,1.5,.4,1) both}",
+  ".jz-fbg.jz-no,.jz-fbg.jz-try{animation:jzShake .5s both}",
+  ".dc{align-items:center}",
+  ".dimg,.simg{border-radius:16px;object-fit:cover;background:#E3ECFB;border:2px solid #D3E0F4}",
+  ".dimg{width:64px;height:64px;flex:none;margin-right:12px}",
+  ".simg{display:block;width:100%;max-height:200px;margin:0 0 14px}",
+
   /* TARJETAS Y HERRAMIENTAS QUE SE TOCAN */
   ".card[data-href],.tool,button.card{transition:transform .1s ease-out,box-shadow .1s ease-out;-webkit-tap-highlight-color:transparent}",
   ".card[data-href]:active,.tool:active,button.card:active{transform:translateY(3px) scale(.99)}",
@@ -343,10 +354,35 @@
   if (v) { if (b.getAttribute("data-jz") !== v) b.setAttribute("data-jz", v); }
   else if (b.hasAttribute("data-jz")) b.removeAttribute("data-jz");
  }
+
+ /* Reacción del guía dentro del mensaje de respuesta: cara, frase distinta cada vez y racha */
+ var OKS = ["¡Eso es!", "¡Perfecto!", "¡Muy bien!", "¡Así se hace!", "¡Excelente!", "¡Lo dominas!"],
+     NOS = ["Casi.", "Uy, casi.", "Esta se te escapó."], TRYS = ["Casi.", "Muy cerca.", "Ya casi."],
+     racha = 0, vistos = {};
+ function hash(t) { var h = 0; for (var i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) >>> 0; return h; }
+ function guiaFb() {
+  var f = document.querySelector(".rcard .fb"); if (!f || f.dataset.jz) return;
+  var tipo = f.classList.contains("ok") ? "ok" : f.classList.contains("no") ? "no" : f.classList.contains("try") ? "try" : ""; if (!tipo) return;
+  var rc = document.querySelector(".rc"), q = document.querySelector(".rcard h2, .rcard .q"),
+      key = (rc ? rc.textContent : "") + "|" + (q ? q.textContent : "") + "|" + tipo, h = hash(key);
+  f.dataset.jz = "1";
+  if (tipo !== "try" && !vistos[key]) { vistos[key] = 1; racha = tipo === "ok" ? racha + 1 : 0; }
+  var w = document.querySelector("img.wolf"), src = w ? (w.getAttribute("src") || "") : "", quien = /leva/i.test(src) ? "leva" : "evo";
+  var img = tipo === "ok" ? POSE[quien].ok : (tipo === "no" ? POSE[quien].bad : "assets/mascot/" + quien + "_thinking.png");
+  var b = f.querySelector("b");
+  if (b && tipo !== "no") b.textContent = tipo === "ok" ? (racha >= 5 ? "¡" + racha + " seguidas, imparable!" : racha >= 3 ? "¡" + racha + " seguidas!" : OKS[h % OKS.length]) : TRYS[h % TRYS.length];
+  else if (b && tipo === "no") b.textContent = NOS[h % NOS.length] + " " + b.textContent;
+  var t = document.createElement("div"); t.className = "jz-fbt";
+  while (f.firstChild) t.appendChild(f.firstChild);
+  var im = document.createElement("img"); im.className = "jz-fbg jz-" + tipo; im.alt = ""; im.src = img; im.setAttribute("width", "64");
+  im.onerror = function () { im.remove(); };
+  f.appendChild(im); f.appendChild(t);
+  setTimeout(function () { try { f.scrollIntoView({ block: "center", behavior: RM ? "auto" : "smooth" }); } catch (e) {} }, 140);
+ }
  function iniciar() {
   css();
   var mo = new MutationObserver(function (list) {
-   colorBoton(); fondo();
+   colorBoton(); fondo(); guiaFb();
    for (var i = 0; i < list.length; i++) {
     var m = list[i];
     if (m.type === "attributes") { reactClass(m.target); }
@@ -365,6 +401,7 @@
   });
   /* las pantallas entran con movimiento solo al cambiar de sección, no en cada toque */
   addEventListener("hashchange", function () {
+   racha = 0; vistos = {};
    var a = document.getElementById("app"); if (!a || RM) return;
    a.classList.remove("jz-enter"); void a.offsetWidth; a.classList.add("jz-enter");
    setTimeout(function () { a.classList.remove("jz-enter"); }, 700);
