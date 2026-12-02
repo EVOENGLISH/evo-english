@@ -10,7 +10,7 @@
 /* Sube este número cuando cambie el contenido cacheado (index.html,
    íconos, manifest) para forzar a los dispositivos a bajar la versión
    nueva en el siguiente arranque. */
-var CACHE_VERSION = "evo-english-v80";
+var CACHE_VERSION = "evo-english-v82";
 var APP_SHELL = [
  "./",
  "./index.html",
@@ -22,6 +22,7 @@ var APP_SHELL = [
  "./estiloAdmin.css",
  "./panelAdmin.js",
  "./levo-chat.js",
+ "./guiadas.js",
  "./conversar.js",
  "./guias.js",
  "./legal.js",

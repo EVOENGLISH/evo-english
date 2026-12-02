@@ -109,7 +109,24 @@
    ".hub-big b{display:block;font:700 20px 'Space Grotesk',Arial,sans-serif;margin-bottom:2px}",
    ".hub-big small{display:block;font-size:14px;line-height:1.35;opacity:.92}",
    ".hub-big.free{background:linear-gradient(135deg,#12A85F,#0B7A5A);box-shadow:0 12px 26px rgba(18,168,95,.32)}",
-   ".hub-big.guided{background:linear-gradient(135deg,#5B4FD6,#8B5CF6);opacity:.75;cursor:default}",
+   ".hub-big.guided{background:linear-gradient(135deg,#5B4FD6,#8B5CF6);box-shadow:0 12px 26px rgba(91,79,214,.32);cursor:pointer}",
+   ".cv-lvs{display:flex;gap:8px;margin:6px 0 10px;flex-wrap:wrap}",
+   ".cv-lv{flex:1;min-width:48px;padding:12px 0;border-radius:14px;border:2px solid var(--line,#D3E4F7);border-bottom-width:4px;background:var(--s1,#fff);color:var(--ink,#0B2247);font:800 16px 'Space Grotesk',Arial,sans-serif;cursor:pointer}",
+   ".cv-lv.on{background:#0066FF;border-color:#0049B8;color:#fff}",
+   ".cv-gcount{margin:4px 0 12px;color:var(--mut,#516A8C);font-size:14px;font-weight:700}",
+   ".cv-glist{display:grid;gap:10px;margin-top:10px}",
+   ".cv-gl{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:14px 16px;border-radius:18px;border:2px solid var(--line,#D3E4F7);border-bottom-width:5px;background:var(--s1,#fff);color:var(--ink,#0B2247);font:inherit;cursor:pointer}",
+   ".cv-gl:active{transform:translateY(3px);border-bottom-width:2px}",
+   ".cv-gl .n{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:#E3ECFB;color:#0B3A8A;font:800 17px 'Space Grotesk',Arial,sans-serif}",
+   ".cv-gl b{display:block;font:700 17px 'Space Grotesk',Arial,sans-serif}",
+   ".cv-gl small{display:block;color:var(--mut,#516A8C);font-size:13.5px;line-height:1.35;margin-top:2px}",
+   ".cv-gl.ok{border-color:#12A85F}.cv-gl.ok .n{background:#D8F5E5;color:#0B7A43}",
+   ".cv-gl.sorp{background:linear-gradient(135deg,#FFB020,#F77F00);border-color:#D98300;color:#3A2200}.cv-gl.sorp small{color:#4A2B00}.cv-gl.sorp .n{background:rgba(255,255,255,.55);color:#3A2200}",
+   ".cv-gnote{margin:16px 0 4px;color:var(--mut,#516A8C);font-size:13px;text-align:center}",
+   ".cv-prog{position:absolute;left:14px;right:14px;bottom:50px;z-index:6;color:#fff;font:700 13px 'DM Sans',Arial,sans-serif;text-shadow:0 1px 3px rgba(0,0,0,.5)}",
+   ".cv-pbar{height:8px;border-radius:99px;background:rgba(255,255,255,.28);overflow:hidden;margin-bottom:4px}",
+   ".cv-pbar i{display:block;height:100%;border-radius:99px;background:#3BE07F;transition:width .5s ease}",
+   ".cv-prog.fin span{color:#B6FFD3}",
    ".hub-tag{display:inline-block;margin-left:8px;padding:2px 9px;border-radius:99px;background:rgba(255,255,255,.25);font:800 11px 'DM Sans',sans-serif;letter-spacing:.05em;vertical-align:middle}",
    ".cv-pair{display:grid;grid-template-columns:1fr;gap:12px;margin:0 0 18px}",
    "@media (min-width:640px){.cv-pair{grid-template-columns:1fr 1fr}}",
@@ -231,6 +248,57 @@
  }
 
  /* ---------- instrucciones para la IA ---------- */
+
+ /* ---------- Práctica guiada ---------- */
+ function guiadaTexto(g) {
+  var frases = g.fr.map(function (f) { return f[0] + " (" + f[1] + ")"; }).join("; ");
+  var pasos = g.st.map(function (x, i) { return (i + 1) + ") " + x[0]; }).join(" ");
+  return "GUIDED LESSON, level " + g.lv + ". Lesson goal: " + g.obj + " " + (frases ? "Target phrases to teach and make the student use: " + frases + ". " : "") + "Steps: " + pasos + " You LEAD this lesson like a patient native teacher: one step at a time, short turns, always end with a clear instruction or question. For each target phrase: use it naturally, give the Spanish meaning once in parentheses, and ask the student to say or use it. If they struggle, give a model sentence they can copy. Praise real progress. Do not skip steps and do not drift off-topic.";
+ }
+ function guiadasHechas() {
+  try { var u = window.LoginOnboarding && window.LoginOnboarding.usuarioActual && window.LoginOnboarding.usuarioActual(); return JSON.parse(localStorage.getItem("evoGuiadas:" + ((u && u.usuario) || "anon")) || "{}") || {}; } catch (e) { return {}; }
+ }
+ function guiadaMarcar(id) {
+  try { var u = window.LoginOnboarding && window.LoginOnboarding.usuarioActual && window.LoginOnboarding.usuarioActual(), h = guiadasHechas(); var primera = !h[id]; h[id] = Date.now(); localStorage.setItem("evoGuiadas:" + ((u && u.usuario) || "anon"), JSON.stringify(h)); return primera; } catch (e) { return false; }
+ }
+ function pintarProg() {
+  var g = S.tema && S.tema.guiada, el = document.getElementById("cv-prog");
+  if (!g || !el) return;
+  var n = g.st.length, k = Math.min(S.paso || 1, n + 1), fin = k > n;
+  var pct = fin ? 100 : Math.round(((k - 1) / n) * 100);
+  el.innerHTML = '<div class="cv-pbar"><i style="width:' + pct + '%"></i></div><span>' + (fin ? "✓ Lección completada" + (S.xpGuiada ? " · +" + S.xpGuiada + " XP" : "") : "Paso " + k + " de " + n + " · " + esc(g.st[k - 1][1] || "")) + '</span>';
+  el.classList.toggle("fin", fin);
+ }
+ function avanzarGuiada(step) {
+  var g = S.tema && S.tema.guiada; if (!g || !step) return;
+  if (step > (S.paso || 1)) S.paso = Math.min(step, g.st.length + 1);
+  if (S.paso > g.st.length && !S.guiadaFin) {
+   S.guiadaFin = true;
+   if (!g.sorpresa && guiadaMarcar(g.id)) { S.xpGuiada = 20; try { if (typeof window.addXP === "function") window.addXP(20); } catch (e) {} }
+   else if (g.sorpresa) { S.xpGuiada = 10; try { if (typeof window.addXP === "function") window.addXP(10); } catch (e) {} }
+   try { if (window.EvoJuice && window.EvoJuice.celebrar) window.EvoJuice.celebrar(); } catch (e) {}
+   pose("happy");
+  }
+  pintarProg();
+ }
+ function vistaGuiada() {
+  inyectarCSS(); guiaInit();
+  var G = window.EvoGuiadas, lv = S.nivelG || nivelAlumno(), p = pj(), hechas = guiadasHechas();
+  if (!G) return '<div class="card"><h3>La práctica guiada se está preparando</h3></div>';
+  if (G.niveles.indexOf(lv) < 0) lv = "A1";
+  var tabs = G.niveles.map(function (x) { return '<button type="button" class="cv-lv' + (x === lv ? " on" : "") + '" data-cv="nivel" data-lv="' + x + '" aria-pressed="' + (x === lv) + '">' + x + '</button>'; }).join("");
+  var lista = G.por(lv), hechasN = lista.filter(function (g) { return hechas[g.id]; }).length;
+  var cards = lista.map(function (g, i) {
+   var ok = !!hechas[g.id];
+   return '<button type="button" class="cv-gl' + (ok ? " ok" : "") + '" data-cv="start" data-tema="g:' + g.id + '"><span class="n">' + (ok ? "✓" : (i + 1)) + '</span><span><b>' + esc(g.n) + '</b><small>' + esc(g.obj) + '</small></span></button>';
+  }).join("");
+  return '<div class="hero"><div><h1>Práctica guiada</h1><p class="sub">Lecciones habladas, paso a paso, con ' + esc(p.nombre) + '</p></div></div>'
+   + '<div class="cv-lvs" role="group" aria-label="Nivel">' + tabs + '</div>'
+   + '<p class="cv-gcount">' + hechasN + ' de ' + lista.length + ' lecciones completadas en ' + lv + '</p>'
+   + '<button type="button" class="cv-gl sorp" data-cv="start" data-tema="g:sorpresa-' + lv + '"><span class="n">★</span><span><b>Sesión sorpresa ' + lv + '</b><small>Una situación nueva cada vez. Nunca se repite igual.</small></span></button>'
+   + '<div class="cv-glist">' + cards + '</div>'
+   + '<p class="cv-gnote">Tu tutor: ' + esc(p.nombre) + ' · <a href="#/conversar/hub" data-guia="cambiar">cambiar</a></p>';
+ }
  function sistema(opener) {
   var p = pj(), t = S.tema;
   var op = opener ? String(opener).slice(0, 150) : "";
@@ -238,11 +306,13 @@
    "You are " + p.nombre + ", a friendly wolf: English conversation partner and tutor in the EVO ENGLISH app. Speak like a warm native from the U.S., natural everyday English.",
    "Student: " + (nombreAlumno() || "a student") + ", Spanish speaker, level " + nivelAlumno() + ". Match it with common words. A1-A2: max 2 short sentences. B1-B2: up to 3. C1-C2: natural, richer vocabulary, idioms ok.",
    "Topic: " + (t ? t.ctx : "anything the student wants; follow their lead and keep a long, natural chat going.") + (op ? " You opened with: \"" + op + "\"" : ""),
+   (t && t.guiada ? guiadaTexto(t.guiada) : ""),
    (S.mem ? "Notes about the student so far: " + S.mem : ""),
    "Reply in EXACTLY this format, each tag on its own line:",
    "<say>your reply in English + ONE easy follow-up question</say>",
    "<fix>only if the student's last message had a real mistake: one short tip in Spanish with the correct English sentence; else empty</fix>",
    "<try>a natural sentence the student could say next, in English</try>",
+   (t && t.guiada ? "<step>the number of the lesson step the student is on NOW (1 at the start; move to the next number only after the student has really tried the current step; when ALL steps are done and you gave a short closing summary, write " + (t.guiada.st.length + 1) + ")</step>" : ""),
    "<mem>updated short notes (max 180 chars): start with 'Level: <your CEFR estimate A1-C2>;' then interests/facts the student shared; keep earlier ones that matter</mem>",
    "Rules: if the student writes Spanish or seems lost, answer in simple English and add the Spanish meaning in parentheses inside <say>. If the student wrote in Spanish, put in <fix> a short line like: En inglés se dice: '...' (the English version of what they said), so they learn it. Be warm, never mock mistakes. Do not translate everything. Stay on English practice. Never ask for personal data (address, phone, passwords, payments)."
   ].filter(Boolean).join("\n");
@@ -251,11 +321,11 @@
  function parsear(raw) {
   var txt = String(raw || "");
   function tag(n) { var m = txt.match(new RegExp("<" + n + ">([\\s\\S]*?)(?:</" + n + ">|$)", "i")); return m ? m[1].trim() : ""; }
-  var say = tag("say"), fix = tag("fix"), tr = tag("try"), mem = tag("mem");
+  var say = tag("say"), fix = tag("fix"), tr = tag("try"), mem = tag("mem"), st = parseInt(tag("step"), 10);
   if (!say) say = txt.replace(/<[^>]*>/g, "").trim();
   // Sin texto de corrección real (vacío o "none"): no se muestra.
   if (/^(none|n\/a|no mistakes?|ninguno|-)\.?$/i.test(fix)) fix = "";
-  return { say: say, fix: fix, tr: tr.replace(/^["“]|["”]$/g, ""), mem: mem.replace(/<[^>]*>/g, "").slice(0, 200) };
+  return { say: say, fix: fix, tr: tr.replace(/^["“]|["”]$/g, ""), mem: mem.replace(/<[^>]*>/g, "").slice(0, 200), step: isNaN(st) ? 0 : st };
  }
 
  async function pedir(payload) {
@@ -298,14 +368,14 @@
    + chipGuia
    + '<div class="hub-stage"><img class="l" src="' + lv.poses.idle + '" alt=""><img class="v" src="' + la.poses.idle + '" alt=""><p>LEVO y LEVA te esperan para conversar</p></div>'
    + '<button type="button" class="hub-big free" data-href="#/conversar"><span class="ico">' + IC.mic + '</span><span><b>Práctica libre</b><small>Habla de lo que quieras con LEVO o LEVA. Ellos te corrigen y te ayudan a decirlo mejor.</small></span></button>'
-   + '<button type="button" class="hub-big guided" aria-disabled="true" data-t="La práctica guiada llega muy pronto"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h12a4 4 0 0 1 4 4v10H8a4 4 0 0 1-4-4V5zM8 9h8M8 13h5"/></svg></span><span><b>Práctica guiada<span class="hub-tag">PRONTO</span></b><small>Lecciones habladas paso a paso, de A1 a C2, como con un profesor nativo.</small></span></button>';
+   + '<button type="button" class="hub-big guided" data-href="#/conversar/guiada"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h12a4 4 0 0 1 4 4v10H8a4 4 0 0 1-4-4V5zM8 9h8M8 13h5"/></svg></span><span><b>Práctica guiada</b><small>Lecciones habladas paso a paso, de A1 a C2, como con un profesor nativo.</small></span></button>';
  }
 
  function cta() {
   inyectarCSS();
   return '<div class="cv-pair">'
    + '<button type="button" class="cv-card main" data-href="#/conversar"><img src="assets/mascot/evo_welcome.png" alt="" width="56" height="56"><span><b>Práctica libre</b><small>Habla lo que quieras con LEVO para ganar fluidez</small></span></button>'
-   + '<button type="button" class="cv-card off" aria-disabled="true" data-t="La práctica guiada llega muy pronto"><span style="font-size:0;width:56px;height:56px;border-radius:16px;background:#E5F0FF;display:grid;place-items:center;flex:none"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#0B4FB3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h12a4 4 0 0 1 4 4v10H8a4 4 0 0 1-4-4V5zM8 9h8M8 13h5"/></svg></span><span><b>Práctica guiada<span class="cv-tag">Pronto</span></b><small>Lecciones habladas de A1 a C2</small></span></button>'
+   + '<button type="button" class="cv-card main" data-href="#/conversar/guiada"><span style="font-size:0;width:56px;height:56px;border-radius:16px;background:#E5F0FF;display:grid;place-items:center;flex:none"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#0B4FB3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h12a4 4 0 0 1 4 4v10H8a4 4 0 0 1-4-4V5zM8 9h8M8 13h5"/></svg></span><span><b>Práctica guiada</b><small>Lecciones habladas de A1 a C2</small></span></button>'
    + '</div>';
  }
 
@@ -346,6 +416,7 @@
    + '<button type="button" class="cv-btn' + (S.hablar ? " on" : "") + '" data-cv="voz" aria-pressed="' + S.hablar + '" aria-label="Voz de ' + esc(p.nombre) + '">' + IC.sound + '</button>'
    + '<button type="button" class="cv-btn" data-cv="nueva" aria-label="Nueva conversación">' + IC.refresh + '</button></div>'
    + '<div class="cv-state" id="cv-state" aria-live="polite">En línea</div>'
+   + (S.tema && S.tema.guiada ? '<div class="cv-prog" id="cv-prog" aria-live="polite"></div>' : '')
    + '<div class="cv-cap" id="cv-cap" hidden></div>'
    + '</div>'
    + '<div class="cv-msgs" id="cv-msgs" aria-live="polite"></div>'
@@ -362,6 +433,7 @@
 
  function vista(seg) {
   if (seg && seg[0] === "hub") return vistaHub();
+  if (seg && seg[0] === "guiada") return vistaGuiada();
   if (seg && seg[0] === "chat" && S.msgs.length) return vistaChat();
   return vistaInicio();
  }
@@ -370,6 +442,7 @@
  function montar() {
   els = { chat: document.getElementById("cv-chat") };
   if (!els.chat) return;
+  setTimeout(pintarProg, 0);
   // Se mueve al <body> para que quede a pantalla completa aunque #app tenga transformaciones.
   if (els.chat.parentNode !== document.body) document.body.appendChild(els.chat);
   els.msgs = document.getElementById("cv-msgs"); els.in = document.getElementById("cv-in");
@@ -553,6 +626,7 @@
     sumarUso();
     var p = parsear(r.text);
     if (p.mem) S.mem = p.mem;
+    if (p.step) avanzarGuiada(p.step);
     S.hist.push({ role: "model", parts: [{ text: ("<say>" + p.say + "</say>").slice(0, 560) }] });
     if (p.fix) { mine.fix = p.fix; pintarFix(mine); }
     var bot = { r: "bot", t: p.say, es: "", verEs: false };
@@ -639,8 +713,13 @@ function recToggle() {
 
   function empezar(temaId) {
   var tema = TEMAS.filter(function (t) { return t.id === temaId; })[0] || null;
+  if (/^g:/.test(temaId) && window.EvoGuiadas) {
+   var gid = temaId.slice(2), gg = /^sorpresa-/.test(gid) ? window.EvoGuiadas.sorpresa(gid.slice(9)) : window.EvoGuiadas.buscar(gid);
+   if (gg) tema = { id: temaId, n: gg.n + " · " + gg.lv, open: gg.open, es: gg.es, ctx: "Guided speaking lesson at CEFR level " + gg.lv + ".", guiada: gg };
+  }
   var p = pj(), n = nombreAlumno();
-  S.tema = tema; S.hist = []; S.sugerencia = ""; S.busy = false; S.mem = "";
+  S.tema = tema; S.hist = []; S.sugerencia = ""; S.busy = false; S.mem = ""; S.paso = 1; S.guiadaFin = false; S.xpGuiada = 0;
+  if (tema && tema.guiada) S.mem = "Level: " + tema.guiada.lv + ";";
   var open = tema ? tema.open : "Hi" + (n ? ", " + n : "") + "! I'm " + p.nombre + ". What do you want to talk about today? Anything you like!";
   var es = tema ? tema.es : "¡Hola" + (n ? ", " + n : "") + "! Soy " + p.nombre + ". ¿De qué quieres hablar hoy? ¡Lo que quieras!";
   S.msgs = [{ r: "bot", t: open, es: es, verEs: false }];
@@ -656,6 +735,7 @@ function recToggle() {
   var a = x.dataset.cv;
   if (a === "pers") { var c = PERSONAJES.filter(function (q) { return q.id === x.dataset.id; })[0]; if (c && c.disponible) { S.char = c.id; S.charTouched = true; if (typeof window.go === "function") window.go(); else window.dispatchEvent(new Event("hashchange")); } }
   else if (a === "start") empezar(x.dataset.tema || "");
+  else if (a === "nivel") { S.nivelG = x.dataset.lv; if (typeof window.go === "function") window.go(); else window.dispatchEvent(new Event("hashchange")); }
   else if (a === "salir") { try { S.manual = true; if (S.rec) S.rec.stop(); var rc = S.recCtl; S.recCtl = null; if (rc) rc.stop(); if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (er) {} location.hash = "#/conversar"; }
   else if (a === "nueva") { empezar(S.tema ? S.tema.id : ""); }
   else if (a === "voz") { S.hablar = !S.hablar; x.classList.toggle("on", S.hablar); x.setAttribute("aria-pressed", S.hablar); if (!S.hablar) { try { window.speechSynthesis && window.speechSynthesis.cancel(); } catch (er) {} } }

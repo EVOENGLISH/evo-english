@@ -96,6 +96,17 @@
   "html[data-tema=\"dark\"] .pwo{background:#12372A;color:#8BF0BC}",
   "html[data-tema=\"dark\"] .pwn{background:#40191D;color:#FFB3B6}",
 
+  /* PRACTICA GUIADA: fondo limpio */
+  "body:has(.cv-lvs){background-image:none!important;background-color:#E9F0FA!important}",
+  "html[data-tema=\"dark\"] body:has(.cv-lvs){background-color:var(--bg)!important}",
+  "body:has(.cv-lvs) .hero h1,body:has(.cv-lvs) .hero .sub,body:has(.cv-lvs) .cv-gcount,body:has(.cv-lvs) .cv-gnote{color:#0B1B33!important;text-shadow:none!important}",
+  "body:has(.cv-lvs) .hero .sub,body:has(.cv-lvs) .cv-gcount,body:has(.cv-lvs) .cv-gnote{color:#516A8C!important}",
+  "html[data-tema=\"dark\"] body:has(.cv-lvs) .hero h1{color:var(--ink)!important}",
+  "html[data-tema=\"dark\"] body:has(.cv-lvs) .cv-gl{background:var(--s1)!important;color:var(--ink)!important;border-color:var(--line)!important}",
+  "html[data-tema=\"dark\"] body:has(.cv-lvs) .cv-gl .n{background:var(--s2)!important;color:#BBD3F7!important}",
+  "html[data-tema=\"dark\"] body:has(.cv-lvs) .cv-lv:not(.on){background:var(--s1)!important;color:var(--ink)!important;border-color:var(--line)!important}",
+  "body:has(.cv-lvs) .cv-gnote a{color:#0066FF}",
+
   /* TARJETAS Y HERRAMIENTAS QUE SE TOCAN */
   ".card[data-href],.tool,button.card{transition:transform .1s ease-out,box-shadow .1s ease-out;-webkit-tap-highlight-color:transparent}",
   ".card[data-href]:active,.tool:active,button.card:active{transform:translateY(3px) scale(.99)}",

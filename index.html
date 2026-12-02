@@ -2504,6 +2504,7 @@ function unitView(lv,n){var us=UNITS[lv]||UNITS.A1,u=us[n-1];if(!u)return unitsV
      ============================================================ -->
 <script src="panelAdmin.js"></script>
 <script src="levo-chat.js"></script>
+<script src="guiadas.js"></script>
 <script src="conversar.js"></script>
 <script src="legal.js"></script>
 <script src="juice.js"></script>
@@ -2992,7 +2993,8 @@ var EvoRec=(function(){
      fetch("/api/escuchar",{method:"POST",headers:{"Content-Type":"application/json","x-evo-token":(window.evoToken&&window.evoToken())||""},body:JSON.stringify({audio:b64,mime:blob.type,lang:o.lang||"en"})})
       .then(function(r){return r.ok?r.json():Promise.reject(r.status)})
       .then(function(j){var t=j&&String(j.text||"").trim();if(t)o.onText(t);else o.onError(NOHEAR)})
-      .catch(function(){o.onError("No pude procesar tu voz. Revisa tu internet e intenta de nuevo.")})};
+      .catch(function(e){var c=typeof e==="number"?e:0;
+       o.onError(c==401?"Esta sesión no tiene pase de voz. Si entraste como administrador, sal y entra con una cuenta de alumno para probar el micrófono.":c==429?"Hoy llegaste al límite de práctica de voz, o hay mucha gente hablando ahora. Intenta en unos minutos.":c==503?"La voz no está disponible en este momento. Avísale a tu maestro.":c==502?"El servicio de voz tardó o falló. Intenta de nuevo en un momento.":"No pude procesar tu voz. Revisa tu internet e intenta de nuevo.")})};
     fr.readAsDataURL(blob)};
    ctl.stop=function(){if(stopped)return;stopped=true;try{if(rec.state!=="inactive")rec.stop()}catch(_){}};
    try{var AC=window.AudioContext||window.webkitAudioContext;ac=new AC();var src=ac.createMediaStreamSource(stream),an=ac.createAnalyser();an.fftSize=1024;src.connect(an);var buf=new Uint8Array(an.fftSize);
