@@ -3898,7 +3898,7 @@ function pracHead(n){return '<div class="rtop"><button class="rx" data-href="#/p
 function pracNav(){return '<div class="rfoot"><button class="btn ghost" data-a="pprev"><span style="display:inline-block;transform:scaleX(-1)">'+ic("arrow",16)+'</span></button><button class="btn" data-a="pnext">Siguiente'+ic("arrow",16)+'</button></div>'}
 function vcNav(){return '<button class="vc-nav prev" type="button" data-a="pprev" aria-label="Anterior"><span style="display:inline-block;transform:scaleX(-1)">'+ic("arrow",18)+'</span></button><button class="vc-nav next" type="button" data-a="pnext" aria-label="Siguiente">'+ic("arrow",18)+'</button>'}
 function pracCard(it,n){return pracHead(n)+'<div class="vc-wrap"><div class="card rcard vc-card" style="border-top:4px solid #0066FF;text-align:center;cursor:pointer" data-a="pflip"><span class="stag" style="background:#0066FF1a;color:#0066FF">Tarjeta</span>'
- +(it.img?'<div class="vc-img"><img src="'+esc(it.img)+'" alt="" loading="lazy"></div>':"")
+ +(it.img?'<div class="vc-img"><img src="'+esc(it.img)+'" alt="" loading="lazy" onerror="this.parentNode.remove()"></div>':"")
  +'<h2 style="margin-top:'+(it.img?"6px":"14px")+'">'+esc(it.en)+'</h2>'+(it.pron?'<p class="pr">Suena así: '+esc(it.pron)+'</p>':"")
  +(PRACT.flip?'<div class="rl" style="margin-top:10px;text-align:left"><div class="rb2 rn"><small>'+ic("globe",14)+'Significado</small><b>'+esc(it.es)+'</b></div>'+(it.ex?'<div class="rb2"><small>'+ic("book",14)+'Ejemplo</small><b>'+esc(it.ex)+'</b><span class="es" style="display:block;margin-top:2px">'+esc(it.exEs||"")+'</span></div>':"")+'</div>':'<p class="es2" style="margin-top:8px">Toca la tarjeta para ver el significado</p>')
  +'<p style="margin-top:8px">'+sbtn(it.en)+'</p></div>'+vcNav()+'</div>'}
