@@ -346,7 +346,7 @@
   var v = String(_fn % 2), h = document.documentElement;
   if (h.getAttribute("data-jzf") !== v) h.setAttribute("data-jzf", v);
  }
- var COLS = ["", "verde", "naranja"];
+ var COLS = ["", "", ""];
  function colorBoton() {
   var b = document.querySelector(".rcheck"); if (!b) return;
   var i = document.querySelector(".rbar i"), w = i ? parseFloat(i.style.width) || 0 : 0;
@@ -366,7 +366,7 @@
   var rc = document.querySelector(".rc"), q = document.querySelector(".rcard h2, .rcard .q"),
       key = (rc ? rc.textContent : "") + "|" + (q ? q.textContent : "") + "|" + tipo, h = hash(key);
   f.dataset.jz = "1";
-  if (tipo !== "try" && !vistos[key]) { vistos[key] = 1; racha = tipo === "ok" ? racha + 1 : 0; }
+  if (tipo !== "try" && !vistos[key]) { vistos[key] = 1; racha = tipo === "ok" ? racha + 1 : 0; window.__jzRacha = racha; }
   var w = document.querySelector("img.wolf"), src = w ? (w.getAttribute("src") || "") : "", quien = /leva/i.test(src) ? "leva" : "evo";
   var img = tipo === "ok" ? POSE[quien].ok : (tipo === "no" ? POSE[quien].bad : "assets/mascot/" + quien + "_thinking.png");
   var b = f.querySelector("b");
