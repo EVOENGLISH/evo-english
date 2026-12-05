@@ -1910,8 +1910,8 @@ U(12,"My English Adventure","trophy","La aventura final: usa todo lo que aprendi
 {q:"¿Qué tiempo usamos para reflexionar sobre una experiencia completa?",opts:["Presente perfecto: This trip has been amazing.","Presente simple: This trip is amazing always.","Futuro: This trip will be amazing."],a:0,why:"El presente perfecto conecta el pasado con el presente: has been amazing."},
 {q:"¿Cuál es correcta para pedir ayuda con cortesía?",opts:["Could you help me with this?","You help me now?","Help me please now give."],a:0,why:"“Could you help me with...?” es cortés y natural."},
 {q:"¿Cuál es correcta para dar tu opinión?",opts:["I think this was a great adventure.","My think this great adventure.","I opinion this adventure great."],a:0,why:"“I think...” es la forma natural de dar una opinión."}]}]}
-],["Combinar presentaciones, trabajo y personalidad en una conversación real.","Contar tu vida combinando presente, pasado y presente perfecto.","Narrar una historia usando pasado simple, pasado continuo y conectores.","Manejar situaciones de viaje combinando planes, aeropuerto y problemas.","Pedir comida y expresar preferencias con cortesía.","Resolver problemas cotidianos combinando quejas y consejos.","Organizar planes con invitaciones, going to y will.","Dar tu opinión y usar cláusulas relativas en una conversación de debate.","Reflexionar sobre tu progreso de aprendizaje con LEVO.","Completar una aventura final que integra todas las habilidades del nivel A2."],"#0B1F3A")]};
-var LEVELS={A1:{name:"Beginner"},A2:{name:"Elementary"}};
+],["Combinar presentaciones, trabajo y personalidad en una conversación real.","Contar tu vida combinando presente, pasado y presente perfecto.","Narrar una historia usando pasado simple, pasado continuo y conectores.","Manejar situaciones de viaje combinando planes, aeropuerto y problemas.","Pedir comida y expresar preferencias con cortesía.","Resolver problemas cotidianos combinando quejas y consejos.","Organizar planes con invitaciones, going to y will.","Dar tu opinión y usar cláusulas relativas en una conversación de debate.","Reflexionar sobre tu progreso de aprendizaje con LEVO.","Completar una aventura final que integra todas las habilidades del nivel A2."],"#0B1F3A")],B1:[],B2:[],C1:[],C2:[]};
+var LEVELS={A1:{name:"Beginner"},A2:{name:"Elementary"},B1:{name:"Intermediate"},B2:{name:"Upper Intermediate"},C1:{name:"Advanced"},C2:{name:"Proficiency"}};
 var SK=[["bookmark","Vocabulary"],["headphones","Listening"],["book","Reading"],["pencil","Writing"],["mic","Speaking"],["type","Grammar"],["target","Practice"],["trophy","Evaluation"]];
 var ICON={
 book:'<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>',
@@ -2444,15 +2444,16 @@ function chips(L){var seen={},o=[],map={dialog:"Conversation",build:"Build",real
 function crumbs(a){return '<div class="crumbs" aria-label="Ruta">'+a.map(function(c,i){return (i?ic("arrow",14):"")+(c[1]?'<a href="'+c[1]+'">'+c[0]+'</a>':'<span>'+c[0]+'</span>')}).join("")+'</div>'}
 function lvcard(k,t,d,m,p,href,soon){return '<button class="card lvc'+(soon?" soon":"")+'" data-href="'+href+'"><span class="lvb">'+k+'</span><b>'+t+'</b><span class="es">'+d+'</span><span class="kick">'+m+'</span>'+(soon?'<span class="pill">Preparado · próximamente</span>':'<span class="bar"><i style="width:'+p+'%"></i></span><span class="btnl">'+(p?"Continuar":"Empezar")+ic("arrow",16)+'</span>')+'</button>'}
 function levelActive(lv){var us=UNITS[lv]||[];return us.some(function(u){return u.ls.some(function(l){return l.c})})}
-function levelsView(){var s=stats(),s2=statsFor("A2"),a2ok=levelActive("A2");return '<div class="hero"><div><h1>Lecciones</h1><p class="sub">Elige tu nivel y sigue tu aventura</p></div></div><div class="lv">'+lvcard("A1","Beginner","Tus primeras conversaciones reales en inglés.",UNITS.A1.length+" unidades · "+s.l+" lecciones",s.p,"#/lecciones/A1",0)+lvcard("A2","Elementary","Cuenta historias, haz planes y comunícate con más soltura.",UNITS.A2.length+" unidades · "+s2.l+" lecciones",s2.p,"#/lecciones/A2",a2ok?0:1)+'</div>'}
-function unitsView(lv){if(UNITS[lv])setActiveLevel(lv);
+var LV_INFO={A1:["Tus primeras conversaciones reales en inglés.","#/lecciones/A1"],A2:["Cuenta historias, haz planes y comunícate con más soltura.",""],B1:["Habla con confianza de experiencias, opiniones y planes.",""],B2:["Debate, argumenta y entiende inglés real sin esfuerzo.",""],C1:["Expresa ideas complejas con fluidez y precisión.",""],C2:["Domina matices, humor y registro como un nativo.",""]};
+function levelsView(){return '<div class="hero"><div><h1>Lecciones</h1><p class="sub">Elige tu nivel y sigue tu aventura</p></div></div><div class="lv">'+Object.keys(LEVELS).map(function(lv){var st=statsFor(lv);return lvcard(lv,LEVELS[lv].name,(LV_INFO[lv]||["",""])[0],(UNITS[lv]||[]).length+" unidades · "+st.l+" lecciones",st.p,"#/lecciones/"+lv,levelActive(lv)?0:1)}).join("")+'</div>'}
+function unitsView(lv){if(UNITS[lv]&&levelActive(lv))setActiveLevel(lv);
  var A=levelActive(lv),us=UNITS[lv]||UNITS.A1,s=statsFor(lv),cv=A?levelV(lv):[];
  return crumbs([["Lecciones","#/lecciones"],[lv]])+'<div class="hero"><div><h1>'+lv+' · '+(LEVELS[lv]?LEVELS[lv].name:"")+'</h1><p class="sub">'+(A?s.d+" de "+s.l+" lecciones completadas":"Este nivel se está preparando. Así se verá su estructura.")+'</p></div></div><div class="ugrid">'+us.map(function(u,k){
   var st=A&&cv[k]?cv[k].st:"lock",curFlag=st=="cur",cn=u.ls.length,uc=u.clr||"#0066FF",hasContent=u.ls.some(function(l){return !!l.c}),clickable=A&&st!="lock";
   var lockMsg=hasContent?(u.n>1?'🔒 Completa la Unidad '+pad(u.n-1)+' para desbloquear esta unidad.':'🔒 Unidad bloqueada.'):'Esta unidad se está preparando.';
   return '<button class="card uc '+st+'" style="--uc:'+uc+'"'+(clickable?' data-href="#/lecciones/'+lv+'/'+u.n+'"':' data-t="'+esc(lockMsg)+'"')+'><span class="ub">'+(st=="lock"?ic("lock",22):ic(u.i,26))+'</span><span class="ut"><small>UNIT '+pad(u.n)+'</small><b>'+u.t+'</b><span class="es">'+u.d+'</span><span class="bar"><i style="width:'+(A?Math.round(ucount(u,lv)/cn*100):0)+'%"></i></span></span><span class="pill'+(curFlag?" go2":"")+'">'+(st=="lock"?(hasContent?"🔒 Bloqueada":"Próximamente"):curFlag?"En progreso":st=="done"?"Completa":"Disponible")+'</span></button>'}).join("")+'</div>'}
 function unitView(lv,n){var us=UNITS[lv]||UNITS.A1,u=us[n-1];if(!u)return unitsView(lv);
- if(UNITS[lv])setActiveLevel(lv);
+ if(UNITS[lv]&&levelActive(lv))setActiveLevel(lv);
  var hasContent=u.ls.some(function(l){return !!l.c}),unlocked=n<=1||unitComplete(us[n-2],lv);
  if(!unlocked){var prevT=us[n-2]?us[n-2].t:"";
   return crumbs([["Lecciones","#/lecciones"],[lv,"#/lecciones/"+lv],["Unit "+pad(n)]])+'<div class="card" style="text-align:center;padding:40px 20px"><span style="font-size:40px">🔒</span><h2 style="margin-top:12px">Unidad bloqueada</h2><p class="es2">Completa la Unidad '+pad(n-1)+(prevT?' ("'+prevT+'")':'')+' para desbloquear "'+u.t+'".</p><button class="btn" data-href="#/lecciones/'+lv+'">Ver unidades</button></div>'}
@@ -2508,7 +2509,7 @@ function unitView(lv,n){var us=UNITS[lv]||UNITS.A1,u=us[n-1];if(!u)return unitsV
 <script src="conversar.js"></script>
 <script src="legal.js"></script>
 <script src="pack-engine.js"></script>
-<script src="pack-A1.js"></script><script src="pack-A2.js"></script>
+<script src="pack-A1.js"></script><script src="pack-A2.js"></script><script src="pack-B1.js"></script>
 <script src="juice.js"></script>
 <script src="final.js"></script>
 <script src="guias.js"></script>
@@ -3170,7 +3171,7 @@ function mainAction(){var s=cs();
  if(s.t=="situation")return nextStep();
  if((s.t=="choose"||s.t=="build"||s.t=="discrim")&&(!RUN.res||RUN.res=="try")){checkStep(s);drawRun();return}nextStep()}
 function leccionView(a){var lv=a[0],us=UNITS[lv]||UNITS.A1,u=us[+a[1]-1],Lorig=u&&u.ls[+a[2]-1];
- if(UNITS[lv])setActiveLevel(lv);
+ if(UNITS[lv]&&levelActive(lv))setActiveLevel(lv);
  if(!UNITS[lv]||!Lorig||!Lorig.c)return crumbs([["Lecciones","#/lecciones"],[lv,"#/lecciones/"+lv]])+'<div class="card"><h3>Esta lección se está preparando</h3><p class="es2">Vuelve a las unidades para ver las lecciones disponibles.</p><button class="btn" data-href="#/lecciones/'+lv+'">Ver unidades</button></div>';
  var n=+a[1];if(!(n<=1||unitComplete(us[n-2],lv)))return crumbs([["Lecciones","#/lecciones"],[lv,"#/lecciones/"+lv]])+'<div class="card" style="text-align:center;padding:40px 20px"><span style="font-size:40px">🔒</span><h2 style="margin-top:12px">Unidad bloqueada</h2><p class="es2">Completa la Unidad '+pad(n-1)+' para desbloquear esta lección.</p><button class="btn" data-href="#/lecciones/'+lv+'">Ver unidades</button></div>';
  // L es una copia de Lorig con 5 pasos de discriminación auditiva
