@@ -2507,6 +2507,8 @@ function unitView(lv,n){var us=UNITS[lv]||UNITS.A1,u=us[n-1];if(!u)return unitsV
 <script src="guiadas.js"></script>
 <script src="conversar.js"></script>
 <script src="legal.js"></script>
+<script src="pack-engine.js"></script>
+<script src="pack-A1.js"></script>
 <script src="juice.js"></script>
 <script src="final.js"></script>
 <script src="guias.js"></script>
@@ -2895,7 +2897,7 @@ function cardAccent(t){var c=STEPCOLOR[t]||"#0066FF";return ' style="border-top:
 function stepHTML(s,fresh){var h='<span class="stag"'+stagStyle(s.t)+'>'+(s.tag||TYPE[s.t])+'</span>';
  if(s.t=="mission")h+='<h2>'+T(s.title)+'</h2><p class="goal">'+T(s.goal)+'</p><div class="mart">'+ic("compass",44)+'</div>';
  else if(s.t=="dialog")h+='<h2>Listen first</h2><p class="goal">Primero solo escucha. Toca cada línea para oírla.</p><button class="btn sm" data-a="all">'+ic("sound",16)+'Escuchar todo</button>'+s.lines.map(function(l){return bub(l,1)}).join("");
- else if(s.t=="discover")h+='<h2>'+s.title+'</h2>'+s.items.map(function(x){var im=x[4]||imgDe(x[0]);return '<div class="dc">'+(im?'<img class="dimg" src="'+im+'" alt="" loading="lazy" onerror="this.remove()">':'')+'<div class="dt"><b class="en">'+T(x[0])+'</b><span class="es">'+T(x[1])+'</span><span class="pr">Suena así: '+T(x[3])+'</span></div>'+tg(x[2])+sbtn(x[0])+'</div>'}).join("");
+ else if(s.t=="discover")h+='<h2>'+s.title+'</h2>'+s.items.map(function(x){var im=x[4]||imgDe(x[0]);return '<div class="dc">'+(im?'<img class="dimg" src="'+im+'" alt="" loading="lazy" onerror="this.remove()">':'')+'<div class="dt"><b class="en">'+T(x[0])+'</b><span class="es">'+T(x[1])+'</span>'+(x[3]?'<span class="pr">Suena así: '+T(x[3])+'</span>':'')+'</div>'+tg(x[2])+sbtn(x[0])+'</div>'}).join("");
  else if(s.t=="understand")h+='<h2>'+T(s.title)+'</h2><p>'+T(s.body)+'</p><div class="note">'+ic("globe",18)+'<span>'+T(s.note)+'</span></div>';
  else if(s.t=="choose")h+=(s.img?'<img class="simg" src="'+s.img+'" alt="" onerror="this.remove()">':"")+(s.ctx?'<div class="ctx">'+s.ctx.map(function(l){return bub(l,0)}).join("")+'</div>':"")+'<h2 class="q">'+T(s.q)+'</h2>'+(s.say?'<p>'+sbtn(s.say)+'</p>':"")+s.opts.map(function(o,i){var c="";if((RUN.res=="ok"||RUN.res=="no")&&correctSet(s.a).indexOf(i)>-1)c=" ok";else if(RUN.sel==i)c=(RUN.res=="try"||RUN.res=="no")?" bad":" sel";return opBtn("opt",i,T(o),c,fresh)}).join("")+fb(s);
  else if(s.t=="build")h+='<h2 class="q">'+T(s.q)+'</h2><div class="slot" aria-label="Tu frase">'+RUN.ans.map(function(w,j){return '<button class="wd on" data-a="unw" data-i="'+j+'">'+s.words[w]+'</button>'}).join("")+'</div><div class="bank">'+s.words.map(function(w,i){return RUN.ans.indexOf(i)<0?'<button class="wd" data-a="w" data-i="'+i+'">'+w+'</button>':""}).join("")+'</div>'+fb(s);
