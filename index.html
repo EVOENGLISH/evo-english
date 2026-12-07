@@ -486,6 +486,18 @@ summary .bd{width:18px;height:18px;top:-4px;right:-4px;color:#0C9450}
 .ab-kick{display:block;font:700 11px "Space Grotesk",Arial,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#FFD60A;margin-bottom:4px}
 .ab-txt h3{margin:0 0 4px;font-size:19px;color:#fff}
 .ab-txt p{margin:0;color:rgba(255,255,255,.82);font-size:13.5px;line-height:1.35}
+.podcast-banner{display:flex;align-items:center;gap:14px;width:100%;text-align:left;border:0;border-radius:22px;padding:12px 18px 12px 12px;cursor:pointer;color:#fff;background:linear-gradient(120deg,#3B0F6B 0%,#7C2AE8 55%,#E879F9 120%);box-shadow:0 8px 22px rgba(124,42,232,.32)}
+.podcast-banner:active{transform:scale(.985)}
+.pb-img{position:relative;flex:none;width:112px;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#0B1F3A;box-shadow:0 0 0 2px rgba(255,255,255,.35)}
+.pb-img img{width:100%;height:100%;object-fit:cover;display:block}
+.pb-play{position:absolute;inset:0;display:grid;place-items:center;color:#fff;background:rgba(0,0,0,.28)}
+.pb-txt{flex:1;min-width:0}
+.pb-kick{display:block;font:700 11px "Space Grotesk",Arial,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#FDE68A;margin-bottom:4px}
+.pb-txt h3{margin:0 0 3px;font-size:18px;color:#fff}
+.pb-txt p{margin:0;color:rgba(255,255,255,.85);font-size:13px}
+.podh2{font-size:18px;margin:6px 0 12px;display:flex;align-items:center;gap:8px}
+.podnew{font:800 11px "Space Grotesk",Arial,sans-serif;background:#7C2AE8;color:#fff;padding:3px 9px;border-radius:99px;letter-spacing:.06em}
+@media (max-width:420px){.pb-img{width:92px}}
 .ab-arrow{flex:none;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.14);display:grid;place-items:center;color:#fff}
 @media (max-width:520px){.ab-txt p{display:none}}
 
@@ -2074,7 +2086,7 @@ if(!PROG.videos)PROG.videos={};
    resolverlo con un backend propio (ver TRANSLATE_EXTERNAL_CONFIG en el
    historial del proyecto) en vez de depender de "sample". */
 
-/* ===== Videos interactivos =====
+/* ===== Podcast (antes "Videos interactivos") =====
  Todos los videos son enlaces/embeds oficiales de YouTube (no se descarga ni se copia contenido).
  Cada entrada trae un campo "quiz" reservado (hoy en null) para cuando se agreguen preguntas
  interactivas + XP dentro del video, sin tener que rehacer esta pantalla. */
@@ -2140,6 +2152,7 @@ var VIDEOS=[
 {title:"Speaking Practice for Intermediate Learners",level:"B1",category:"Intermediate Conversations",topic:"Intermediate conversations",youtubeId:"dZGf8JY5_ck",description:"An imitation-based method to build intermediate conversational rhythm.",duration:null,quiz:null},
 {title:"Modal Verbs — Can, May, Could, Must, Would, Might, Should",level:"B1",category:"Modal Verbs Review",topic:"Modal verbs",youtubeId:"NrvA4eCqQ_M",description:"Review the most common modal verbs and what each one expresses.",duration:null,quiz:null}
 ];
+if(window.EVO_VIDEOS)VIDEOS=window.EVO_VIDEOS.concat(VIDEOS);
 function catIcon(c){return {"Greetings & Introductions":"globe","Present Simple":"book","Numbers & Dates":"layers","Daily Routines":"refresh","Can / Could":"book","Asking Directions":"pin","Food & Ordering":"food","Basic Grammar":"book","Past Simple vs Present Perfect":"history","Comparatives & Superlatives":"book","Future: Going to vs Will":"compass","Travel & Airport Vocabulary":"plane","Expressing Opinions":"mic","Present Continuous":"book","Countable & Uncountable Nouns":"book",Conditionals:"book","Passive Voice":"book","Phrasal Verbs":"book","Job Interviews & Professional English":"bag","Intermediate Conversations":"mic","Modal Verbs Review":"book"}[c]||"play"}
 function videoCatsFor(level){var seen={},out=[];VIDEOS.filter(function(v){return v.level==level}).forEach(function(v){if(!seen[v.category]){seen[v.category]=1;out.push(v.category)}});return out}
 function videoTopicsFor(level,category){var seen={},out=[];VIDEOS.filter(function(v){return v.level==level&&v.category==category}).forEach(function(v){if(!seen[v.topic]){seen[v.topic]=1;out.push(v.topic)}});return out}
@@ -2150,32 +2163,42 @@ function markVideoSeen(v){PROG.videos[v.youtubeId]={seenAt:todayStr(),level:v.le
    cuando se agregue el sistema de XP/preguntas. */
 function videoCard(v){var seen=PROG.videos[v.youtubeId];
  return '<div class="card" style="margin-bottom:14px;padding:0;overflow:hidden">'
- +'<div class="vidthumb"><img src="https://i.ytimg.com/vi/'+v.youtubeId+'/hqdefault.jpg" alt="'+esc(v.title)+'" loading="lazy"><span class="vidplay">'+ic("play",26)+'</span></div>'
+ +'<div class="vidthumb"'+(v.file?' data-a="evoplay" data-id="'+v.youtubeId+'" style="cursor:pointer"':'')+'><img src="'+(v.file?v.poster:'https://i.ytimg.com/vi/'+v.youtubeId+'/hqdefault.jpg')+'" alt="'+esc(v.title)+'" loading="lazy"><span class="vidplay">'+ic("play",26)+'</span></div>'
  +'<div style="padding:16px"><div>'
  +'<span class="vidtag" style="background:#0066FF1a;color:#0066FF">'+v.level+'</span>'
  +'<span class="vidtag" style="background:#12A85F1a;color:#12A85F">'+v.category+'</span>'
  +(v.duration?'<span class="vidtag" style="background:var(--s2);color:var(--mut)">'+v.duration+'</span>':"")
- +(seen?'<span class="vidtag" style="background:#FFF4E5;color:#B45309">Visto</span>':"")
+ +(v.file?'<span class="vidtag" style="background:#EDE9FE;color:#6D28D9">EVO original</span>':"")+(seen?'<span class="vidtag" style="background:#FFF4E5;color:#B45309">Visto</span>':"")
  +'</div><b style="display:block;font-size:17px;margin:6px 0">'+esc(v.title)+'</b><p class="es2">'+esc(v.description)+'</p>'
- +'<a class="btn" data-a="vidwatch" data-id="'+v.youtubeId+'" href="https://www.youtube.com/watch?v='+v.youtubeId+'" target="_blank" rel="noopener" style="margin-top:10px;display:inline-flex;align-items:center;gap:8px;text-decoration:none">Ver en YouTube'+ic("arrow",16)+'</a>'
+ +(v.file?'<button class="btn" data-a="evoplay" data-id="'+v.youtubeId+'" style="margin-top:10px;display:inline-flex;align-items:center;gap:8px">Ver con Levo y Leva'+ic("play",16)+'</button>':''+'<a class="btn" data-a="vidwatch" data-id="'+v.youtubeId+'" href="https://www.youtube.com/watch?v='+v.youtubeId+'" target="_blank" rel="noopener" style="margin-top:10px;display:inline-flex;align-items:center;gap:8px;text-decoration:none">Ver en YouTube'+ic("arrow",16)+'</a>')
  +'</div></div>'}
-function videosHome(){return crumbs([["Práctica","#/practica"],["Videos interactivos"]])
- +'<div class="hero"><div><h1>Videos interactivos</h1><p class="sub">¿Qué quieres aprender hoy?</p></div></div>'
+function podcastList(){return VIDEOS.filter(function(v){return v.file})}
+function podcastShelf(){var l=podcastList();if(!l.length)return "";
+ return '<h2 class="podh2">Episodios con Levo y Leva <span class="podnew">NUEVO</span></h2><div id="vidcards">'+l.map(videoCard).join("")+'</div>'}
+function podcastBannerHTML(){var l=podcastList();if(!l.length)return "";var v=l[0];
+ return '<section class="home-sec"><button class="podcast-banner" type="button" data-href="#/videos" aria-label="Ir al Podcast EVO">'
+  +'<span class="pb-img"><img src="'+v.poster+'" alt="" loading="lazy"><span class="pb-play">'+ic("play",22)+'</span></span>'
+  +'<span class="pb-txt"><span class="pb-kick">Podcast EVO · Nuevo</span><h3>Levo y Leva te explican inglés</h3><p>'+l.length+' episodio'+(l.length==1?"":"s")+' · con preguntas y XP</p></span>'
+  +'<span class="ab-arrow">'+ic("arrow",22)+'</span></button></section>'}
+function videosHome(){return crumbs([["Práctica","#/practica"],["Podcast"]])
+ +'<div class="hero"><div><h1>Podcast EVO</h1><p class="sub">Aprende inglés con Levo y Leva</p></div></div>'
  +'<div class="wb2" style="margin-bottom:16px">'+EvoMascot(40,"welcome")+'<span class="wbub">Let\'s learn something new!</span></div>'
+ +podcastShelf()
+ +'<h2 class="podh2">Más videos por nivel</h2>'
  +'<div class="card" style="margin-bottom:18px"><input id="vidsearch" class="wtext" style="min-height:auto" placeholder="¿Qué quieres aprender? (ej. present simple)"><div id="vidsearchres" style="margin-top:10px;display:flex;flex-direction:column;gap:8px"></div></div>'
  +'<div class="tools">'+VIDEO_LEVELS.map(function(lv){var cnt=VIDEOS.filter(function(v){return v.level==lv}).length;return '<button class="tool" data-href="#/videos/'+lv+'"><span class="ico">'+ic("play",24)+'</span><b>'+lv+'</b><small>'+(cnt?cnt+" video"+(cnt==1?"":"s"):"Próximamente")+'</small><span class="pill">'+(cnt?"Explorar":"Pronto")+'</span></button>'}).join("")+'</div>'}
 function videosCategories(level){var cats=videoCatsFor(level);
- return crumbs([["Práctica","#/practica"],["Videos interactivos","#/videos"],[level]])
+ return crumbs([["Práctica","#/practica"],["Podcast","#/videos"],[level]])
  +'<div class="hero"><div><h1>Nivel '+level+'</h1><p class="sub">Elige una categoría</p></div></div>'
  +(cats.length?'<div class="tools">'+cats.map(function(c){var cnt=VIDEOS.filter(function(v){return v.level==level&&v.category==c}).length;return '<button class="tool" data-href="#/videos/'+level+'/'+encodeURIComponent(c)+'"><span class="ico">'+ic(catIcon(c),24)+'</span><b>'+c+'</b><small>'+cnt+' video'+(cnt==1?"":"s")+'</small><span class="pill">Explorar</span></button>'}).join("")+'</div>'
  :'<div class="card"><p class="es2">Todavía no hay videos para este nivel. ¡Vuelve pronto!</p></div>')}
 function videosTopics(level,categoryEnc){var cat=decodeURIComponent(categoryEnc),topics=videoTopicsFor(level,cat);
- return crumbs([["Práctica","#/practica"],["Videos interactivos","#/videos"],[level,"#/videos/"+level],[cat]])
+ return crumbs([["Práctica","#/practica"],["Podcast","#/videos"],[level,"#/videos/"+level],[cat]])
  +'<div class="hero"><div><h1>'+esc(cat)+'</h1><p class="sub">Nivel '+level+' · Elige un tema</p></div></div>'
  +'<div class="tools">'+topics.map(function(t){var cnt=VIDEOS.filter(function(v){return v.level==level&&v.category==cat&&v.topic==t}).length;return '<button class="tool" data-href="#/videos/'+level+'/'+encodeURIComponent(cat)+'/'+encodeURIComponent(t)+'"><span class="ico">'+ic("play",24)+'</span><b>'+esc(t)+'</b><small>'+cnt+' video'+(cnt==1?"":"s")+'</small><span class="pill">Ver</span></button>'}).join("")+'</div>'}
 function videosCards(level,categoryEnc,topicEnc){var cat=decodeURIComponent(categoryEnc),topic=decodeURIComponent(topicEnc);
  var list=VIDEOS.filter(function(v){return v.level==level&&v.category==cat&&v.topic==topic});
- return crumbs([["Práctica","#/practica"],["Videos interactivos","#/videos"],[level,"#/videos/"+level],[cat,"#/videos/"+level+"/"+encodeURIComponent(cat)],[topic]])
+ return crumbs([["Práctica","#/practica"],["Podcast","#/videos"],[level,"#/videos/"+level],[cat,"#/videos/"+level+"/"+encodeURIComponent(cat)],[topic]])
  +'<div class="hero"><div><h1>'+esc(topic)+'</h1><p class="sub">'+esc(cat)+' · Nivel '+level+'</p></div></div>'
  +'<div id="vidcards">'+list.map(videoCard).join("")+'</div>'}
 function pad(n){return n<10?"0"+n:""+n}
@@ -2508,6 +2531,7 @@ function unitView(lv,n){var us=UNITS[lv]||UNITS.A1,u=us[n-1];if(!u)return unitsV
 <script src="guiadas.js"></script>
 <script src="conversar.js"></script>
 <script src="legal.js"></script>
+<script src="videos-evo.js"></script>
 <script src="pack-engine.js"></script>
 <script src="pack-A1.js"></script><script src="pack-A2.js"></script><script src="pack-B1.js"></script><script src="pack-B2.js"></script>
 <script src="juice.js"></script>
@@ -3868,7 +3892,7 @@ function readerView(cap,n){
 // Si t[3] ya trae un "#" es un href completo (p.ej. Videos, que vive
 // fuera de /practica/*); si no, se arma como "#/practica/"+t[3] como
 // siempre.
-function practicaHome(){return '<div class="hero"><div><h1>Práctica</h1><p class="sub">Refuerza lo que ya aprendiste</p></div></div>'+(typeof ConversarEngine!=="undefined"?ConversarEngine.cta():"")+'<div class="tools">'+[["copy","Tarjetas","Repasa palabras por tema","tarjetas"],["headphones","Escucha","Entrena tu oído","escucha"],["mic","Speaking","Repite con el lobo","speaking"],["book","Aprende Leyendo","Cuentos cortos con traducción","leer"],["video","Videos interactivos","Aprende con videos de YouTube","#/videos"],["refresh","Repaso del día","Lo justo para hoy","repaso"]].map(function(t){var href=t[3].charAt(0)==="#"?t[3]:"#/practica/"+t[3];return '<button class="tool" data-href="'+href+'"><span class="ico">'+ic(t[0],24)+'</span><b>'+t[1]+'</b><small>'+t[2]+'</small><span class="pill">Practicar</span></button>'}).join("")+'</div>'}
+function practicaHome(){return '<div class="hero"><div><h1>Práctica</h1><p class="sub">Refuerza lo que ya aprendiste</p></div></div>'+(typeof ConversarEngine!=="undefined"?ConversarEngine.cta():"")+'<div class="tools">'+[["copy","Tarjetas","Repasa palabras por tema","tarjetas"],["headphones","Escucha","Entrena tu oído","escucha"],["mic","Speaking","Repite con el lobo","speaking"],["book","Aprende Leyendo","Cuentos cortos con traducción","leer"],["video","Podcast","Levo y Leva te explican inglés","#/videos"],["refresh","Repaso del día","Lo justo para hoy","repaso"]].map(function(t){var href=t[3].charAt(0)==="#"?t[3]:"#/practica/"+t[3];return '<button class="tool" data-href="'+href+'"><span class="ico">'+ic(t[0],24)+'</span><b>'+t[1]+'</b><small>'+t[2]+'</small><span class="pill">Practicar</span></button>'}).join("")+'</div>'}
 function tarjetasHome(){return crumbs([["Práctica","#/practica"],["Tarjetas"]])+'<div class="hero"><div><h1>Aprende palabras</h1><p class="sub">Elige un tema o busca una palabra</p></div></div>'
  +'<div class="card" style="margin-bottom:18px"><input id="vsearch" class="wtext" style="min-height:auto" placeholder="Buscar una palabra… (ej. water, casa)"><div id="vsearchres" style="margin-top:10px;display:flex;flex-direction:column;gap:8px"></div></div>'
  +'<div class="tools">'+VOCAB.map(function(c){return '<button class="tool" data-href="#/practica/tarjetas/'+c.id+'"><span class="ico" style="background:'+c.color+'1a;color:'+c.color+'">'+ic(c.icon,24)+'</span><b>'+c.name+'</b><small>'+c.items.length+' palabras</small><span class="pill">Practicar</span></button>'}).join("")+'</div>'}
@@ -4052,6 +4076,7 @@ function renderHome(){
  return homeHeaderHTML(lv)
   +(typeof ConversarEngine!=="undefined"?ConversarEngine.banner():"")
   +adventureBannerHTML()
+  +podcastBannerHTML()
   +activeLessonCardHTML(u,lbl2,href,thumb)
   +readingBannerHTML();
 }
@@ -4194,6 +4219,7 @@ document.addEventListener("click",function(e){
  else if(a=="rres-cont"){RetoEngine.vibrar(50);if(x.dataset.dest)location.hash=x.dataset.dest}
  else if(a&&a.indexOf("av-")===0)AventuraEngine.accion(a,x);
  else if(a=="vpick"){var vit=SEARCHRES[+x.dataset.i];if(vit){PRACT={mode:"tarjetas",cat:"_search",pool:[{en:vit.en,es:vit.es,pron:vit.pron,ex:vit.ex,exEs:vit.exEs}],i:0,flip:false};location.hash="#/practica/tarjetas/_search"}}
+ else if(a=="evoplay"){e.preventDefault();var evv=VIDEOS.filter(function(v){return v.youtubeId==x.dataset.id})[0];if(evv&&window.EvoVideoPlayer)window.EvoVideoPlayer.abrir(evv)}
  else if(a=="vidwatch"){var vid=VIDEOS.filter(function(v){return v.youtubeId==x.dataset.id})[0];if(vid)markVideoSeen(vid)}
  else if(PRACT&&(a=="pflip"||a=="pnext"||a=="pprev"||a=="plevel"||a=="pmc"||a=="numgen-toggle"||a=="numgen-rand"||a=="numgen-salir")){
   if(a=="pflip")PRACT.flip=!PRACT.flip;
@@ -4242,7 +4268,7 @@ document.addEventListener("input",function(e){
   var vq=e.target.value.trim().toLowerCase();
   var vres=vq?VIDEOS.filter(function(v){return v.title.toLowerCase().indexOf(vq)>-1||v.topic.toLowerCase().indexOf(vq)>-1||v.category.toLowerCase().indexOf(vq)>-1}).slice(0,8):[];
   var vel=document.getElementById("vidsearchres");
-  if(vel)vel.innerHTML=vres.length?vres.map(function(v){return '<a class="tool" data-a="vidwatch" data-id="'+v.youtubeId+'" href="https://www.youtube.com/watch?v='+v.youtubeId+'" target="_blank" rel="noopener" style="text-align:left;text-decoration:none"><b>'+esc(v.title)+'</b><small>'+v.level+' · '+v.category+' · '+esc(v.topic)+'</small></a>'}).join(""):(vq?'<p class="es2">Sin resultados.</p>':"")
+  if(vel)vel.innerHTML=vres.length?vres.map(function(v){return '<a class="tool" data-a="'+(v.file?'evoplay':'vidwatch')+'" data-id="'+v.youtubeId+'"'+(v.file?' href="#" style="text-align:left;text-decoration:none"':' href="https://www.youtube.com/watch?v='+v.youtubeId+'" target="_blank" rel="noopener" style="text-align:left;text-decoration:none"')+'><b>'+esc(v.title)+'</b><small>'+v.level+' · '+v.category+' · '+esc(v.topic)+'</small></a>'}).join(""):(vq?'<p class="es2">Sin resultados.</p>':"")
  }
 });
 function $(i){return document.getElementById(i)}

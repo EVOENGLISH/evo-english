@@ -1,0 +1,7 @@
+COMO SUBIR EL PODCAST
+1) Sube TODO lo del ZIP a GitHub (index.html, sw.js, videos-evo.js y la carpeta videos con los 2 episodios).
+2) La app ahora se ve asi:
+   - En Inicio sale un banner morado "Podcast EVO".
+   - En Practica la tarjeta se llama "Podcast".
+   - Dentro: primero los episodios de Levo y Leva, y abajo los videos por nivel.
+3) Para agregar un episodio nuevo: pon el .mp4 y el .jpg en la carpeta videos y yo te dejo el bloque listo en videos-evo.js.
