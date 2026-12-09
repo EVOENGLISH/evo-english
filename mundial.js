@@ -15,7 +15,9 @@
  var NOM = ["Lobo","Halcon","Tigre","Aguila","Puma","Jaguar","Condor","Delfin","Zorro","Oso"];
  var MUN = { periodo: "semana", alcance: "mundo", timer: null, prev: {}, cargadoPara: null, ultimo: null };
 
- function flag(c) { if (!c || c.length !== 2) return "🌍"; var A = 0x1F1E6; return String.fromCodePoint(A + c.charCodeAt(0) - 65, A + c.charCodeAt(1) - 65); }
+ function flagEmo(c) { if (!c || c.length !== 2) return "🌍"; var A = 0x1F1E6; return String.fromCodePoint(A + c.charCodeAt(0) - 65, A + c.charCodeAt(1) - 65); }
+ /* Bandera real (imagen incluida en iconos.js); si no hay, cae al emoji. */
+ function flag(c, w) { w = w || 24; var u = window.EVO_FLAG && c && window.EVO_FLAG[c]; return u ? '<img class="flagi" src="' + u + '" width="' + w + '" height="' + Math.round(w * 0.75) + '" alt="' + c + '" draggable="false">' : flagEmo(c); }
  function nombrePais(c) { for (var i = 0; i < PAISES.length; i++) if (PAISES[i][0] === c) return PAISES[i][1]; return c || "Mundo"; }
  function rnd(a) { return a[Math.floor(Math.random() * a.length)]; }
  function genApodo() { return rnd(NOM) + rnd(ADJ) + (100 + Math.floor(Math.random() * 900)); }
@@ -65,7 +67,7 @@
   ".mun-me .mun-pos{font:800 26px 'Space Grotesk',Arial,sans-serif;color:#2563EB;min-width:64px;text-align:center}" +
   ".mun-up{color:#16A34A;font-weight:800}.mun-down{color:#DC2626;font-weight:800}" +
   ".mun-pod{display:flex;align-items:flex-end;justify-content:center;gap:8px;margin:14px 0 6px}.mun-p{flex:1;max-width:130px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:2px}" +
-  ".mun-p .av{font-size:34px;line-height:1}.mun-p .nm{font:700 13px 'Space Grotesk',Arial,sans-serif;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mun-p .vl{font-size:12px;color:var(--mut)}" +
+  ".mun-p .av{line-height:1;font-size:30px}.mun-p .nm{font:700 13px 'Space Grotesk',Arial,sans-serif;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mun-p .vl{font-size:12px;color:var(--mut)}" +
   ".mun-p .bar{width:100%;border-radius:14px 14px 0 0;display:flex;align-items:flex-start;justify-content:center;padding-top:8px;font-size:26px;transform-origin:bottom;animation:munGrow .7s cubic-bezier(.2,.9,.3,1.2) both}" +
   ".mun-p.p1 .bar{height:110px;background:linear-gradient(180deg,#FFD54A,#F5A623)}.mun-p.p2 .bar{height:80px;background:linear-gradient(180deg,#D9DEE6,#9AA6B5)}.mun-p.p3 .bar{height:60px;background:linear-gradient(180deg,#E8B27A,#B4691F)}" +
   ".mun-p.p1 .av{animation:munBob 1.6s ease-in-out infinite}" +
@@ -91,9 +93,9 @@
  function abrirPerfil(primeraVez) {
   var u = usuario(); if (!u) return;
   if (el("mun-modal")) return;
-  var opts = '<option value="">🌍 Prefiero no decirlo</option>' + PAISES.map(function (p) { return '<option value="' + p[0] + '"' + (PROG.pais === p[0] ? " selected" : "") + ">" + flag(p[0]) + " " + esc(p[1]) + "</option>"; }).join("");
+  var opts = '<option value="">🌍 Prefiero no decirlo</option>' + PAISES.map(function (p) { return '<option value="' + p[0] + '"' + (PROG.pais === p[0] ? " selected" : "") + ">" + flagEmo(p[0]) + " " + esc(p[1]) + "</option>"; }).join("");
   var m = document.createElement("div"); m.className = "mun-modal"; m.id = "mun-modal";
-  m.innerHTML = '<div class="mun-card" role="dialog" aria-modal="true"><h3>🌍 Tu perfil mundial</h3>' +
+  m.innerHTML = '<div class="mun-card" role="dialog" aria-modal="true"><h3>' + eIco("mundo", 28, "🌍") + ' Tu perfil mundial</h3>' +
    '<p style="margin:0;font-size:14px;opacity:.85">Compites con alumnos de todo el mundo. <b>Tu nombre real nunca se muestra</b>: solo tu apodo, tu país y tu rango.</p>' +
    '<label for="mun-pais">¿De qué país eres?</label><select id="mun-pais">' + opts + '</select>' +
    '<label for="mun-apodo">Tu apodo (3 a 16 letras o números)</label><div class="fila"><input type="text" id="mun-apodo" maxlength="16" autocomplete="off" value="' + esc(PROG.apodo || genApodo()) + '"><button type="button" class="btn ghost" id="mun-dado" aria-label="Apodo al azar">🎲</button></div>' +
@@ -123,12 +125,12 @@
  }
 
  /* ---------- vista ---------- */
- function medalla(i) { return i === 1 ? "🥇" : i === 2 ? "🥈" : "🥉"; }
+ function medalla(i) { return eIco("podio-" + i, 40, i === 1 ? "🥇" : i === 2 ? "🥈" : "🥉"); }
  function unidad() { return MUN.periodo === "temporada" ? "pts" : "XP"; }
- function rangoDeFila(f) { var r = rangoDe(f.rp || 0); return r.em + " " + r.n + (r.div ? " " + r.div : ""); }
+ function rangoDeFila(f) { var r = rangoDe(f.rp || 0); return rIco(r, 16) + " " + r.n + (r.div ? " " + r.div : ""); }
  function filaHTML(f, i) {
-  return '<div class="mun-row' + (f.es_yo ? " yo" : "") + '" style="animation-delay:' + Math.min(i, 14) * 40 + 'ms"><span class="ps">#' + f.pos + '</span><span class="fl">' + flag(f.pais) + '</span>' +
-   '<span class="nm">' + esc(f.apodo) + (f.es_yo ? " (tú)" : "") + '<small>' + rangoDeFila(f) + ' · Nivel ' + esc(f.nivel || "A1") + ' · 🔥 ' + (f.racha || 0) + '</small></span>' +
+  return '<div class="mun-row' + (f.es_yo ? " yo" : "") + '" style="animation-delay:' + Math.min(i, 14) * 40 + 'ms"><span class="ps">#' + f.pos + '</span><span class="fl">' + flag(f.pais, 28) + '</span>' +
+   '<span class="nm">' + esc(f.apodo) + (f.es_yo ? " (tú)" : "") + '<small>' + rangoDeFila(f) + ' · Nivel ' + esc(f.nivel || "A1") + ' · ' + rachaIco(f.racha || 0, 14) + ' ' + (f.racha || 0) + '</small></span>' +
    '<span class="vl">' + f.valor + ' ' + unidad() + '</span></div>';
  }
  function podioHTML(lista) {
@@ -136,21 +138,21 @@
   var por = {}; t.forEach(function (f) { por[f.pos] = f; });
   return '<div class="mun-pod">' + [2, 1, 3].map(function (n) {
    var f = por[n]; if (!f) return '<div class="mun-p p' + n + '"></div>';
-   return '<div class="mun-p p' + n + '"><span class="av">' + flag(f.pais) + '</span><span class="nm">' + esc(f.apodo) + '</span><span class="vl">' + f.valor + ' ' + unidad() + '</span><div class="bar">' + medalla(n) + '</div></div>';
+   return '<div class="mun-p p' + n + '"><span class="av">' + flag(f.pais, 46) + '</span><span class="nm">' + esc(f.apodo) + '</span><span class="vl">' + f.valor + ' ' + unidad() + '</span><div class="bar">' + medalla(n) + '</div></div>';
   }).join("") + '</div>';
  }
  function controles() {
   var p = MUN.periodo, a = MUN.alcance;
   var chip = function (k, t) { return '<button type="button" class="mun-chip' + (p === k ? " on" : "") + '" data-per="' + k + '">' + t + '</button>'; };
-  return '<div class="mun-tabs"><button type="button" class="mun-tab' + (a === "mundo" ? " on" : "") + '" data-alc="mundo">🌍 Mundo</button><button type="button" class="mun-tab' + (a === "pais" ? " on" : "") + '" data-alc="pais">' + (PROG.pais ? flag(PROG.pais) + " " + esc(nombrePais(PROG.pais)) : "🏳️ Mi país") + '</button></div>' +
-   '<div class="mun-chips">' + chip("semana", "📅 Esta semana") + chip("temporada", "🏁 Temporada") + chip("siempre", "♾️ Siempre") + '</div>';
+  return '<div class="mun-tabs"><button type="button" class="mun-tab' + (a === "mundo" ? " on" : "") + '" data-alc="mundo">' + eIco("mundo", 20, "🌍") + ' Mundo</button><button type="button" class="mun-tab' + (a === "pais" ? " on" : "") + '" data-alc="pais">' + (PROG.pais ? flag(PROG.pais, 22) + " " + esc(nombrePais(PROG.pais)) : "🏳️ Mi país") + '</button></div>' +
+   '<div class="mun-chips">' + chip("semana", "Esta semana") + chip("temporada", eIco("bandera", 16, "🏁") + " Temporada") + chip("siempre", "Siempre") + '</div>';
  }
  function shell() {
   return crumbs([["Progreso", "#/progreso"], ["Clasificación mundial"]]) +
-   '<div class="mun-hero"><span class="mun-globo">🌍</span><h1>Clasificación mundial</h1><p>Compite con alumnos de todo el planeta. ¡Sube de rango y representa a tu país!</p></div>' +
+   '<div class="mun-hero"><span class="mun-globo">' + eIco("mundo", 96, "🌍") + '</span><h1>Clasificación mundial</h1><p>Compite con alumnos de todo el planeta. ¡Sube de rango y representa a tu país!</p></div>' +
    '<div id="mun-root"><div id="mun-ctrl">' + controles() + '</div><div id="mun-me"></div><div class="card" id="mun-body" style="padding:8px 12px"><p class="es2">Cargando clasificación…</p></div>' +
    '<div id="mun-paises"></div>' +
-   '<div class="mun-batalla"><b>⚔️ Batallas de preguntas</b><p style="margin:6px 0 0;font-size:14px">Muy pronto: enfréntate a alumnos de tu mismo rango en duelos de preguntas, estilo Clash Royale. Gana trofeos y sube de liga.</p><button type="button" class="btn ghost" disabled>Próximamente</button></div>' +
+   '<div class="mun-batalla"><b>' + eIco("batalla", 30, "⚔️") + ' Batallas de preguntas</b><p style="margin:6px 0 0;font-size:14px">Muy pronto: enfréntate a alumnos de tu mismo rango en duelos de preguntas, estilo Clash Royale. Gana trofeos y sube de liga.</p><button type="button" class="btn ghost" disabled>Próximamente</button></div>' +
    '<p style="text-align:center;margin-top:16px"><span class="mun-live"><i></i> En vivo · se actualiza sola</span></p>' +
    '<button type="button" class="btn ghost" id="mun-editar" style="width:100%;margin-top:8px">✏️ Mi perfil mundial (apodo, país, privacidad)</button></div>';
  }
@@ -174,11 +176,11 @@
    var me = el("mun-me");
    if (yo) {
     var prev = MUN.prev[key], d = prev ? prev - yo.pos : 0;
-    var delta = d > 0 ? ' <span class="mun-up">▲ ' + d + '</span>' : (d < 0 ? ' <span class="mun-down">▼ ' + (-d) + '</span>' : "");
-    me.innerHTML = '<div class="mun-me"><span class="mun-pos">#' + yo.pos + '</span><div style="flex:1;min-width:0"><b>' + flag(yo.pais) + ' ' + esc(yo.apodo) + delta + '</b><br><small>' + rangoDeFila(yo) + ' · de ' + yo.total + ' jugadores</small></div></div>';
+    var delta = d > 0 ? ' <span class="mun-up">' + eIco("sube", 16, "▲") + ' ' + d + '</span>' : (d < 0 ? ' <span class="mun-down">' + eIco("baja", 16, "▼") + ' ' + (-d) + '</span>' : "");
+    me.innerHTML = '<div class="mun-me"><span class="mun-pos">#' + yo.pos + '</span><div style="flex:1;min-width:0"><b>' + flag(yo.pais, 24) + ' ' + esc(yo.apodo) + delta + '</b><br><small>' + rangoDeFila(yo) + ' · de ' + yo.total + ' jugadores</small></div></div>';
     if (!PROG.mundialPos) PROG.mundialPos = {}; PROG.mundialPos[key] = yo.pos; guardarLocal();
    } else {
-    me.innerHTML = '<div class="mun-me"><span class="mun-pos">🚀</span><div><b>' + (PROG.mundialOculto ? "Estás oculto del ranking" : "Todavía no apareces aquí") + '</b><br><small>' + (PROG.mundialOculto ? "Cambia tu privacidad abajo para competir." : "Haz una lección y entra a la lista de " + (MUN.periodo === "semana" ? "esta semana." : "hoy.")) + '</small></div></div>';
+    me.innerHTML = '<div class="mun-me"><span class="mun-pos">' + eIco("xp", 40, "🚀") + '</span><div><b>' + (PROG.mundialOculto ? "Estás oculto del ranking" : "Todavía no apareces aquí") + '</b><br><small>' + (PROG.mundialOculto ? "Cambia tu privacidad abajo para competir." : "Haz una lección y entra a la lista de " + (MUN.periodo === "semana" ? "esta semana." : "hoy.")) + '</small></div></div>';
    }
    if (!lista.length) { b.innerHTML = '<p class="es2">Todavía nadie en esta lista. ¡Sé el primero en aparecer! 🏆</p>'; }
    else {
@@ -190,9 +192,9 @@
    var pb = el("mun-paises");
    if (pb) {
     var ps = (paises && paises.ok) ? paises.lista : [];
-    pb.innerHTML = ps.length ? '<div class="mun-sec">🏴 Batalla de países</div><div class="card">' + ps.map(function (p, i) {
+    pb.innerHTML = ps.length ? '<div class="mun-sec">' + eIco("bandera", 24, "🏴") + ' Batalla de países</div><div class="card">' + ps.map(function (p, i) {
      var max = ps[0].puntos || 1, w = Math.max(6, Math.round(p.puntos / max * 100));
-     return '<div class="mun-pais"><span style="font-size:24px">' + flag(p.pais) + '</span><div class="t"><b>' + (i + 1) + '. ' + esc(nombrePais(p.pais)) + '</b> <small style="color:var(--mut)">· ' + p.jugadores + ' jug.</small><div class="b"><i style="--w:' + w + '%"></i></div></div><b>' + p.puntos + '</b></div>';
+     return '<div class="mun-pais"><span>' + flag(p.pais, 34) + '</span><div class="t"><b>' + (i + 1) + '. ' + esc(nombrePais(p.pais)) + '</b> <small style="color:var(--mut)">· ' + p.jugadores + ' jug.</small><div class="b"><i style="--w:' + w + '%"></i></div></div><b>' + p.puntos + '</b></div>';
     }).join("") + '</div>' : "";
    }
   }).catch(function () { var b = el("mun-body"); if (b && !auto) b.innerHTML = '<p class="es2">No se pudo conectar con la nube. Intenta de nuevo en un momento.</p>'; });

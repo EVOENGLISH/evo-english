@@ -140,6 +140,7 @@ a.card{display:block;text-decoration:none;color:inherit}
    resto del contenido de forma brusca gracias a la animación de entrada. */
 @keyframes insigniaIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
 .insignia-toast{display:flex;align-items:center;gap:8px;background:#FFF4E5;color:#92400E;border-radius:14px;padding:10px 14px;font:700 14px "Space Grotesk",Arial,sans-serif;margin:10px 16px 0;animation:insigniaIn .4s ease}
+.eico{display:inline-block;vertical-align:middle;object-fit:contain}.flagi{display:inline-block;vertical-align:middle;border-radius:3px;box-shadow:0 0 0 1px rgba(0,0,0,.22);object-fit:cover}
 .rango-card{display:flex;align-items:center;gap:14px;background:var(--s1);border:2px solid var(--rc,#B4691F);border-radius:18px;padding:16px;margin-bottom:12px}
 .rango-em{font-size:44px;line-height:1}
 .rango-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
@@ -2274,6 +2275,12 @@ var RANGOS=[
  {n:"Diamante",min:1300,em:"💎",c:"#2563EB"},{n:"Maestro",min:1900,em:"🔮",c:"#7C3AED"},
  {n:"Leyenda",min:2600,em:"👑",c:"#D4A017"}];
 var HITOS_RACHA=[3,7,14,30,60,100,365];
+var RICO=["rango-bronce","rango-plata","rango-oro","rango-platino","rango-diamante","rango-maestro","rango-leyenda"];
+var LICO=["liga-bronce","liga-plata","liga-oro","liga-platino","liga-diamante"];
+/* Iconos ilustrados (iconos.js). Si por algo no cargaron, se usa el emoji de respaldo. */
+function eIco(n,s,fb){s=s||24;var u=window.EVO_ICO&&window.EVO_ICO[n];return u?'<img class="eico" src="'+u+'" width="'+s+'" height="'+s+'" alt="" draggable="false">':(fb||"")}
+function rIco(r,s){return eIco(RICO[r.idx],s,r.em)}
+function rachaIco(n,s){var k=n>=365?365:n>=100?100:n>=60?60:n>=30?30:n>=14?14:n>=7?7:3;return eIco("racha-"+k,s,"🔥")}
 var LIGAS=[{n:"Bronce",em:"🥉"},{n:"Plata",em:"🥈"},{n:"Oro",em:"🥇"},{n:"Platino",em:"💠"},{n:"Diamante",em:"💎"}];
 function ligaMeta(i){return 100+i*50}
 function mesId(){var d=new Date();return d.getFullYear()+"-"+pad(d.getMonth()+1)}
@@ -2293,8 +2300,8 @@ function evoTick(){var ch=false,hoy=todayStr(),m=mesId();
  if(PROG.rangoMax==null){PROG.rangoMax=rangoDe(PROG.rp).idx;ch=true}
  if(!PROG.temp){PROG.temp=m;ch=true}
  else if(PROG.temp!==m){var r=rangoDe(PROG.rp);if(!PROG.temporadas)PROG.temporadas=[];
-  PROG.temporadas.push({id:PROG.temp,n:r.n,div:r.div,em:r.em});PROG.rp=RANGOS[Math.max(0,r.idx-1)].min;PROG.temp=m;
-  PROG.temporadaAnim={n:r.n,div:r.div,em:r.em};ch=true}
+  PROG.temporadas.push({id:PROG.temp,n:r.n,div:r.div,em:r.em,idx:r.idx});PROG.rp=RANGOS[Math.max(0,r.idx-1)].min;PROG.temp=m;
+  PROG.temporadaAnim={n:r.n,div:r.div,em:r.em,idx:r.idx};ch=true}
  var dd=diasDesde(PROG.lastDay);
  if(PROG.lastDay&&dd>14&&PROG.decayDia!==hoy){var r2=rangoDe(PROG.rp);PROG.rp=Math.max(RANGOS[r2.idx].min,PROG.rp-8);PROG.decayDia=hoy;ch=true}
  var w=lunesId();
@@ -2307,7 +2314,7 @@ function rachaMejor(){return Math.max(PROG.streak||0,PROG.streakRecord||0)}
 function addXP(n){evoTick();var antes=rangoDe(PROG.rp).nivel;
  PROG.xp=(PROG.xp||0)+n;PROG.rp=(PROG.rp||0)+n;PROG.xpSem=(PROG.xpSem||0)+n;touchStreak();
  var d=rangoDe(PROG.rp);
- if(d.nivel>antes){PROG.rangoAnim={n:d.n,div:d.div,em:d.em,nuevo:d.idx>(PROG.rangoMax||0)};if(d.idx>(PROG.rangoMax||0))PROG.rangoMax=d.idx}
+ if(d.nivel>antes){PROG.rangoAnim={n:d.n,div:d.div,em:d.em,idx:d.idx,nuevo:d.idx>(PROG.rangoMax||0)};if(d.idx>(PROG.rangoMax||0))PROG.rangoMax=d.idx}
  savep()}
 /* Insignias reales en TODOS los niveles, no solo A1 — crece automáticamente */
 function badgeCount(){return (PROG.insignias||[]).length}
@@ -2598,7 +2605,7 @@ function unitView(lv,n){var us=UNITS[lv]||UNITS.A1,u=us[n-1];if(!u)return unitsV
 <script src="guiadas.js"></script>
 <script src="conversar.js"></script>
 <script src="legal.js"></script>
-<script src="videos-evo.js"></script><script src="certificado.js"></script><script src="mundial.js"></script>
+<script src="iconos.js"></script><script src="videos-evo.js"></script><script src="certificado.js"></script><script src="mundial.js"></script>
 <script src="pack-engine.js"></script>
 <script src="pack-A1.js"></script><script src="pack-A2.js"></script><script src="pack-B1.js"></script><script src="pack-B2.js"></script><script src="pack-C1.js"></script>
 <script src="juice.js"></script>
@@ -4096,22 +4103,22 @@ var QUOTES=[["Esfuérzate hoy con el inglés y mañana tendrás muchos beneficio
    una zona a futuro es un cambio de una sola línea en renderHome().
    ========================================================================== */
 function rangoCardHTML(){evoTick();var r=rangoDe(PROG.rp);
- return '<div class="rango-card" style="--rc:'+r.c+'"><div class="rango-em">'+r.em+'</div><div class="rango-info"><small>Tu rango EVO · temporada '+esc(PROG.temp||mesId())+'</small><b>'+r.n+(r.div?" "+r.div:"")+'</b>'
+ return '<div class="rango-card" style="--rc:'+r.c+'"><div class="rango-em">'+rIco(r,68)+'</div><div class="rango-info"><small>Tu rango EVO · temporada '+esc(PROG.temp||mesId())+'</small><b>'+r.n+(r.div?" "+r.div:"")+'</b>'
   +'<div class="rango-bar"><i style="width:'+r.pct+'%"></i></div>'
   +'<small>'+(r.top?r.rp+' puntos · ¡el rango más alto!':r.rp+' puntos · te faltan '+r.falta+' para '+esc(r.prox))+'</small></div></div>'}
 function ligaCardHTML(){var L=PROG.liga||0,g=PROG.xpSem||0,meta=ligaMeta(L),dias=7-((new Date().getDay()+6)%7),pct=Math.min(100,Math.round(g/meta*100));
- var cong=PROG.cong===mesId()?'❄️ Congelador de racha: ya lo usaste este mes':'❄️ Congelador de racha: disponible (salva 1 día perdido al mes)';
- return '<div class="card liga-card"><b>'+LIGAS[L].em+' Liga '+LIGAS[L].n+'</b><div class="rango-bar"><i style="width:'+pct+'%"></i></div>'
+ var cong=eIco("congelador",20,"❄️")+(PROG.cong===mesId()?' Congelador de racha: ya lo usaste este mes':' Congelador de racha: disponible (salva 1 día perdido al mes)');
+ return '<div class="card liga-card"><b>'+eIco(LICO[L],26,LIGAS[L].em)+' Liga '+LIGAS[L].n+'</b><div class="rango-bar"><i style="width:'+pct+'%"></i></div>'
   +'<small>'+g+' / '+meta+' XP esta semana · quedan '+dias+(dias==1?' día':' días')+(L<LIGAS.length-1?' para subir a Liga '+LIGAS[L+1].n:' · ¡liga máxima!')+'</small>'
   +'<small style="display:block;margin-top:6px">'+cong+'</small></div>'}
 function insigniasExtraHTML(){var mejor=rachaMejor(),mx=PROG.rangoMax||0;
  var card=function(ok,ico,t,sub){return '<div class="insignia-card'+(ok?" conseguida":" bloqueada")+'"><div class="insignia-ico" style="font-size:26px">'+ico+'</div><b>'+t+'</b><small>'+sub+'</small>'+(ok?'<span class="pill" style="margin-top:8px">Conseguida</span>':'')+'</div>'};
  var h='<h2 style="margin:26px 0 12px;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.5)">Rachas</h2><p class="sub" style="margin-bottom:12px">Tu mejor racha: '+mejor+(mejor==1?' día':' días')+'. Estas insignias no se pierden.</p><div class="insignias-grid">'
-  +HITOS_RACHA.map(function(n){return card(mejor>=n,mejor>=n?"🔥":"🔒",n+' días',n+' días seguidos')}).join("")+'</div>';
+  +HITOS_RACHA.map(function(n){return card(mejor>=n,mejor>=n?rachaIco(n,46):eIco("rango-bloqueado",46,"🔒"),n+' días',n+' días seguidos')}).join("")+'</div>';
  h+='<h2 style="margin:26px 0 12px;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.5)">Rangos</h2><p class="sub" style="margin-bottom:12px">Sube de rango sumando puntos con tus lecciones. Cada mes empieza una temporada y bajas un escalón.</p><div class="insignias-grid">'
-  +RANGOS.map(function(r,i){return card(mx>=i,mx>=i?r.em:"🔒",r.n,'Desde '+r.min+' puntos')}).join("")+'</div>';
+  +RANGOS.map(function(r,i){return card(mx>=i,mx>=i?eIco(RICO[i],46,r.em):eIco("rango-bloqueado",46,"🔒"),r.n,'Desde '+r.min+' puntos')}).join("")+'</div>';
  var ts=PROG.temporadas||[];
- if(ts.length)h+='<h2 style="margin:26px 0 12px;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.5)">Temporadas pasadas</h2><div class="card">'+ts.slice().reverse().map(function(t){return '<div class="clasif-row"><span class="clasif-pos">'+t.em+'</span><span class="clasif-nombre">'+esc(t.n+(t.div?" "+t.div:""))+'</span><span class="clasif-xp">'+esc(t.id)+'</span></div>'}).join("")+'</div>';
+ if(ts.length)h+='<h2 style="margin:26px 0 12px;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.5)">Temporadas pasadas</h2><div class="card">'+ts.slice().reverse().map(function(t){return '<div class="clasif-row"><span class="clasif-pos">'+eIco(RICO[t.idx],26,t.em)+'</span><span class="clasif-nombre">'+esc(t.n+(t.div?" "+t.div:""))+'</span><span class="clasif-xp">'+esc(t.id)+'</span></div>'}).join("")+'</div>';
  return h}
 // Zona 1: saludo + frase del día compacta, uno junto al otro.
 function homeHeaderHTML(lv){
@@ -4121,19 +4128,19 @@ function homeHeaderHTML(lv){
  var anim=consumirAnimsGamificacion();
  if(anim.racha){sfxRacha();vibrarCelebracionGrande()}
  if(anim.insignia||anim.rango||anim.hito||anim.temp||(anim.liga&&anim.liga.a>anim.liga.de)){sfxInsignia();vibrarCelebracionGrande()}
- var _rg=rangoDe(PROG.rp==null?Math.min(PROG.xp||0,RANGOS[4].min):PROG.rp);var rankChip='<a class="badge" href="#/insignias" style="background:#F4F0FF;text-decoration:none;color:'+_rg.c+'">'+_rg.em+' '+_rg.n+(_rg.div?' '+_rg.div:'')+'</a>';
+ var _rg=rangoDe(PROG.rp==null?Math.min(PROG.xp||0,RANGOS[4].min):PROG.rp);var rankChip='<a class="badge" href="#/insignias" style="background:#F4F0FF;text-decoration:none;color:'+_rg.c+'">'+rIco(_rg,18)+' '+_rg.n+(_rg.div?' '+_rg.div:'')+'</a>';
  var flameClass=anim.racha?(anim.racha.record?" flame-pop flame-record":" flame-pop"):"";
- var streakBadge=PROG.streak?'<a class="badge streak-badge'+flameClass+'" href="#/progreso" style="background:#FFF4E5;color:#B45309">🔥 '+PROG.streak+(anim.racha&&anim.racha.record?' ¡récord!':"")+'</a>':"";
- var trofeo='<a class="badge" href="#/clasificacion" style="background:#EFF5FF;color:#0052D6" aria-label="Clasificación mundial">🏆</a>';
+ var streakBadge=PROG.streak?'<a class="badge streak-badge'+flameClass+'" href="#/progreso" style="background:#FFF4E5;color:#B45309">'+rachaIco(PROG.streak,18)+' '+PROG.streak+(anim.racha&&anim.racha.record?' ¡récord!':"")+'</a>':"";
+ var trofeo='<a class="badge" href="#/clasificacion" style="background:#EFF5FF;color:#0052D6" aria-label="Clasificación mundial">'+eIco("copa",20,"🏆")+'</a>';
  var T=function(t){return '<div class="insignia-toast" role="status">'+t+'</div>'};
  var avisos="";
- if(anim.rango)avisos+=T(anim.rango.em+(anim.rango.nuevo?' ¡Nuevo rango! ':' ¡Subiste de división! ')+'Ahora eres '+esc(anim.rango.n+(anim.rango.div?" "+anim.rango.div:"")));
- if(anim.hito)avisos+=T('🔥 ¡Insignia de racha! '+anim.hito+' días seguidos');
- if(anim.cong)avisos+=T('❄️ Usaste tu congelador: tu racha se salvó. Se recarga el próximo mes.');
- if(anim.temp)avisos+=T('🏁 ¡Empieza una temporada nueva! Cerraste en '+esc(anim.temp.n+(anim.temp.div?" "+anim.temp.div:""))+' y ganaste tu insignia de temporada.');
- if(anim.liga)avisos+=T(anim.liga.a>anim.liga.de?'⬆️ ¡Subiste a Liga '+LIGAS[anim.liga.a].n+'! (hiciste '+anim.liga.xp+' XP la semana pasada)':(anim.liga.a<anim.liga.de?'⬇️ Bajaste a Liga '+LIGAS[anim.liga.a].n+' (hiciste '+anim.liga.xp+' XP). ¡Esta semana puedes recuperarla!':'Te quedas en Liga '+LIGAS[anim.liga.a].n+' esta semana.'));
+ if(anim.rango)avisos+=T(eIco(RICO[anim.rango.idx],24,anim.rango.em)+(anim.rango.nuevo?' ¡Nuevo rango! ':' ¡Subiste de división! ')+'Ahora eres '+esc(anim.rango.n+(anim.rango.div?" "+anim.rango.div:"")));
+ if(anim.hito)avisos+=T(rachaIco(anim.hito,24)+' ¡Insignia de racha! '+anim.hito+' días seguidos');
+ if(anim.cong)avisos+=T(eIco("congelador",24,"❄️")+' Usaste tu congelador: tu racha se salvó. Se recarga el próximo mes.');
+ if(anim.temp)avisos+=T(eIco("bandera",24,"🏁")+' ¡Empieza una temporada nueva! Cerraste en '+esc(anim.temp.n+(anim.temp.div?" "+anim.temp.div:""))+' y ganaste tu insignia de temporada.');
+ if(anim.liga)avisos+=T(anim.liga.a>anim.liga.de?eIco("sube",22,"⬆️")+' ¡Subiste a Liga '+LIGAS[anim.liga.a].n+'! (hiciste '+anim.liga.xp+' XP la semana pasada)':(anim.liga.a<anim.liga.de?eIco("baja",22,"⬇️")+' Bajaste a Liga '+LIGAS[anim.liga.a].n+' (hiciste '+anim.liga.xp+' XP). ¡Esta semana puedes recuperarla!':'Te quedas en Liga '+LIGAS[anim.liga.a].n+' esta semana.'));
  var diasSin=diasDesde(PROG.lastDay);
- if((PROG.streak||0)>0&&PROG.lastDay===diaStr(-1))avisos+='<div class="insignia-toast aviso-racha" role="status">🔥 Tu racha de '+PROG.streak+' días se apaga hoy: ¡haz una lección para salvarla!</div>';
+ if((PROG.streak||0)>0&&PROG.lastDay===diaStr(-1))avisos+='<div class="insignia-toast aviso-racha" role="status">'+rachaIco(PROG.streak,24)+' Tu racha de '+PROG.streak+' días se apaga hoy: ¡haz una lección para salvarla!</div>';
  else if(PROG.lastDay&&diasSin>=10)avisos+='<div class="insignia-toast aviso-racha" role="status">⚠️ Llevas '+diasSin+' días sin practicar. '+(diasSin>14?'Tu rango está bajando.':'Después de 14 días tu rango empieza a bajar.')+'</div>';
  var insigniaToast=avisos+(anim.insignia?'<div class="insignia-toast" role="status">'+ic("trophy",18)+' ¡Insignia nueva! Nivel '+esc((LEVELS[anim.insignia]&&LEVELS[anim.insignia].name)||anim.insignia)+' completado</div>':"");
  return '<div class="home-header"><div class="hh-greet"><h1>Hola, '+USER.name+'<span class="badge">Nivel '+lv+'</span>'+streakBadge+rankChip+trofeo+'</h1><p class="sub">Tu aventura continúa · '+(PROG.xp||0)+' XP</p></div>'+quotePillHTML()+'</div>'+insigniaToast;
@@ -4209,7 +4216,7 @@ practica:function(){var seg=ROUTE.slice(1);
 progreso:function(){var lv=activeLevel(),s=stats(),xp=PROG.xp||0,streak=PROG.streak||0,record=PROG.streakRecord||0;
  var hdrRango=rangoCardHTML()+ligaCardHTML();var tarjetas=[[String(xp),"XP",null],[streak+(streak==1?" día":" días"),"Racha"+(record>streak?" (récord "+record+")":""),null],[String(badgeCount())+"/"+Object.keys(LEVELS).length,"Insignias","#/insignias"],[s.p+"%","Nivel "+lv,null]];
  return '<h1>Progreso</h1><p class="sub" style="margin-bottom:20px">Tu avance real en EVO English</p>'+hdrRango+'<div class="stats">'+tarjetas.map(function(x){var tag=x[2]?"a":"div";return '<'+tag+' class="card stat"'+(x[2]?' href="'+x[2]+'"':"")+'><b>'+x[0]+'</b><span>'+x[1]+'</span></'+tag+'>'}).join("")+'</div>'
-  +'<button type="button" class="btn ghost" data-href="#/clasificacion" style="margin-top:16px;width:100%">'+ic("trophy",18)+' 🌍 Clasificación mundial</button>'
+  +'<button type="button" class="btn ghost" data-href="#/clasificacion" style="margin-top:16px;width:100%">'+ic("trophy",18)+' '+eIco("mundo",20,"🌍")+' Clasificación mundial</button>'
   +'<section style="margin-top:28px"><h2>Mapa '+lv+'</h2><div class="card">'+trail(levelV(lv))+'</div></section>'},
 insignias:function(){var niveles=Object.keys(LEVELS);
  return crumbs([["Progreso","#/progreso"],["Insignias"]])
