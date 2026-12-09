@@ -2,7 +2,7 @@
    EVO ENGLISH — VIDEOS PROPIOS (Levo y Leva)
    --------------------------------------------------------------------------
    Para agregar un video nuevo:
-   1) Sube el .mp4 y la imagen .jpg a la carpeta  videos/
+   1) Sube el .mp4 y la imagen .jpg a la raíz (junto a index.html)
    2) Copia un bloque de abajo, cámbiale los datos y sube este archivo.
    Cada video puede tener preguntas ("quiz") que PAUSAN el video:
      at: 75.5      -> se pregunta en el segundo 75.5
@@ -19,8 +19,8 @@
    category: "Present Simple",
    topic: "Verb to be",
    youtubeId: "evo-to-be",
-   file: "videos/to-be.mp4",
-   poster: "videos/to-be.jpg",
+   file: "podcast-to-be-1.mp4",
+   poster: "podcast-to-be-1.jpg",
    description: "Levo y Leva te explican am, is y are en 90 segundos: afirmar, negar y preguntar.",
    duration: "1:30",
    quiz: [
@@ -40,8 +40,8 @@
    category: "Present Simple",
    topic: "Verb to be",
    youtubeId: "evo-to-be-2",
-   file: "videos/to-be-2.mp4",
-   poster: "videos/to-be-2.jpg",
+   file: "podcast-to-be-2.mp4",
+   poster: "podcast-to-be-2.jpg",
    description: "Levo y Leva te enseñan a presentarte con to be: tu nombre, de dónde eres, tu edad, tu trabajo y cómo te sientes.",
    duration: "1:31",
    quiz: [

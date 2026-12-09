@@ -10,7 +10,7 @@
 /* Sube este número cuando cambie el contenido cacheado (index.html,
    íconos, manifest) para forzar a los dispositivos a bajar la versión
    nueva en el siguiente arranque. */
-var CACHE_VERSION = "evo-english-v100";
+var CACHE_VERSION = "evo-english-v101";
 var APP_SHELL = [
  "./",
  "./index.html",
@@ -134,7 +134,7 @@ self.addEventListener("fetch", function (ev) {
 
  var url = new URL(req.url);
  if (url.origin !== self.location.origin) return; // fuentes externas: deja pasar (Google Fonts, etc.)
- if (url.pathname.indexOf("/videos/") !== -1 && /\.(mp4|webm)$/i.test(url.pathname)) return; // videos pesados: directo de la red (soporta adelantar/retroceder)
+ if (/\.(mp4|webm)$/i.test(url.pathname)) return; // videos pesados: directo de la red (soporta adelantar/retroceder)
 
  var esNavegacion = req.mode === "navigate" ||
   (req.method === "GET" && req.headers.get("accept") && req.headers.get("accept").indexOf("text/html") !== -1);
