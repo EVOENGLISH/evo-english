@@ -2156,12 +2156,12 @@ if(window.EVO_VIDEOS)VIDEOS=window.EVO_VIDEOS.concat(VIDEOS);
 function catIcon(c){return {"Greetings & Introductions":"globe","Present Simple":"book","Numbers & Dates":"layers","Daily Routines":"refresh","Can / Could":"book","Asking Directions":"pin","Food & Ordering":"food","Basic Grammar":"book","Past Simple vs Present Perfect":"history","Comparatives & Superlatives":"book","Future: Going to vs Will":"compass","Travel & Airport Vocabulary":"plane","Expressing Opinions":"mic","Present Continuous":"book","Countable & Uncountable Nouns":"book",Conditionals:"book","Passive Voice":"book","Phrasal Verbs":"book","Job Interviews & Professional English":"bag","Intermediate Conversations":"mic","Modal Verbs Review":"book"}[c]||"play"}
 function videoCatsFor(level){var seen={},out=[];VIDEOS.filter(function(v){return v.level==level}).forEach(function(v){if(!seen[v.category]){seen[v.category]=1;out.push(v.category)}});return out}
 function videoTopicsFor(level,category){var seen={},out=[];VIDEOS.filter(function(v){return v.level==level&&v.category==category}).forEach(function(v){if(!seen[v.topic]){seen[v.topic]=1;out.push(v.topic)}});return out}
-function markVideoSeen(v){PROG.videos[v.youtubeId]={seenAt:todayStr(),level:v.level,category:v.category,topic:v.topic};savep()}
+function markVideoSeen(v){if(!PROG.videos)PROG.videos={};PROG.videos[v.youtubeId]={seenAt:todayStr(),level:v.level,category:v.category,topic:v.topic};savep()}
 /* YouTube no permite (por diseño) que su reproductor se incruste dentro del sandbox donde vive
    este artifact, así que en vez de un modal con pantalla negra, cada video abre directamente en
    YouTube en una pestaña nueva. Seguimos registrando qué vio el alumno (fecha, nivel, tema) para
    cuando se agregue el sistema de XP/preguntas. */
-function videoCard(v){var seen=PROG.videos[v.youtubeId];
+function videoCard(v){var seen=(PROG.videos||{})[v.youtubeId];
  return '<div class="card" style="margin-bottom:14px;padding:0;overflow:hidden">'
  +'<div class="vidthumb"'+(v.file?' data-a="evoplay" data-id="'+v.youtubeId+'" style="cursor:pointer"':'')+'><img src="'+(v.file?v.poster:'https://i.ytimg.com/vi/'+v.youtubeId+'/hqdefault.jpg')+'" alt="'+esc(v.title)+'" loading="lazy"><span class="vidplay">'+ic("play",26)+'</span></div>'
  +'<div style="padding:16px"><div>'
