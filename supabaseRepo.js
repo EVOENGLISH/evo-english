@@ -364,6 +364,30 @@ var StudentRepository = (function () {
   return { ok: true, lista: r.data || [] };
  }
 
+ // ===== Clasificación mundial (apodo + país; nunca el nombre real) =====
+ async function perfilMundial(usuario) {
+  var r = await rpc("mundial_perfil_s", { p_token: tokenDe(usuario) });
+  if (!r.ok) return { ok: false };
+  var f = (r.data && r.data[0]) || {};
+  return { ok: true, pais: f.pais || null, apodo: f.apodo || null, oculto: !!f.oculto };
+ }
+ async function actualizarMundial(usuario, d) {
+  var r = await rpc("mundial_actualizar_s", {
+   p_token: tokenDe(usuario), p_pais: d.pais || null, p_apodo: d.apodo || null,
+   p_rp: d.rp != null ? d.rp : null, p_xp_semana: d.xpSem != null ? d.xpSem : null,
+   p_semana_id: d.semId || null, p_temp_id: d.tempId || null,
+   p_liga: d.liga != null ? d.liga : null, p_oculto: d.oculto != null ? !!d.oculto : null });
+  return r.ok ? (r.data || { ok: false }) : { ok: false, error: "offline" };
+ }
+ async function obtenerMundial(usuario, periodo, pais, limite) {
+  var r = await rpc("clasificacion_mundial_s", { p_token: tokenDe(usuario), p_periodo: periodo || "siempre", p_pais: pais || null, p_limite: limite || 50 });
+  return r.ok ? { ok: true, lista: r.data || [] } : { ok: false, lista: [] };
+ }
+ async function obtenerPaises(periodo, limite) {
+  var r = await rpc("clasificacion_paises", { p_periodo: periodo || "siempre", p_limite: limite || 10 });
+  return r.ok ? { ok: true, lista: r.data || [] } : { ok: false, lista: [] };
+ }
+
  // NOTA: este módulo tenía aquí un método chatLevo() que llamaba a la
  // Edge Function "chat-levo" de Supabase para el chat de LEVO AI. Esa
  // integración se pospuso a una segunda etapa, así que se quitó de aquí
@@ -394,6 +418,10 @@ var StudentRepository = (function () {
   updateProgress: updateProgress,
   obtenerPerfilGamificacion: obtenerPerfilGamificacion,
   obtenerClasificacion: obtenerClasificacion,
+  perfilMundial: perfilMundial,
+  actualizarMundial: actualizarMundial,
+  obtenerMundial: obtenerMundial,
+  obtenerPaises: obtenerPaises,
   buscarEnCache: buscarEnCache
  };
 })();
