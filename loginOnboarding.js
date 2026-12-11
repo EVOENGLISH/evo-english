@@ -132,6 +132,8 @@ var LoginOnboarding = (function () {
  async function alumnosNuevos() {
   return StudentRepository.adminNewStudentsStats(adminPass());
  }
+ async function analitica() { return StudentRepository.adminAnalitica(adminPass()); }
+ async function erroresResueltos() { return StudentRepository.adminErroresResueltos(adminPass()); }
  async function alumnosNuevosLista(periodo) {
   return StudentRepository.adminNewStudentsList(adminPass(), periodo);
  }
@@ -532,7 +534,7 @@ var LoginOnboarding = (function () {
   init: init,
   cerrarSesion: cerrarSesion,
   usuarioActual: function () { return USUARIO_ACTUAL; },
-  usuarios: { listarAlumnos: listarAlumnos, alumnosNuevos: alumnosNuevos, alumnosNuevosLista: alumnosNuevosLista, registrarAlumno: registrarAlumno, cambiarPassword: cambiarPassword, alternarActivo: alternarActivo, eliminarAlumno: eliminarAlumno },
+  usuarios: { listarAlumnos: listarAlumnos, alumnosNuevos: alumnosNuevos, alumnosNuevosLista: alumnosNuevosLista, analitica: analitica, erroresResueltos: erroresResueltos, registrarAlumno: registrarAlumno, cambiarPassword: cambiarPassword, alternarActivo: alternarActivo, eliminarAlumno: eliminarAlumno },
   config: { leer: leerConfig, guardar: guardarConfig }
  };
 })();

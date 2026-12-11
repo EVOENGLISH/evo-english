@@ -85,3 +85,15 @@
 .pa-form-config .pa-btn{margin-top:16px;align-self:flex-start}
 
 @media (prefers-reduced-motion:reduce){.pa-btn-primary{transition:none}}
+
+/* Analítica del maestro */
+.pa-ana b{font-size:26px}
+.pa-h3{font:700 15px "Space Grotesk",Arial,sans-serif;color:#0B2247;margin:22px 0 8px}.pa-h3 small{font-weight:500;color:#7C8DAE;font-size:12px}
+.pa-riesgo{font:700 12px "Space Grotesk",Arial,sans-serif;padding:4px 10px;border-radius:99px;white-space:nowrap}
+.pa-riesgo.amarillo{background:#FFF4D6;color:#8A5A00}.pa-riesgo.naranja{background:#FFE4CC;color:#B45309}.pa-riesgo.rojo{background:#FFDADA;color:#B42318}
+.pa-btn-wa{background:#25D366;color:#fff;text-decoration:none;padding:7px 12px;border-radius:10px;font:700 13px "Space Grotesk",Arial,sans-serif;white-space:nowrap}
+.pa-det{margin-top:8px}.pa-det summary{cursor:pointer;font:600 14px "Space Grotesk",Arial,sans-serif;color:#0B2247;padding:6px 0}
+.pa-fallo{display:flex;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid #EEF3FB}.pa-fallo-t{flex:1;min-width:0;font-size:14px;color:#0B2247}.pa-fallo-t small{display:block;color:#7C8DAE;font-size:12px;margin:2px 0 6px}
+.pa-pct{font:800 18px "Space Grotesk",Arial,sans-serif;color:#B42318}
+.pa-bar{height:8px;background:#EEF3FB;border-radius:99px;overflow:hidden}.pa-bar i{display:block;height:100%;border-radius:99px}
+.pa-err{padding:10px 12px;margin:6px 0;border-left:4px solid #E5484D;background:#FFF5F5;border-radius:10px;font-size:13px;color:#0B2247;word-break:break-word}.pa-err small{display:block;color:#7C8DAE;margin-top:3px}.pa-ua{opacity:.8}

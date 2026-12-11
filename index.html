@@ -1936,6 +1936,7 @@ U(12,"My English Adventure","trophy","La aventura final: usa todo lo que aprendi
 var LEVELS={A1:{name:"Beginner"},A2:{name:"Elementary"},B1:{name:"Intermediate"},B2:{name:"Upper Intermediate"},C1:{name:"Advanced"},C2:{name:"Proficiency"}};
 var SK=[["bookmark","Vocabulary"],["headphones","Listening"],["book","Reading"],["pencil","Writing"],["mic","Speaking"],["type","Grammar"],["target","Practice"],["trophy","Evaluation"]];
 var ICON={
+chart:'<path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/>',
 book:'<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>',
 globe:'<circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>',
 users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
@@ -2311,7 +2312,7 @@ function evoTick(){var ch=false,hoy=todayStr(),m=mesId();
   PROG.ligaAnim={de:L,a:nl,xp:g};PROG.liga=nl;PROG.sem=w;PROG.xpSem=0;ch=true}
  return ch}
 function rachaMejor(){return Math.max(PROG.streak||0,PROG.streakRecord||0)}
-function addXP(n){evoTick();var antes=rangoDe(PROG.rp).nivel;
+function addXP(n){if(window.EvoTel)EvoTel.xp(n);evoTick();var antes=rangoDe(PROG.rp).nivel;
  PROG.xp=(PROG.xp||0)+n;PROG.rp=(PROG.rp||0)+n;PROG.xpSem=(PROG.xpSem||0)+n;touchStreak();
  var d=rangoDe(PROG.rp);
  if(d.nivel>antes){PROG.rangoAnim={n:d.n,div:d.div,em:d.em,idx:d.idx,nuevo:d.idx>(PROG.rangoMax||0)};if(d.idx>(PROG.rangoMax||0))PROG.rangoMax=d.idx}
@@ -2605,7 +2606,7 @@ function unitView(lv,n){var us=UNITS[lv]||UNITS.A1,u=us[n-1];if(!u)return unitsV
 <script src="guiadas.js"></script>
 <script src="conversar.js"></script>
 <script src="legal.js"></script>
-<script src="iconos.js"></script><script src="videos-evo.js"></script><script src="certificado.js"></script><script src="mundial.js"></script>
+<script src="telemetria.js"></script><script src="iconos.js"></script><script src="videos-evo.js"></script><script src="certificado.js"></script><script src="mundial.js"></script>
 <script src="pack-engine.js"></script>
 <script src="pack-A1.js"></script><script src="pack-A2.js"></script><script src="pack-B1.js"></script><script src="pack-B2.js"></script><script src="pack-C1.js"></script>
 <script src="juice.js"></script>
@@ -3246,16 +3247,16 @@ function sfxInsignia(){sfxTone([523.25,659.25,783.99,1046.5],0.7,0.11)}
  * más largo y marcado para un récord de racha o una insignia nueva,
  * distinto del toque corto de "respuesta correcta". */
 function vibrarCelebracionGrande(){try{RetoEngine.vibrar([60,40,60,40,120])}catch(_){}}
-function checkStep(s){var built=norm(RUN.ans.map(function(i){return s.words[i]}).join(" ")),ok=(s.t=="choose"||s.t=="discrim")?correctSet(s.a).indexOf(RUN.sel)>-1:correctSet(s.a).map(norm).indexOf(built)>-1;RUN.att++;if(ok){RUN.res="ok";if(RUN.att==1)RUN.ok++;RUN.say=["Nice work!","You're getting better.","That's it!"][RUN.ok%3]}else if(RUN.att>=2){RUN.res="no";RUN.say="Keep going."}else{RUN.res="try";RUN.say="Try again."}
+function checkStep(s){var built=norm(RUN.ans.map(function(i){return s.words[i]}).join(" ")),ok=(s.t=="choose"||s.t=="discrim")?correctSet(s.a).indexOf(RUN.sel)>-1:correctSet(s.a).map(norm).indexOf(built)>-1;RUN.att++;if(window.EvoTel)EvoTel.pregunta(RUN,s,ok,s.q);if(ok){RUN.res="ok";if(RUN.att==1)RUN.ok++;RUN.say=["Nice work!","You're getting better.","That's it!"][RUN.ok%3]}else if(RUN.att>=2){RUN.res="no";RUN.say="Keep going."}else{RUN.res="try";RUN.say="Try again."}
  if(RUN.res=="ok"){sfxOk();RetoEngine.celebrar()}else sfxNo();}
 function triviaAction(s){var tv=RUN.tv;if(!tv)return;var q=s.qs[tv.i];
- if(tv.res==null){if(tv.sel==null)return;var ok=tv.sel==q.a;tv.res=ok?"ok":"no";if(ok){tv.ok++;RUN.say=["Nice work!","You're getting better.","That's it!"][tv.ok%3]}else RUN.say="Keep going.";if(ok){sfxOk();RetoEngine.celebrar()}else sfxNo();drawRun();return}
+ if(tv.res==null){if(tv.sel==null)return;var ok=tv.sel==q.a;if(window.EvoTel)EvoTel.pregunta(RUN,s,ok,q.q||q.p,tv.i);tv.res=ok?"ok":"no";if(ok){tv.ok++;RUN.say=["Nice work!","You're getting better.","That's it!"][tv.ok%3]}else RUN.say="Keep going.";if(ok){sfxOk();RetoEngine.celebrar()}else sfxNo();drawRun();return}
  if(tv.i<s.qs.length-1){tv.i++;tv.sel=null;tv.res=null;RUN.say=null;drawRun()}else nextStep()}
 function readingAction(s){var rd=RUN.rd;if(!rd)return;var q=s.qs[rd.i];
- if(rd.res==null){if(rd.sel==null)return;var ok=rd.sel==q.a;rd.res=ok?"ok":"no";if(ok){rd.ok++;RUN.say=["Nice work!","You're getting better.","That's it!"][rd.ok%3]}else RUN.say="Keep going.";if(ok){sfxOk();RetoEngine.celebrar()}else sfxNo();drawRun();return}
+ if(rd.res==null){if(rd.sel==null)return;var ok=rd.sel==q.a;if(window.EvoTel)EvoTel.pregunta(RUN,s,ok,q.q||q.p,rd.i);rd.res=ok?"ok":"no";if(ok){rd.ok++;RUN.say=["Nice work!","You're getting better.","That's it!"][rd.ok%3]}else RUN.say="Keep going.";if(ok){sfxOk();RetoEngine.celebrar()}else sfxNo();drawRun();return}
  if(rd.i<s.qs.length-1){rd.i++;rd.sel=null;rd.res=null;RUN.say=null;drawRun()}else nextStep()}
 function nextStep(){RUN.k++;RUN.att=0;RUN.res=null;RUN.sel=null;RUN.ans=[];RUN.say=null;RUN.mic=null;RUN.sp=0;RUN.gate=null;RUN.sit=null;RUN.wr=null;RUN.rd=null;RUN.fm=null;
- if(RUN.k>=RUN.L.c.length){var id=pkey(RUN.lv||"A1",RUN.u,RUN.i),f=!PROG.done[id];PROG.done[id]=true;RUN.first=f;RUN.gain=f?25:5;addXP(RUN.gain);RetoEngine.vibrar();setTimeout(wolfReact,80)}
+ if(RUN.k>=RUN.L.c.length){var id=pkey(RUN.lv||"A1",RUN.u,RUN.i),f=!PROG.done[id];PROG.done[id]=true;RUN.first=f;RUN.gain=f?25:5;if(window.EvoTel)EvoTel.leccion();addXP(RUN.gain);RetoEngine.vibrar();setTimeout(wolfReact,80)}
  else if(cs().wolf)RUN.say=cs().wolf;
  drawRun();window.scrollTo(0,0)}
 function mainAction(){var s=cs();

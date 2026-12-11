@@ -388,6 +388,28 @@ var StudentRepository = (function () {
   return r.ok ? { ok: true, lista: r.data || [] } : { ok: false, lista: [] };
  }
 
+ // ===== Analítica para el maestro (telemetría ligera; nada de esto bloquea al alumno) =====
+ async function reportarActividad(usuario, d) {
+  var r = await rpc("evo_reportar_actividad_s", { p_token: tokenDe(usuario), p_xp: d.xp | 0, p_lecciones: d.lec | 0, p_preguntas: d.preg | 0, p_aciertos: d.acc | 0, p_segundos: d.seg | 0 });
+  return !!(r.ok && r.data && r.data.ok);
+ }
+ async function reportarFallos(usuario, items) {
+  var r = await rpc("evo_reportar_fallos_s", { p_token: tokenDe(usuario), p_items: items });
+  return !!(r.ok && r.data && r.data.ok);
+ }
+ async function reportarError(usuario, d) {
+  var r = await rpc("evo_reportar_error", { p_token: usuario ? tokenDe(usuario) : null, p_mensaje: d.mensaje, p_origen: d.origen, p_ruta: d.ruta, p_navegador: d.navegador, p_version: d.version });
+  return !!(r.ok && r.data && r.data.ok);
+ }
+ async function adminAnalitica(adminPassword) {
+  var r = await rpc("admin_analitica", { p_admin_password: adminPassword });
+  return r.ok ? (r.data || null) : null;
+ }
+ async function adminErroresResueltos(adminPassword) {
+  var r = await rpc("admin_errores_resueltos", { p_admin_password: adminPassword });
+  return !!r.ok;
+ }
+
  // NOTA: este módulo tenía aquí un método chatLevo() que llamaba a la
  // Edge Function "chat-levo" de Supabase para el chat de LEVO AI. Esa
  // integración se pospuso a una segunda etapa, así que se quitó de aquí
@@ -419,6 +441,11 @@ var StudentRepository = (function () {
   obtenerPerfilGamificacion: obtenerPerfilGamificacion,
   obtenerClasificacion: obtenerClasificacion,
   perfilMundial: perfilMundial,
+  reportarActividad: reportarActividad,
+  reportarFallos: reportarFallos,
+  reportarError: reportarError,
+  adminAnalitica: adminAnalitica,
+  adminErroresResueltos: adminErroresResueltos,
   actualizarMundial: actualizarMundial,
   obtenerMundial: obtenerMundial,
   obtenerPaises: obtenerPaises,

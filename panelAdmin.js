@@ -49,6 +49,7 @@ var PanelAdmin = (function () {
    + '<button type="button" class="pa-btn pa-btn-ghost" data-a="pa-logout">' + ic("lock", 16) + ' Cerrar sesión</button>'
    + '</div></header>'
    + '<main class="pa-main">'
+   + seccionAnalitica()
    + seccionNuevos()
    + seccionRegistro()
    + seccionAlumnos()
@@ -58,6 +59,7 @@ var PanelAdmin = (function () {
   wireEventos();
   cargarTablaInicial();
   cargarNuevos();
+  cargarAnalitica();
  }
 
  /* ---------------------------------------------------------------------
@@ -70,6 +72,74 @@ var PanelAdmin = (function () {
   ["m2", "Últimos 2 meses"], ["m3", "Últimos 3 meses"], ["m4", "Últimos 4 meses"],
   ["m5", "Últimos 5 meses"], ["m6", "Últimos 6 meses"], ["anio", "Este año"]
  ];
+
+ /* ---------------------------------------------------------------------
+  * SECCIÓN — Analítica del maestro
+  * Resumen de la semana, alumnos en riesgo de abandonar (con botón de
+  * WhatsApp), alumnos destacados, preguntas que más fallan y errores de la
+  * app. Todo lo calcula la base de datos (admin_analitica). Los datos de
+  * actividad se empiezan a juntar desde que los alumnos usan la versión
+  * nueva de la app, por eso al principio habrá pocos números.
+  * --------------------------------------------------------------------- */
+ function seccionAnalitica() {
+  return '<section class="pa-card" id="pa-analitica-sec">'
+   + '<h2>' + ic("chart", 20) + ' Analítica del maestro</h2>'
+   + '<div id="pa-analitica"><p class="pa-hint">Cargando analítica…</p></div></section>';
+ }
+ function waLink(a, dias) {
+  var tel = normTel(a.telefono); if (!tel) return "";
+  var pri = String(a.nombre || "").trim().split(/\s+/)[0] || "";
+  var txt = a.sin_empezar
+   ? "Hola" + (pri ? " " + pri : "") + " 👋 soy tu maestro de EVO ENGLISH. Vi que todavía no empiezas tu primera lección. ¡Es muy fácil y te va a gustar! Entra aquí: " + location.origin + "/ y cualquier duda me escribes. 💪"
+   : "Hola" + (pri ? " " + pri : "") + " 👋 soy tu maestro de EVO ENGLISH. Hace " + dias + " días que no practicas y te extrañamos. Solo 10 minutos al día hacen la diferencia. ¡Tu racha te espera! 🔥 " + location.origin + "/";
+  return "https://wa.me/" + tel + "?text=" + encodeURIComponent(txt);
+ }
+ function pctBar(p, color) { return '<div class="pa-bar"><i style="width:' + Math.max(3, Math.min(100, p)) + '%;background:' + (color || '#0066FF') + '"></i></div>'; }
+ function pintarAnalitica(d) {
+  var el = document.getElementById("pa-analitica"); if (!el) return;
+  if (!d || !d.resumen) { el.innerHTML = '<p class="pa-hint">No se pudo cargar la analítica (sin conexión con la nube).</p>'; return; }
+  var r = d.resumen, prec = r.preguntas_7d ? Math.round(100 * r.aciertos_7d / r.preguntas_7d) : null;
+  var cards = [["Alumnos activos", r.total], ["Entraron hoy", r.activos_hoy], ["Activos esta semana", r.activos_7d], ["Lecciones (7 días)", r.lecciones_7d],
+   ["Minutos de estudio (7 días)", r.minutos_7d], ["Precisión en preguntas", prec == null ? "—" : prec + "%"], ["Racha promedio", r.racha_prom + " días"], ["XP ganados (7 días)", r.xp_7d]];
+  var h = '<div class="pa-stats">' + cards.map(function (c) { return '<div class="pa-stat pa-ana"><span>' + c[0] + '</span><b>' + esc(String(c[1])) + '</b></div>'; }).join("") + '</div>';
+  var riesgo = (d.riesgo || []).filter(function (a) { return !a.sin_empezar; }), nunca = (d.riesgo || []).filter(function (a) { return a.sin_empezar; });
+  h += '<h3 class="pa-h3">⚠️ En riesgo de abandonar <small>(3 o más días sin entrar)</small></h3>';
+  h += riesgo.length ? riesgo.map(function (a) {
+   var wa = waLink(a, a.dias), nivel = a.dias >= 14 ? "rojo" : (a.dias >= 7 ? "naranja" : "amarillo");
+   return '<div class="pa-rec"><div><b>' + esc(a.nombre) + '</b><small>@' + esc(a.usuario) + ' · Nivel ' + esc(a.nivel || "A1") + ' · ' + a.xp + ' XP</small></div>'
+    + '<span class="pa-riesgo ' + nivel + '">' + a.dias + ' días</span>'
+    + (wa ? '<a class="pa-btn pa-btn-wa" href="' + wa + '" target="_blank" rel="noopener">WhatsApp</a>' : '<span class="pa-tag manual">Sin teléfono</span>') + '</div>';
+  }).join("") : '<p class="pa-hint">¡Nadie en riesgo ahora mismo! 🎉</p>';
+  if (nunca.length) {
+   h += '<details class="pa-det"><summary>🚪 Nunca empezaron (' + nunca.length + ')</summary>' + nunca.map(function (a) {
+    var wa = waLink(a, a.dias);
+    return '<div class="pa-rec"><div><b>' + esc(a.nombre) + '</b><small>@' + esc(a.usuario) + ' · registrado hace ' + a.dias + ' días</small></div>'
+     + (wa ? '<a class="pa-btn pa-btn-wa" href="' + wa + '" target="_blank" rel="noopener">WhatsApp</a>' : '<span class="pa-tag manual">Sin teléfono</span>') + '</div>';
+   }).join("") + '</details>';
+  }
+  h += '<h3 class="pa-h3">🏆 Destacados de la semana</h3>';
+  h += (d.destacados || []).length ? d.destacados.map(function (a, i) {
+   return '<div class="pa-rec"><div><b>' + (i + 1) + '. ' + esc(a.nombre) + '</b><small>@' + esc(a.usuario) + ' · ' + a.lecciones + ' lecciones · racha ' + (a.racha || 0) + '</small></div><b>' + a.xp + ' XP</b></div>';
+  }).join("") : '<p class="pa-hint">Todavía no hay actividad registrada esta semana. Se llena sola conforme tus alumnos estudien con la versión nueva.</p>';
+  h += '<h3 class="pa-h3">❓ Preguntas que más fallan <small>(para repasar en clase)</small></h3>';
+  h += (d.fallos || []).length ? d.fallos.map(function (f) {
+   return '<div class="pa-fallo"><div class="pa-fallo-t"><b>' + esc(f.texto || "(sin texto)") + '</b><small>' + esc(f.nivel) + ' · ' + esc(f.leccion) + ' · ' + f.fallos + ' fallos de ' + f.intentos + ' intentos</small>' + pctBar(f.pct, f.pct >= 60 ? '#E5484D' : '#F59E0B') + '</div><span class="pa-pct">' + f.pct + '%</span></div>';
+  }).join("") : '<p class="pa-hint">Aún no hay suficientes respuestas (se necesitan al menos 3 intentos por pregunta).</p>';
+  h += '<h3 class="pa-h3">🛠️ Errores de la app <small>(lo que falló en los celulares de tus alumnos)</small></h3>';
+  var errs = d.errores || [];
+  h += errs.length ? errs.map(function (e) {
+   return '<div class="pa-err"><b>' + esc(e.mensaje) + '</b><small>' + esc(e.origen || "") + ' · pantalla ' + esc(e.ruta || "-") + ' · ' + e.veces + (e.veces === 1 ? ' vez' : ' veces') + ' · ' + e.usuarios + (e.usuarios === 1 ? ' alumno' : ' alumnos') + ' · ' + esc(fechaCorta(e.ultima)) + ' · ' + esc(e.version || "") + '</small><small class="pa-ua">' + esc(e.navegador || "") + '</small></div>';
+  }).join("") + '<button type="button" class="pa-btn pa-btn-ghost" id="pa-err-ok">✅ Marcar todos como resueltos</button><p class="pa-hint">Si algo se repite mucho, mándame una captura de este panel y lo arreglo.</p>'
+   : '<p class="pa-hint">Sin errores registrados. 👌</p>';
+  el.innerHTML = h;
+  var b = document.getElementById("pa-err-ok");
+  if (b) b.addEventListener("click", async function () { b.disabled = true; b.textContent = "Guardando…"; await LoginOnboarding.usuarios.erroresResueltos(); cargarAnalitica(); });
+ }
+ async function cargarAnalitica() {
+  try { pintarAnalitica(await LoginOnboarding.usuarios.analitica()); }
+  catch (e) { pintarAnalitica(null); }
+ }
+
  function seccionNuevos() {
   return '<section class="pa-card">'
    + '<h2>' + ic("users", 20) + ' Alumnos nuevos</h2>'
