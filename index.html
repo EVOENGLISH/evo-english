@@ -176,6 +176,12 @@ a.card{display:block;text-decoration:none;color:inherit}
 .clasif-xp{color:var(--mut);font-size:13px}
 .clasif-racha{font-size:13px}
 /* Interruptor de sonido en Perfil -- mismo lenguaje visual que .pill */
+.presumir{display:flex;align-items:flex-end;gap:8px;margin:14px 0;padding:14px 12px 0;overflow:hidden;background:linear-gradient(135deg,#0B2247,#0066FF)!important;color:#fff;border:0}
+.presumir .pres-m{flex:none;width:84px;align-self:flex-end}.presumir .pres-m img{width:100%;height:auto;display:block}
+.presumir .pres-t{flex:1;text-align:center;padding-bottom:14px}.presumir .pres-t b{display:block;font:800 19px "Space Grotesk",Arial,sans-serif}
+.presumir .pres-t small{display:block;color:#BFD8FF;margin:2px 0 10px}.presumir .pres-b{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.presumir .btn.ghost{background:transparent;color:#fff;border-color:#fff}
+@media (max-width:380px){.presumir .pres-m{width:64px}}
 .pill-toggle{font:700 13px "Space Grotesk",Arial,sans-serif;padding:6px 14px;border-radius:99px;border:1px solid var(--line);background:var(--s2);color:var(--mut);cursor:pointer}
 .pill-toggle.on{background:var(--neon);color:var(--onl);border-color:transparent}
 @media (prefers-reduced-motion: reduce){.flame-pop,.insignia-toast{animation:none}}
@@ -1943,6 +1949,7 @@ U(12,"My English Adventure","trophy","La aventura final: usa todo lo que aprendi
 var LEVELS={A1:{name:"Beginner"},A2:{name:"Elementary"},B1:{name:"Intermediate"},B2:{name:"Upper Intermediate"},C1:{name:"Advanced"},C2:{name:"Proficiency"}};
 var SK=[["bookmark","Vocabulary"],["headphones","Listening"],["book","Reading"],["pencil","Writing"],["mic","Speaking"],["type","Grammar"],["target","Practice"],["trophy","Evaluation"]];
 var ICON={
+send:'<path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/>',
 chart:'<path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/>',
 book:'<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>',
 globe:'<circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>',
@@ -4223,7 +4230,7 @@ practica:function(){var seg=ROUTE.slice(1);
  return practicaHome()},
 progreso:function(){var lv=activeLevel(),s=stats(),xp=PROG.xp||0,streak=PROG.streak||0,record=PROG.streakRecord||0;
  var hdrRango=rangoCardHTML()+ligaCardHTML();var tarjetas=[[String(xp),"XP",null],[streak+(streak==1?" día":" días"),"Racha"+(record>streak?" (récord "+record+")":""),null],[String(badgeCount())+"/"+Object.keys(LEVELS).length,"Insignias","#/insignias"],[s.p+"%","Nivel "+lv,null]];
- return '<h1>Progreso</h1><p class="sub" style="margin-bottom:20px">Tu avance real en EVO English</p>'+hdrRango+'<div class="stats">'+tarjetas.map(function(x){var tag=x[2]?"a":"div";return '<'+tag+' class="card stat"'+(x[2]?' href="'+x[2]+'"':"")+'><b>'+x[0]+'</b><span>'+x[1]+'</span></'+tag+'>'}).join("")+'</div>'
+ return '<h1>Progreso</h1><p class="sub" style="margin-bottom:20px">Tu avance real en EVO English</p>'+hdrRango+presumirCardHTML()+'<div class="stats">'+tarjetas.map(function(x){var tag=x[2]?"a":"div";return '<'+tag+' class="card stat"'+(x[2]?' href="'+x[2]+'"':"")+'><b>'+x[0]+'</b><span>'+x[1]+'</span></'+tag+'>'}).join("")+'</div>'
   +'<button type="button" class="btn ghost" data-href="#/clasificacion" style="margin-top:16px;width:100%">'+ic("trophy",18)+' '+eIco("mundo",20,"🌍")+' Clasificación mundial</button>'
   +'<section style="margin-top:28px"><h2>Mapa '+lv+'</h2><div class="card">'+trail(levelV(lv))+'</div></section>'},
 insignias:function(){var niveles=Object.keys(LEVELS);
@@ -4284,21 +4291,33 @@ function go(){closeMicModal();closeQuoteModal();closeAvPanel();karaokeStop();ROU
  window.scrollTo(0,0);
  var c=document.querySelector(".node.cur"),t=c&&c.closest(".trail");if(t&&t.scrollTo)t.scrollTo({left:c.offsetLeft-t.clientWidth/2+59})}
 
-/* Tarjeta de progreso: foto (PNG) con el avance del alumno, lista para guardar o compartir */
-function tarjetaProgreso(){try{evoTick();var r=rangoDe(PROG.rp==null?Math.min(PROG.xp||0,RANGOS[4].min):PROG.rp),W=1080,H=1350,cv=document.createElement("canvas");cv.width=W;cv.height=H;var x=cv.getContext("2d");
+/* Tarjeta de progreso: foto (PNG) con Levo y Leva saludando, para compartir o guardar.
+   modo "compartir" abre el menú del celular (WhatsApp, Instagram, etc.); si el aparato no
+   lo permite, la guarda en Descargas. */
+function _imgCarga(u){return new Promise(function(ok){var m=new Image();m.onload=function(){ok(m)};m.onerror=function(){ok(null)};m.src=u})}
+async function tarjetaProgreso(modo){try{evoTick();var r=rangoDe(PROG.rp==null?Math.min(PROG.xp||0,RANGOS[4].min):PROG.rp),W=1080,H=1350,cv=document.createElement("canvas");cv.width=W;cv.height=H;var x=cv.getContext("2d");
  var g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,"#0B2247");g.addColorStop(1,"#0066FF");x.fillStyle=g;x.fillRect(0,0,W,H);
- x.fillStyle="rgba(255,255,255,.07)";x.beginPath();x.arc(W-120,160,300,0,7);x.fill();x.beginPath();x.arc(100,H-100,260,0,7);x.fill();
- var F='"Space Grotesk","DM Sans",Arial,sans-serif';x.textAlign="center";x.fillStyle="#fff";x.font="800 54px "+F;x.fillText("EVO ENGLISH",W/2,120);
- function fin(){x.fillStyle="#fff";x.font="800 76px "+F;var nm=(USER.name||"").slice(0,22);x.fillText(nm,W/2,560);
-  x.fillStyle="#BFD8FF";x.font="600 40px "+F;x.fillText("Nivel "+activeLevel()+" · "+r.n+(r.div?" "+r.div:""),W/2,625);
-  var st=[[String(PROG.xp||0),"XP total"],[String(PROG.streak||0),(PROG.streak==1?"día":"días")+" de racha"],[String(PROG.streakRecord||0),"récord de racha"]];
-  st.forEach(function(v,k){var cx=190+k*350;x.fillStyle="rgba(255,255,255,.14)";x.beginPath();x.roundRect(cx-160,720,320,230,28);x.fill();x.fillStyle="#fff";x.font="800 84px "+F;x.fillText(v[0],cx,845);x.fillStyle="#BFD8FF";x.font="600 30px "+F;x.fillText(v[1],cx,910)});
-  var ins=(PROG.insignias||[]).length,lec=Object.keys(PROG.done||{}).length;x.fillStyle="#fff";x.font="700 40px "+F;x.fillText(ins+" insignias · "+lec+" lecciones completadas",W/2,1060);
-  x.fillStyle="#BFD8FF";x.font="500 32px "+F;x.fillText(new Date().toLocaleDateString("es-MX",{day:"numeric",month:"long",year:"numeric"}),W/2,1130);
-  x.fillStyle="#6FE3A6";x.font="700 36px "+F;x.fillText("¡Sigue aprendiendo inglés a tu ritmo!",W/2,1230);
-  cv.toBlob(function(b){var u=URL.createObjectURL(b),l=document.createElement("a");l.href=u;l.download="evo-mi-progreso-"+new Date().toISOString().slice(0,10)+".png";document.body.appendChild(l);l.click();setTimeout(function(){l.remove();URL.revokeObjectURL(u)},800);toast("Foto guardada en tus Descargas")},"image/png")}
- var u=window.EVO_ICO&&window.EVO_ICO[RICO[r.idx]];if(u){var im=new Image();im.onload=function(){x.drawImage(im,W/2-150,170,300,300);fin()};im.onerror=fin;im.src=u}else{x.font="200px serif";x.fillText(r.em||"🏆",W/2,420);fin()}
+ x.fillStyle="rgba(255,255,255,.07)";x.beginPath();x.arc(W-120,160,300,0,7);x.fill();x.beginPath();x.arc(W/2,H-60,330,0,7);x.fill();
+ var F='"Space Grotesk","DM Sans",Arial,sans-serif',ic=window.EVO_ICO&&window.EVO_ICO[RICO[r.idx]];
+ var res=await Promise.all([_imgCarga("assets/mascot/evo_welcome.png"),_imgCarga("assets/mascot/leva_open.png"),ic?_imgCarga(ic):Promise.resolve(null)]),lv=res[0],le=res[1],ri=res[2];
+ x.textAlign="center";x.fillStyle="#fff";x.font="800 54px "+F;x.fillText("EVO ENGLISH",W/2,105);
+ if(ri)x.drawImage(ri,W/2-130,135,260,260);
+ x.fillStyle="#fff";x.font="800 72px "+F;x.fillText((USER.name||"").slice(0,22),W/2,470);
+ x.fillStyle="#BFD8FF";x.font="600 38px "+F;x.fillText("Nivel "+activeLevel()+" · "+r.n+(r.div?" "+r.div:""),W/2,527);
+ var st=[[String(PROG.xp||0),"XP total"],[String(PROG.streak||0),(PROG.streak==1?"día":"días")+" de racha"],[String(PROG.streakRecord||0),"récord de racha"]];
+ st.forEach(function(v,k){var cx=190+k*350;x.fillStyle="rgba(255,255,255,.14)";x.beginPath();x.roundRect(cx-160,580,320,200,28);x.fill();x.fillStyle="#fff";x.font="800 78px "+F;x.fillText(v[0],cx,692);x.fillStyle="#BFD8FF";x.font="600 29px "+F;x.fillText(v[1],cx,749)});
+ var ins=(PROG.insignias||[]).length,lec=Object.keys(PROG.done||{}).length;x.fillStyle="#fff";x.font="700 36px "+F;x.fillText(ins+" insignias · "+lec+" lecciones completadas",W/2,845);
+ if(lv){var h=470,w=h*lv.width/lv.height;x.drawImage(lv,10,H-h,w,h)}
+ if(le){var h2=470,w2=h2*le.width/le.height;x.drawImage(le,W-w2-10,H-h2,w2,h2)}
+ x.fillStyle="#6FE3A6";x.font="700 36px "+F;x.fillText("¡Sigue aprendiendo",W/2,1040);x.fillText("inglés a tu ritmo!",W/2,1090);
+ x.fillStyle="#BFD8FF";x.font="500 28px "+F;x.fillText(new Date().toLocaleDateString("es-MX",{day:"numeric",month:"long",year:"numeric"}),W/2,1300);
+ var b=await new Promise(function(ok){cv.toBlob(ok,"image/png")}),nom="evo-mi-progreso-"+new Date().toISOString().slice(0,10)+".png";
+ if(modo==="compartir"&&navigator.canShare&&typeof File!=="undefined"){var f=new File([b],nom,{type:"image/png"});
+  if(navigator.canShare({files:[f]})){try{await navigator.share({files:[f],text:"¡Mira mi avance en EVO English! "+(PROG.xp||0)+" XP y "+(PROG.streak||0)+" días de racha 🔥"});return}catch(e){if(e&&e.name==="AbortError")return}}}
+ var u=URL.createObjectURL(b),l=document.createElement("a");l.href=u;l.download=nom;document.body.appendChild(l);l.click();setTimeout(function(){l.remove();URL.revokeObjectURL(u)},800);
+ toast(modo==="compartir"?"Tu aparato no abre el menú de compartir: la foto quedó en Descargas, súbela desde ahí":"Foto guardada en tus Descargas")
 }catch(_){toast("No se pudo crear la foto")}}
+function presumirCardHTML(){return '<div class="card presumir"><div class="pres-m">'+'<img src="assets/mascot/evo_welcome.png" alt="Levo saludando" loading="lazy">'+'</div><div class="pres-t"><b>¡Presume tu avance!</b><small>Comparte tu foto con tus amigos y familia.</small><div class="pres-b"><button type="button" class="btn sm" data-a="compartir-progreso">'+ic("send",16)+' Compartir</button><button type="button" class="btn sm ghost" data-a="bajar-progreso">Guardar foto</button></div></div><div class="pres-m"><img src="assets/mascot/leva_open.png" alt="Leva saludando" loading="lazy"></div></div>'}
 var tt;function toast(m){var t=document.getElementById("toast");t.textContent=m;t.classList.add("on");clearTimeout(tt);tt=setTimeout(function(){t.classList.remove("on")},2200)}
 document.addEventListener("click",function(e){
  if(e.target.classList&&e.target.classList.contains("avpwrap")){closeAvPanel();return}
@@ -4342,7 +4361,8 @@ document.addEventListener("click",function(e){
  else if(a=="eliminar-cuenta"){if(window.EvoLegal)window.EvoLegal.abrirEliminar()}
  else if(a=="ranking-toggle"){if(window.EvoLegal)window.EvoLegal.alternarRanking(function(){go()})}
  else if(a=="toggle-sound"){toggleSound();go()}
- else if(a=="bajar-progreso"){tarjetaProgreso()}
+ else if(a=="bajar-progreso"){tarjetaProgreso("guardar")}
+ else if(a=="compartir-progreso"){tarjetaProgreso("compartir")}
  else if(a=="rres-cont"){RetoEngine.vibrar(50);if(x.dataset.dest)location.hash=x.dataset.dest}
  else if(a&&a.indexOf("av-")===0)AventuraEngine.accion(a,x);
  else if(a=="vpick"){var vit=SEARCHRES[+x.dataset.i];if(vit){PRACT={mode:"tarjetas",cat:"_search",pool:[{en:vit.en,es:vit.es,pron:vit.pron,ex:vit.ex,exEs:vit.exEs}],i:0,flip:false};location.hash="#/practica/tarjetas/_search"}}
