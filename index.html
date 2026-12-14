@@ -4248,7 +4248,7 @@ perfil:function(){var lv=activeLevel(),u=cur();
   // localStorage/Supabase igual que el resto del progreso).
   +'<div class="set"><span>Sonido</span><button type="button" class="pill-toggle'+(soundHabilitado()?" on":"")+'" data-a="toggle-sound" aria-pressed="'+soundHabilitado()+'">'+(soundHabilitado()?"Activado":"Desactivado")+'</button></div>'
   +'<div class="set"><span>Recordatorios</span><span class="kick">Pronto</span></div>'
-  +'<div class="set"><span>Mi progreso</span><button type="button" class="pill-toggle" data-a="bajar-progreso">Descargar copia</button></div></div>'
+  +'<div class="set"><span>Mi progreso (foto)</span><button type="button" class="pill-toggle" data-a="bajar-progreso">Guardar foto</button></div></div>'
   // Botón para volver a la pantalla de login/onboarding (p.ej. si otro
   // alumno va a usar el mismo dispositivo): borra el perfil guardado.
   +(window.EvoLegal?window.EvoLegal.seccionPerfil():"")
@@ -4283,6 +4283,22 @@ function go(){closeMicModal();closeQuoteModal();closeAvPanel();karaokeStop();ROU
  if(BACKANIM){BACKANIM=false;ap.classList.remove("app-entering");void ap.offsetWidth;ap.classList.add("app-entering")}
  window.scrollTo(0,0);
  var c=document.querySelector(".node.cur"),t=c&&c.closest(".trail");if(t&&t.scrollTo)t.scrollTo({left:c.offsetLeft-t.clientWidth/2+59})}
+
+/* Tarjeta de progreso: foto (PNG) con el avance del alumno, lista para guardar o compartir */
+function tarjetaProgreso(){try{evoTick();var r=rangoDe(PROG.rp==null?Math.min(PROG.xp||0,RANGOS[4].min):PROG.rp),W=1080,H=1350,cv=document.createElement("canvas");cv.width=W;cv.height=H;var x=cv.getContext("2d");
+ var g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,"#0B2247");g.addColorStop(1,"#0066FF");x.fillStyle=g;x.fillRect(0,0,W,H);
+ x.fillStyle="rgba(255,255,255,.07)";x.beginPath();x.arc(W-120,160,300,0,7);x.fill();x.beginPath();x.arc(100,H-100,260,0,7);x.fill();
+ var F='"Space Grotesk","DM Sans",Arial,sans-serif';x.textAlign="center";x.fillStyle="#fff";x.font="800 54px "+F;x.fillText("EVO ENGLISH",W/2,120);
+ function fin(){x.fillStyle="#fff";x.font="800 76px "+F;var nm=(USER.name||"").slice(0,22);x.fillText(nm,W/2,560);
+  x.fillStyle="#BFD8FF";x.font="600 40px "+F;x.fillText("Nivel "+activeLevel()+" · "+r.n+(r.div?" "+r.div:""),W/2,625);
+  var st=[[String(PROG.xp||0),"XP total"],[String(PROG.streak||0),(PROG.streak==1?"día":"días")+" de racha"],[String(PROG.streakRecord||0),"récord de racha"]];
+  st.forEach(function(v,k){var cx=190+k*350;x.fillStyle="rgba(255,255,255,.14)";x.beginPath();x.roundRect(cx-160,720,320,230,28);x.fill();x.fillStyle="#fff";x.font="800 84px "+F;x.fillText(v[0],cx,845);x.fillStyle="#BFD8FF";x.font="600 30px "+F;x.fillText(v[1],cx,910)});
+  var ins=(PROG.insignias||[]).length,lec=Object.keys(PROG.done||{}).length;x.fillStyle="#fff";x.font="700 40px "+F;x.fillText(ins+" insignias · "+lec+" lecciones completadas",W/2,1060);
+  x.fillStyle="#BFD8FF";x.font="500 32px "+F;x.fillText(new Date().toLocaleDateString("es-MX",{day:"numeric",month:"long",year:"numeric"}),W/2,1130);
+  x.fillStyle="#6FE3A6";x.font="700 36px "+F;x.fillText("¡Sigue aprendiendo inglés a tu ritmo!",W/2,1230);
+  cv.toBlob(function(b){var u=URL.createObjectURL(b),l=document.createElement("a");l.href=u;l.download="evo-mi-progreso-"+new Date().toISOString().slice(0,10)+".png";document.body.appendChild(l);l.click();setTimeout(function(){l.remove();URL.revokeObjectURL(u)},800);toast("Foto guardada en tus Descargas")},"image/png")}
+ var u=window.EVO_ICO&&window.EVO_ICO[RICO[r.idx]];if(u){var im=new Image();im.onload=function(){x.drawImage(im,W/2-150,170,300,300);fin()};im.onerror=fin;im.src=u}else{x.font="200px serif";x.fillText(r.em||"🏆",W/2,420);fin()}
+}catch(_){toast("No se pudo crear la foto")}}
 var tt;function toast(m){var t=document.getElementById("toast");t.textContent=m;t.classList.add("on");clearTimeout(tt);tt=setTimeout(function(){t.classList.remove("on")},2200)}
 document.addEventListener("click",function(e){
  if(e.target.classList&&e.target.classList.contains("avpwrap")){closeAvPanel();return}
@@ -4326,7 +4342,7 @@ document.addEventListener("click",function(e){
  else if(a=="eliminar-cuenta"){if(window.EvoLegal)window.EvoLegal.abrirEliminar()}
  else if(a=="ranking-toggle"){if(window.EvoLegal)window.EvoLegal.alternarRanking(function(){go()})}
  else if(a=="toggle-sound"){toggleSound();go()}
- else if(a=="bajar-progreso"){try{var _d=JSON.stringify({app:"EVO English",alumno:USER.name,fecha:new Date().toISOString(),progreso:PROG},null,1),_b=new Blob([_d],{type:"application/json"}),_u=URL.createObjectURL(_b),_l=document.createElement("a");_l.href=_u;_l.download="evo-mi-progreso-"+new Date().toISOString().slice(0,10)+".json";document.body.appendChild(_l);_l.click();setTimeout(function(){_l.remove();URL.revokeObjectURL(_u)},500);toast("Copia descargada")}catch(_){toast("No se pudo descargar")}}
+ else if(a=="bajar-progreso"){tarjetaProgreso()}
  else if(a=="rres-cont"){RetoEngine.vibrar(50);if(x.dataset.dest)location.hash=x.dataset.dest}
  else if(a&&a.indexOf("av-")===0)AventuraEngine.accion(a,x);
  else if(a=="vpick"){var vit=SEARCHRES[+x.dataset.i];if(vit){PRACT={mode:"tarjetas",cat:"_search",pool:[{en:vit.en,es:vit.es,pron:vit.pron,ex:vit.ex,exEs:vit.exEs}],i:0,flip:false};location.hash="#/practica/tarjetas/_search"}}
