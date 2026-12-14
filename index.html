@@ -1,6 +1,13 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
+<script>
+/* PÁGINA PRINCIPAL: quien escribe la dirección del sitio ("/") ve primero la página
+   principal (landing.html). La app vive en /index.html (o /app) y es a donde lleva
+   el botón "Entrar". Si la app está instalada en el celular (modo app), abre directo. */
+(function(){try{var p=location.pathname,instalada=(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone===true;
+if((p==="/"||p==="")&&!instalada&&navigator.onLine!==false&&!/[?&]app=1/.test(location.search)){location.replace("landing.html"+location.hash)}}catch(_){}})();
+</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script src="tema.js"></script>
