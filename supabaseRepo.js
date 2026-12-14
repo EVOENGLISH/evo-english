@@ -405,6 +405,10 @@ var StudentRepository = (function () {
   var r = await rpc("admin_analitica", { p_admin_password: adminPassword });
   return r.ok ? (r.data || null) : null;
  }
+ async function adminRespaldo(adminPassword, que, extra) {
+  var r = await rpc(que, Object.assign({ p_admin_password: adminPassword }, extra || {}));
+  return r.ok ? (r.data == null ? true : r.data) : null;
+ }
  async function adminErroresResueltos(adminPassword) {
   var r = await rpc("admin_errores_resueltos", { p_admin_password: adminPassword });
   return !!r.ok;
@@ -446,6 +450,7 @@ var StudentRepository = (function () {
   reportarError: reportarError,
   adminAnalitica: adminAnalitica,
   adminErroresResueltos: adminErroresResueltos,
+  adminRespaldo: adminRespaldo,
   actualizarMundial: actualizarMundial,
   obtenerMundial: obtenerMundial,
   obtenerPaises: obtenerPaises,

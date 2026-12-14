@@ -4247,7 +4247,8 @@ perfil:function(){var lv=activeLevel(),u=cur();
   // se recuerda entre sesiones porque vive en PROG, que ya se guarda en
   // localStorage/Supabase igual que el resto del progreso).
   +'<div class="set"><span>Sonido</span><button type="button" class="pill-toggle'+(soundHabilitado()?" on":"")+'" data-a="toggle-sound" aria-pressed="'+soundHabilitado()+'">'+(soundHabilitado()?"Activado":"Desactivado")+'</button></div>'
-  +'<div class="set"><span>Recordatorios</span><span class="kick">Pronto</span></div></div>'
+  +'<div class="set"><span>Recordatorios</span><span class="kick">Pronto</span></div>'
+  +'<div class="set"><span>Mi progreso</span><button type="button" class="pill-toggle" data-a="bajar-progreso">Descargar copia</button></div></div>'
   // Botón para volver a la pantalla de login/onboarding (p.ej. si otro
   // alumno va a usar el mismo dispositivo): borra el perfil guardado.
   +(window.EvoLegal?window.EvoLegal.seccionPerfil():"")
@@ -4325,6 +4326,7 @@ document.addEventListener("click",function(e){
  else if(a=="eliminar-cuenta"){if(window.EvoLegal)window.EvoLegal.abrirEliminar()}
  else if(a=="ranking-toggle"){if(window.EvoLegal)window.EvoLegal.alternarRanking(function(){go()})}
  else if(a=="toggle-sound"){toggleSound();go()}
+ else if(a=="bajar-progreso"){try{var _d=JSON.stringify({app:"EVO English",alumno:USER.name,fecha:new Date().toISOString(),progreso:PROG},null,1),_b=new Blob([_d],{type:"application/json"}),_u=URL.createObjectURL(_b),_l=document.createElement("a");_l.href=_u;_l.download="evo-mi-progreso-"+new Date().toISOString().slice(0,10)+".json";document.body.appendChild(_l);_l.click();setTimeout(function(){_l.remove();URL.revokeObjectURL(_u)},500);toast("Copia descargada")}catch(_){toast("No se pudo descargar")}}
  else if(a=="rres-cont"){RetoEngine.vibrar(50);if(x.dataset.dest)location.hash=x.dataset.dest}
  else if(a&&a.indexOf("av-")===0)AventuraEngine.accion(a,x);
  else if(a=="vpick"){var vit=SEARCHRES[+x.dataset.i];if(vit){PRACT={mode:"tarjetas",cat:"_search",pool:[{en:vit.en,es:vit.es,pron:vit.pron,ex:vit.ex,exEs:vit.exEs}],i:0,flip:false};location.hash="#/practica/tarjetas/_search"}}

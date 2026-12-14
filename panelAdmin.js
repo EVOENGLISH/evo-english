@@ -53,10 +53,12 @@ var PanelAdmin = (function () {
    + seccionNuevos()
    + seccionRegistro()
    + seccionAlumnos()
+   + seccionRespaldo()
    + seccionConfig(c)
    + '</main>'
    + '</div>';
   wireEventos();
+  cargarCopias();
   cargarTablaInicial();
   cargarNuevos();
   cargarAnalitica();
@@ -138,6 +140,75 @@ var PanelAdmin = (function () {
  async function cargarAnalitica() {
   try { pintarAnalitica(await LoginOnboarding.usuarios.analitica()); }
   catch (e) { pintarAnalitica(null); }
+ }
+
+ /* ---------------------------------------------------------------------
+  * RESPALDO Y EXPORTACIÓN (Fase 2, paso 21)
+  * La base guarda sola una copia cada madrugada (14 días). Aquí el maestro
+  * puede descargar sus datos a su computadora (sin contraseñas), guardar
+  * una copia extra cuando quiera y devolver el progreso de un alumno desde
+  * una copia (si alguien lo perdió o se borró por error).
+  * --------------------------------------------------------------------- */
+ function seccionRespaldo() {
+  return '<section class="pa-card" id="pa-respaldo-sec">'
+   + '<h2>' + ic("lock", 20) + ' Respaldo y exportación</h2>'
+   + '<p class="pa-hint">Tu base guarda sola una copia cada madrugada (se conservan las últimas 14). Aquí puedes llevarte tus datos a tu computadora.</p>'
+   + '<div class="pa-topbtns" style="flex-wrap:wrap;gap:8px">'
+   + '<button type="button" class="pa-btn" data-a="pa-bk-excel">Descargar alumnos (Excel)</button>'
+   + '<button type="button" class="pa-btn pa-btn-ghost" data-a="pa-bk-json">Descargar respaldo completo</button>'
+   + '<button type="button" class="pa-btn pa-btn-ghost" data-a="pa-bk-ahora">Guardar una copia ahora</button>'
+   + '</div><p class="pa-hint" id="pa-bk-msg" hidden></p>'
+   + '<h3 class="pa-h3">Copias guardadas en la base</h3><div id="pa-bk-lista"><p class="pa-hint">Cargando…</p></div>'
+   + '<p class="pa-hint">Los archivos que descargas NO llevan contraseñas ni datos de Stripe. Guárdalos en un lugar seguro: tienen datos de tus alumnos.</p>'
+   + '</section>';
+ }
+ function bkMsg(t) { var m = document.getElementById("pa-bk-msg"); if (m) { m.textContent = t; m.hidden = !t; } }
+ function bajarArchivo(nombre, texto, tipo) {
+  var b = new Blob([texto], { type: tipo }), u = URL.createObjectURL(b), a = document.createElement("a");
+  a.href = u; a.download = nombre; document.body.appendChild(a); a.click();
+  setTimeout(function () { a.remove(); URL.revokeObjectURL(u); }, 500);
+ }
+ function csvCelda(v) {
+  if (v == null) return "";
+  if (typeof v === "object") v = JSON.stringify(v);
+  v = String(v);
+  if (/^[=+\-@]/.test(v)) v = "'" + v; // evita fórmulas en Excel
+  return /[",\n;]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
+ }
+ function aCSV(filas, cols) {
+  return "\ufeff" + [cols.join(",")].concat(filas.map(function (f) { return cols.map(function (c) { return csvCelda(f[c]); }).join(","); })).join("\r\n");
+ }
+ function hoyTxt() { return new Date().toISOString().slice(0, 10); }
+ async function cargarCopias() {
+  var cont = document.getElementById("pa-bk-lista"); if (!cont) return;
+  var l = await LoginOnboarding.usuarios.respaldoRpc("admin_respaldos_lista");
+  if (!Array.isArray(l)) { cont.innerHTML = '<p class="pa-hint">No se pudo leer la lista (sin conexión con la nube).</p>'; return; }
+  cont.innerHTML = l.length ? '<table class="pa-tabla"><thead><tr><th>Fecha</th><th>Tipo</th><th>Alumnos</th><th></th></tr></thead><tbody>'
+   + l.map(function (x) { return '<tr><td>' + fechaCorta(x.creado_en) + '</td><td>' + (x.tipo === "auto" ? "Automática" : "Manual") + '</td><td>' + x.alumnos + '</td><td><button type="button" class="pa-btn pa-btn-ghost" data-a="pa-bk-rest" data-id="' + x.id + '">Devolver XP y racha de un alumno</button></td></tr>'; }).join("")
+   + '</tbody></table>' : '<p class="pa-hint">Aún no hay copias. La primera se guarda esta madrugada, o toca "Guardar una copia ahora".</p>';
+ }
+ async function accionRespaldo(a, top) {
+  top.disabled = true;
+  try {
+   if (a === "pa-bk-excel" || a === "pa-bk-json") {
+    bkMsg("Preparando archivo…");
+    var d = await LoginOnboarding.usuarios.respaldoRpc("admin_exportar");
+    if (!d || !d.alumnos) { bkMsg("No se pudo descargar (sin conexión con la nube)."); return; }
+    if (a === "pa-bk-json") bajarArchivo("evo-respaldo-" + hoyTxt() + ".json", JSON.stringify(d, null, 1), "application/json");
+    else bajarArchivo("evo-alumnos-" + hoyTxt() + ".csv", aCSV(d.alumnos, ["nombre", "usuario", "rol", "activo", "nivel", "xp", "racha", "racha_record", "rp", "pais", "apodo", "edad", "email", "telefono", "pago_estado", "origen", "creado_en"]), "text/csv;charset=utf-8");
+    bkMsg("Listo: " + d.alumnos.length + " alumnos descargados.");
+   } else if (a === "pa-bk-ahora") {
+    var r = await LoginOnboarding.usuarios.respaldoRpc("admin_respaldo_ahora");
+    bkMsg(r && r.id ? "Copia guardada." : "No se pudo guardar la copia.");
+    cargarCopias();
+   } else if (a === "pa-bk-rest") {
+    var u = window.prompt("Usuario del alumno al que le devolvemos su progreso (XP, racha, nivel e insignias) de esa copia:");
+    if (u && u.trim() && window.confirm("¿Devolver el progreso de @" + u.trim() + " a como estaba en esa copia?")) {
+     var x = await LoginOnboarding.usuarios.respaldoRpc("admin_restaurar_progreso", { p_respaldo: Number(top.dataset.id), p_usuario: u.trim() });
+     bkMsg(x && x.restaurados ? "Listo: se devolvieron su XP, racha, nivel e insignias." : "No se pudo: revisa el usuario (¿estaba en esa copia?).");
+    }
+   }
+  } finally { top.disabled = false; }
  }
 
  function seccionNuevos() {
@@ -446,6 +517,7 @@ var PanelAdmin = (function () {
    if (top.dataset.a === "pa-modo-alumno") { panel().remove(); cbs.modoAlumno(); return; }
    if (top.dataset.a === "pa-logout") { cbs.cerrarSesion(); return; }
    if (top.dataset.a === "pa-per") { abrirPeriodo(top.dataset.per, false); return; }
+   if (top.dataset.a.indexOf("pa-bk-") === 0) { accionRespaldo(top.dataset.a, top); return; }
    var fila = ev.target.closest("tr[data-usuario]");
    if (!fila) return;
    var usuario = fila.dataset.usuario;
