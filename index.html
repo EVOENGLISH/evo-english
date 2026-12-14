@@ -2,6 +2,10 @@
 <html lang="es">
 <head>
 <script>
+/* Red de seguridad de imágenes: si una mascota .webp no carga (archivo aún no subido), se usa la .png de siempre. */
+document.addEventListener("error",function(e){var t=e.target;if(t&&t.tagName==="IMG"&&/\/mascot\/[^?]+\.webp$/.test(t.src)&&!t.__png){t.__png=1;t.src=t.src.replace(/\.webp$/,".png")}},true);
+</script>
+<script>
 /* PÁGINA PRINCIPAL: quien escribe la dirección del sitio ("/") ve primero la página
    principal (landing.html). La app vive en /index.html (o /app) y es a donde lleva
    el botón "Entrar". Si la app está instalada en el celular (modo app), abre directo. */
