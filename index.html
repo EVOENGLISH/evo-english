@@ -782,16 +782,16 @@ var USER={name:"Luis",level:"A1"};
    reaccione de verdad a lo que pasa en el ejercicio (ver estadoEvoActual
    más abajo y su uso en runInner / mapaAventuras.js). */
 var ASSETS={
- wolf:"assets/mascot/evo_wolf_mentor.png",
+ wolf:"assets/mascot/evo_wolf_mentor.webp",
  wolfVariantes:[
-  {src:"assets/mascot/evo_wolf_mentor.png",ratio:1342/1172},
-  {src:"assets/mascot/evo_wolf_tech.png",ratio:1195/896}
+  {src:"assets/mascot/evo_wolf_mentor.webp",ratio:1342/1172},
+  {src:"assets/mascot/evo_wolf_tech.webp",ratio:1195/896}
  ],
  wolfEstados:{
-  welcome:{src:"assets/mascot/evo_welcome.png",ratio:1195/896},
-  question:{src:"assets/mascot/evo_thinking.png",ratio:1200/896},
-  success:{src:"assets/mascot/evo_success.png",ratio:1200/896},
-  error:{src:"assets/mascot/evo_error.png",ratio:1200/896}
+  welcome:{src:"assets/mascot/evo_welcome.webp",ratio:1195/896},
+  question:{src:"assets/mascot/evo_thinking.webp",ratio:1200/896},
+  success:{src:"assets/mascot/evo_success.webp",ratio:1200/896},
+  error:{src:"assets/mascot/evo_error.webp",ratio:1200/896}
  },
  lesson:"assets/lecciones/leccion-placeholder.svg"
 };
@@ -2841,12 +2841,21 @@ function ttsProvider(){if(ELEVENLABS_API_KEY)return "elevenlabs";if(OPENAI_API_K
 async function fetchTTSAudio(text){var key=ttsProvider()+":"+(window.__evoVoz||"")+":"+text;if(TTS_CACHE[key])return TTS_CACHE[key];var url=null;
  try{
   if(ttsProvider()=="server"){
-   var tv0=performance.now();var pedir=function(){return fetch("/api/voz",{method:"POST",headers:{"Content-Type":"application/json","x-evo-token":(window.evoToken&&window.evoToken())||""},body:JSON.stringify({text:text,voice:window.__evoVoz||""})})};
+   // 1) ¿Ya la tenemos guardada en este aparato? (frases repetidas suenan al instante, aun sin internet)
+   var vck="https://evo.local/voz/"+encodeURIComponent((window.__evoVoz||"")+"|"+text),vcache=null;
+   try{if(window.caches){vcache=await caches.open("evo-voz-v1");var hit=await vcache.match(vck);if(hit){url=URL.createObjectURL(await hit.blob())}}}catch(_){}
+   if(!url){
+   // 2) Pedirla al servidor, pero sin esperar eternamente: si tarda más de 6 s, el alumno oye
+   //    la voz del navegador en ese momento (y el servidor la deja lista para la próxima).
+   var tv0=performance.now();var pedir=function(){var ac=window.AbortController?new AbortController():null,tm=ac?setTimeout(function(){ac.abort()},6000):0;return fetch("/api/voz",{method:"POST",signal:ac?ac.signal:undefined,headers:{"Content-Type":"application/json","x-evo-token":(window.evoToken&&window.evoToken())||""},body:JSON.stringify({text:text,voice:window.__evoVoz||""})}).then(function(r){clearTimeout(tm);return r},function(e){clearTimeout(tm);throw e})};
    var rs=await pedir();
    if(!rs.ok){await new Promise(function(r){setTimeout(r,700)});rs=await pedir()}
    if(!rs.ok){VOZ_OFF_HASTA=Date.now()+45000;throw new Error("voz_"+rs.status)}
    try{console.log("[EVO voz]",rs.headers.get("X-Voz"),Math.round(performance.now()-tv0)+"ms total")}catch(_){}
-   url=URL.createObjectURL(await rs.blob());
+   var vblob=await rs.blob();
+   url=URL.createObjectURL(vblob);
+   try{if(vcache){await vcache.put(vck,new Response(vblob,{headers:{"Content-Type":vblob.type||"audio/wav"}}));var ks=await vcache.keys();if(ks.length>150)for(var q=0;q<ks.length-150;q++)await vcache.delete(ks[q])}}catch(_){}
+   }
   }else if(ttsProvider()=="elevenlabs"){
    var endpoint="https://api.elevenlabs.io/v1/text-to-speech/"+ELEVENLABS_VOICE_ID,r;
    try{
@@ -4163,7 +4172,7 @@ function homeHeaderHTML(lv){
 // Zona 2: banner llamativo — la puerta de entrada al Mapa de Aventuras gamificado.
 function adventureBannerHTML(){
  return '<section class="home-sec"><button class="adventure-banner" type="button" data-a="ir-aventura" aria-label="Ir al Mapa de Aventuras">'
-  +'<span class="ab-icon"><img src="'+(window.EVO_LOBITO||'assets/mascot/lobito-feliz.png')+'" alt="" width="58" height="58" style="width:58px;height:58px;object-fit:contain;filter:drop-shadow(0 3px 5px rgba(0,0,0,.35))"></span>'
+  +'<span class="ab-icon"><img src="'+(window.EVO_LOBITO||'assets/mascot/lobito-feliz.webp')+'" alt="" width="58" height="58" style="width:58px;height:58px;object-fit:contain;filter:drop-shadow(0 3px 5px rgba(0,0,0,.35))"></span>'
   +'<span class="ab-txt"><span class="ab-kick">Mapa de Aventuras</span><h3>Retos exprés de la vida real</h3><p>Practica situaciones cotidianas con LEVO, gana XP y sube de nivel.</p></span>'
   +'<span class="ab-arrow">'+ic("arrow",22)+'</span>'
   +'</button></section>';
@@ -4299,7 +4308,7 @@ async function tarjetaProgreso(modo){try{evoTick();var r=rangoDe(PROG.rp==null?M
  var g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,"#0B2247");g.addColorStop(1,"#0066FF");x.fillStyle=g;x.fillRect(0,0,W,H);
  x.fillStyle="rgba(255,255,255,.07)";x.beginPath();x.arc(W-120,160,300,0,7);x.fill();x.beginPath();x.arc(W/2,H-60,330,0,7);x.fill();
  var F='"Space Grotesk","DM Sans",Arial,sans-serif',ic=window.EVO_ICO&&window.EVO_ICO[RICO[r.idx]];
- var res=await Promise.all([_imgCarga("assets/mascot/evo_welcome.png"),_imgCarga("assets/mascot/leva_open.png"),ic?_imgCarga(ic):Promise.resolve(null)]),lv=res[0],le=res[1],ri=res[2];
+ var res=await Promise.all([_imgCarga("assets/mascot/evo_welcome.webp"),_imgCarga("assets/mascot/leva_open.webp"),ic?_imgCarga(ic):Promise.resolve(null)]),lv=res[0],le=res[1],ri=res[2];
  x.textAlign="center";x.fillStyle="#fff";x.font="800 54px "+F;x.fillText("EVO ENGLISH",W/2,105);
  if(ri)x.drawImage(ri,W/2-130,135,260,260);
  x.fillStyle="#fff";x.font="800 72px "+F;x.fillText((USER.name||"").slice(0,22),W/2,470);
@@ -4317,7 +4326,7 @@ async function tarjetaProgreso(modo){try{evoTick();var r=rangoDe(PROG.rp==null?M
  var u=URL.createObjectURL(b),l=document.createElement("a");l.href=u;l.download=nom;document.body.appendChild(l);l.click();setTimeout(function(){l.remove();URL.revokeObjectURL(u)},800);
  toast(modo==="compartir"?"Tu aparato no abre el menú de compartir: la foto quedó en Descargas, súbela desde ahí":"Foto guardada en tus Descargas")
 }catch(_){toast("No se pudo crear la foto")}}
-function presumirCardHTML(){return '<div class="card presumir"><div class="pres-m">'+'<img src="assets/mascot/evo_welcome.png" alt="Levo saludando" loading="lazy">'+'</div><div class="pres-t"><b>¡Presume tu avance!</b><small>Comparte tu foto con tus amigos y familia.</small><div class="pres-b"><button type="button" class="btn sm" data-a="compartir-progreso">'+ic("send",16)+' Compartir</button><button type="button" class="btn sm ghost" data-a="bajar-progreso">Guardar foto</button></div></div><div class="pres-m"><img src="assets/mascot/leva_open.png" alt="Leva saludando" loading="lazy"></div></div>'}
+function presumirCardHTML(){return '<div class="card presumir"><div class="pres-m">'+'<img src="assets/mascot/evo_welcome.webp" alt="Levo saludando" loading="lazy">'+'</div><div class="pres-t"><b>¡Presume tu avance!</b><small>Comparte tu foto con tus amigos y familia.</small><div class="pres-b"><button type="button" class="btn sm" data-a="compartir-progreso">'+ic("send",16)+' Compartir</button><button type="button" class="btn sm ghost" data-a="bajar-progreso">Guardar foto</button></div></div><div class="pres-m"><img src="assets/mascot/leva_open.webp" alt="Leva saludando" loading="lazy"></div></div>'}
 var tt;function toast(m){var t=document.getElementById("toast");t.textContent=m;t.classList.add("on");clearTimeout(tt);tt=setTimeout(function(){t.classList.remove("on")},2200)}
 document.addEventListener("click",function(e){
  if(e.target.classList&&e.target.classList.contains("avpwrap")){closeAvPanel();return}

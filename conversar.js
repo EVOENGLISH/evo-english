@@ -17,10 +17,10 @@
 
  var PERSONAJES = [
   { id: "levo", nombre: "LEVO", rol: "Lobo tutor", disponible: true, jaw: true, voz: "Charon",
-    poses: { idle: "assets/mascot/evo_welcome.png", think: "assets/mascot/evo_thinking.png", talk: "assets/mascot/evo_wolf_mentor.png", happy: "assets/mascot/evo_success.png" } },
+    poses: { idle: "assets/mascot/evo_welcome.webp", think: "assets/mascot/evo_thinking.webp", talk: "assets/mascot/evo_wolf_mentor.webp", happy: "assets/mascot/evo_success.webp" } },
   { id: "leva", nombre: "LEVA", rol: "Loba tutora", disponible: true, jaw: true, voz: "Aoede",
-    frames: { closed: "assets/mascot/leva_idle.png", half: "assets/mascot/leva_half.png", open: "assets/mascot/leva_open.png" },
-    poses: { idle: "assets/mascot/leva_idle.png", think: "assets/mascot/leva_thinking.png", talk: "assets/mascot/leva_mentor.png", happy: "assets/mascot/leva_success.png" } }
+    frames: { closed: "assets/mascot/leva_idle.webp", half: "assets/mascot/leva_half.webp", open: "assets/mascot/leva_open.webp" },
+    poses: { idle: "assets/mascot/leva_idle.webp", think: "assets/mascot/leva_thinking.webp", talk: "assets/mascot/leva_mentor.webp", happy: "assets/mascot/leva_success.webp" } }
  ];
 
  var TEMAS = [
@@ -374,7 +374,7 @@
  function cta() {
   inyectarCSS();
   return '<div class="cv-pair">'
-   + '<button type="button" class="cv-card main" data-href="#/conversar"><img src="assets/mascot/evo_welcome.png" alt="" width="56" height="56"><span><b>Práctica libre</b><small>Habla lo que quieras con LEVO para ganar fluidez</small></span></button>'
+   + '<button type="button" class="cv-card main" data-href="#/conversar"><img src="assets/mascot/evo_welcome.webp" alt="" width="56" height="56"><span><b>Práctica libre</b><small>Habla lo que quieras con LEVO para ganar fluidez</small></span></button>'
    + '<button type="button" class="cv-card main" data-href="#/conversar/guiada"><span style="font-size:0;width:56px;height:56px;border-radius:16px;background:#E5F0FF;display:grid;place-items:center;flex:none"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#0B4FB3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h12a4 4 0 0 1 4 4v10H8a4 4 0 0 1-4-4V5zM8 9h8M8 13h5"/></svg></span><span><b>Práctica guiada</b><small>Lecciones habladas de A1 a C2</small></span></button>'
    + '</div>';
  }

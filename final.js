@@ -154,7 +154,7 @@
  /* ------------------------------------------------------ final de lección */
  function wolf(size, estado) {
   try { if (typeof window.EvoMascot === "function") return window.EvoMascot(size, estado); } catch (e) {}
-  return '<img src="assets/mascot/evo_' + (estado === "success" ? "success" : "welcome") + '.png" width="' + size + '" alt="">';
+  return '<img src="assets/mascot/evo_' + (estado === "success" ? "success" : "welcome") + '.webp" width="' + size + '" alt="">';
  }
  function esc(v) { return String(v).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;"); }
  function fmtT(s) { var m = Math.floor(s / 60), x = s % 60; return (m < 10 ? "0" : "") + m + ":" + (x < 10 ? "0" : "") + x; }

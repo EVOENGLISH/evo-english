@@ -90,12 +90,12 @@
   var fab = document.createElement("button");
   fab.type = "button"; fab.className = "levo-fab";
   fab.setAttribute("aria-label", "Hablar con LEVO");
-  fab.innerHTML = '<img src="assets/mascot/evo_wolf_mentor.png" alt="" width="46" height="46">';
+  fab.innerHTML = '<img src="assets/mascot/evo_wolf_mentor.webp" alt="" width="46" height="46">';
 
   var panel = document.createElement("div");
   panel.className = "levo-panel"; panel.setAttribute("role", "dialog"); panel.setAttribute("aria-label", "Chat con LEVO");
   panel.innerHTML =
-   '<div class="levo-head"><img src="assets/mascot/evo_wolf_mentor.png" alt="" width="38" height="38"><div><b>LEVO</b><small>Practica inglés conmigo</small></div><button type="button" class="levo-close" aria-label="Cerrar chat">×</button></div>' +
+   '<div class="levo-head"><img src="assets/mascot/evo_wolf_mentor.webp" alt="" width="38" height="38"><div><b>LEVO</b><small>Practica inglés conmigo</small></div><button type="button" class="levo-close" aria-label="Cerrar chat">×</button></div>' +
    '<div class="levo-msgs" id="levo-msgs" aria-live="polite"></div>' +
    '<form class="levo-form" id="levo-form"><input class="levo-in" id="levo-in" type="text" maxlength="' + MAX_CHARS + '" placeholder="Write in English or Spanish…" autocomplete="off" aria-label="Tu mensaje"><button class="levo-send" id="levo-send" type="submit">Send</button></form>';
 
@@ -125,7 +125,7 @@
    var p = ps && ps.filter(function (q) { return q.id === id; })[0];
    if (p) return { nombre: p.nombre, img: p.poses.talk, fem: p.id === "leva" };
   } catch (e) {}
-  return { nombre: "LEVO", img: "assets/mascot/evo_wolf_mentor.png", fem: false };
+  return { nombre: "LEVO", img: "assets/mascot/evo_wolf_mentor.webp", fem: false };
  }
  function aplicarGuia() {
   var g = guiaAct();
