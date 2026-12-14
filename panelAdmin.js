@@ -100,7 +100,7 @@ var PanelAdmin = (function () {
   if (!d || !d.resumen) { el.innerHTML = '<p class="pa-hint">No se pudo cargar la analítica (sin conexión con la nube).</p>'; return; }
   var r = d.resumen, prec = r.preguntas_7d ? Math.round(100 * r.aciertos_7d / r.preguntas_7d) : null;
   var cards = [["Alumnos activos", r.total], ["Entraron hoy", r.activos_hoy], ["Activos esta semana", r.activos_7d], ["Lecciones (7 días)", r.lecciones_7d],
-   ["Minutos de estudio (7 días)", r.minutos_7d], ["Precisión en preguntas", prec == null ? "—" : prec + "%"], ["Racha promedio", r.racha_prom + " días"], ["XP ganados (7 días)", r.xp_7d]];
+   ["Minutos de estudio (7 días)", r.minutos_7d], ["Precisión en preguntas", prec == null ? "—" : prec + "%"], ["Racha promedio", r.racha_prom + (Number(r.racha_prom) === 1 ? " día" : " días")], ["XP ganados (7 días)", r.xp_7d]];
   var h = '<div class="pa-stats">' + cards.map(function (c) { return '<div class="pa-stat pa-ana"><span>' + c[0] + '</span><b>' + esc(String(c[1])) + '</b></div>'; }).join("") + '</div>';
   var riesgo = (d.riesgo || []).filter(function (a) { return !a.sin_empezar; }), nunca = (d.riesgo || []).filter(function (a) { return a.sin_empezar; });
   h += '<h3 class="pa-h3">⚠️ En riesgo de abandonar <small>(3 o más días sin entrar)</small></h3>';

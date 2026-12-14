@@ -10,7 +10,7 @@
 /* Sube este número cuando cambie el contenido cacheado (index.html,
    íconos, manifest) para forzar a los dispositivos a bajar la versión
    nueva en el siguiente arranque. */
-var CACHE_VERSION = "evo-english-v108";
+var CACHE_VERSION = "evo-english-v109";
 var APP_SHELL = [
  "./",
  "./index.html",
@@ -144,11 +144,12 @@ self.addEventListener("fetch", function (ev) {
  if (esNavegacion) {
   ev.respondWith(
    fetch(req).then(function (res) {
-    var copia = res.clone();
-    caches.open(CACHE_VERSION).then(function (cache) { cache.put("./index.html", copia); });
+    // Cada página se guarda con SU propia dirección (antes todo se guardaba como
+    // "index.html", y eso mezclaba la página principal con la app).
+    if (res && res.status === 200) { var copia = res.clone(); caches.open(CACHE_VERSION).then(function (cache) { cache.put(req, copia); }); }
     return res;
    }).catch(function () {
-    return caches.match("./index.html").then(function (r) { return r || caches.match(req); });
+    return caches.match(req).then(function (r) { return r || caches.match("./index.html"); });
    })
   );
   return;
