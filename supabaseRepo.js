@@ -436,6 +436,8 @@ var StudentRepository = (function () {
  async function tesoroAbrir(usuario, tipo) { return tesoroLlamar("tesoro_abrir_s", { p_token: tokenDe(usuario), p_tipo: tipo }); }
  async function tesoroComprar(usuario, item) { return tesoroLlamar("tesoro_comprar_s", { p_token: tokenDe(usuario), p_item: item }); }
  async function tesoroEquipar(usuario, slot, item) { return tesoroLlamar("tesoro_equipar_s", { p_token: tokenDe(usuario), p_slot: slot, p_item: item || "" }); }
+ async function tesoroPerfil(usuario, apodo) { return tesoroLlamar("tesoro_perfil_s", { p_token: tokenDe(usuario), p_apodo: apodo }); }
+ async function tesoroRegalar(pw, usuario, item) { return tesoroLlamar("tesoro_regalar_a", { p_pw: pw, p_usuario: usuario, p_item: item }); }
  async function tesoroRanking(usuario, tipo, limite) { return tesoroLlamar("tesoro_ranking_s", { p_token: tokenDe(usuario), p_tipo: tipo, p_limite: limite || 10 }); }
 
  // Perfil de gamificación (récord de racha + insignias) de UN alumno --
@@ -545,7 +547,7 @@ var StudentRepository = (function () {
   batallaResponder: batallaResponder,
   batallaCancelar: batallaCancelar,
   batallaTop: batallaTop,
-  tesoroEstado: tesoroEstado, tesoroEvento: tesoroEvento, tesoroAbrir: tesoroAbrir, tesoroComprar: tesoroComprar, tesoroEquipar: tesoroEquipar, tesoroRanking: tesoroRanking,
+  tesoroEstado: tesoroEstado, tesoroEvento: tesoroEvento, tesoroAbrir: tesoroAbrir, tesoroComprar: tesoroComprar, tesoroEquipar: tesoroEquipar, tesoroRanking: tesoroRanking, tesoroPerfil: tesoroPerfil, tesoroRegalar: tesoroRegalar,
   progresoLeer: progresoLeer,
   obtenerClasificacion: obtenerClasificacion,
   perfilMundial: perfilMundial,

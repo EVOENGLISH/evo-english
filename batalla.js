@@ -291,7 +291,7 @@
    var yo = d.yo || {}, top = d.top || [];
    ["t", "g", "j"].forEach(function (k) { var e = el("bt-s-" + k); if (e) e.textContent = k === "t" ? (yo.trofeos || 0) : k === "g" ? (yo.gan || 0) : (yo.jug || 0); });
    var tr = el("bt-troph"); if (tr) tr.innerHTML = '🏆 <b>' + (yo.trofeos || 0) + '</b>';
-   a2.innerHTML = cab + (top.length ? top.map(function (t) { return '<div class="bt-fila' + (t.es_yo ? " yo" : "") + '"><span class="ps p' + t.pos + '">' + t.pos + '</span><span class="fl">' + banderaHTML(t.pais, 22) + '</span><b>' + esc(t.apodo) + '</b><span class="tt">🏆 ' + t.trofeos + '</span></div>'; }).join("") : '<p class="es2">Aún no hay batallas. ¡Sé el primero en la clasificación!</p>');
+   a2.innerHTML = cab + (top.length ? top.map(function (t) { return '<div class="bt-fila' + (t.es_yo ? " yo" : "") + '" data-perfil="' + esc(t.apodo) + '" style="cursor:pointer"><span class="ps p' + t.pos + '">' + t.pos + '</span><span class="fl">' + (window.EvoTesoro ? EvoTesoro.fl(t.pais, t.marco, 30) : banderaHTML(t.pais, 22)) + '</span><b>' + esc(t.apodo) + ' ' + (window.EvoTesoro ? EvoTesoro.insig(t.insignia, 20) : "") + '</b><span class="tt">🏆 ' + t.trofeos + '</span></div>'; }).join("") : '<p class="es2">Aún no hay batallas. ¡Sé el primero en la clasificación!</p>');
   }).catch(function () {});
  }
  function ligar() {
@@ -302,6 +302,7 @@
    else if (e.target.closest("#bt-bot")) empezarBot(sel);
    else if (e.target.closest("#bt-clase")) { if (window.EvoClase) EvoClase.alumno(); }
    else if (e.target.closest("#bt-tesoro") || e.target.closest("#bt-tz")) { if (window.EvoTesoro) EvoTesoro.abrir(); }
+   else if (e.target.closest("[data-perfil]")) { if (window.EvoTesoro) EvoTesoro.perfil(e.target.closest("[data-perfil]").getAttribute("data-perfil")); }
   });
   cargarArena();
   if (window.EvoTesoro) { EvoTesoro.decorar(); EvoTesoro.refrescar(); }
@@ -324,9 +325,10 @@
  function chapa(rg) { return rg ? '<span class="bt-rkb" style="--rc:' + rg.c + '">' + rg.em + ' ' + esc(rg.n) + (rg.div ? " " + rg.div : "") + '</span>' : ""; }
  function salaVS(s, arranca, listo) {
   var yo = rangoActual(), rv = B.rival, bt = (window.PROG && PROG.batalla) || {};
-  var avRv = B.pvp ? '<div class="bt-vs-av pv">' + (banderaHTML(rv.pais, 44) || '<span>' + esc((rv.nombre || "?").charAt(0).toUpperCase()) + '</span>') + '</div>' : '<div class="bt-vs-av"><img src="' + rv.img + '" alt=""></div>';
+  var cabRv = B.pvp && window.EvoTesoro ? EvoTesoro.headDe(rv.skin, 108) : "", cabYo = window.EvoTesoro ? EvoTesoro.headMio(108) : "";
+  var avRv = B.pvp && cabRv ? '<div class="bt-vs-av pv">' + cabRv + '</div>' : B.pvp ? '<div class="bt-vs-av pv">' + (banderaHTML(rv.pais, 44) || '<span>' + esc((rv.nombre || "?").charAt(0).toUpperCase()) + '</span>') + '</div>' : '<div class="bt-vs-av"><img src="' + rv.img + '" alt=""></div>';
   pantalla('<div class="bt-sala" role="status" aria-live="polite"><span class="bt-beta">BETA</span>' +
-   '<div class="bt-vs-side me"><div class="bt-vs-av"><img src="assets/mascot/evo_success.png" alt=""></div><b>' + esc(nombreAlumno() || "Tú") + '</b>' + chapa(yo) + '<small>🏆 ' + (bt.trofeos || 0) + '</small></div>' +
+   '<div class="bt-vs-side me"><div class="bt-vs-av">' + (cabYo || '<img src="assets/mascot/evo_success.png" alt="">') + '</div><b>' + esc(nombreAlumno() || "Tú") + '</b>' + chapa(yo) + '<small>🏆 ' + (bt.trofeos || 0) + '</small></div>' +
    '<div class="bt-vs-x" aria-hidden="true">VS</div>' +
    '<div class="bt-vs-side rv">' + avRv + '<b>' + esc(rv.nombre) + '</b>' + (B.pvp ? '' : chapa(yo)) + '<small>' + (B.pvp ? '🏆 ' + (rv.trofeos || 0) : 'Tu entrenador') + '</small></div>' +
    '<div class="bt-cuenta" id="bt-n" aria-live="assertive">3</div><p class="bt-ya" id="bt-ya">¡Prepárate!</p></div>');
@@ -382,7 +384,7 @@
   if (!vigente(s)) return;
   B.id = st.id; B.rol = st.rol; B.banco = st.preguntas || []; B.pvp = true;
   var rv = st.rival || { apodo: "Rival", pais: null, trofeos: 0 };
-  B.rival = { nombre: rv.apodo, pais: rv.pais, trofeos: rv.trofeos, img: null };
+  B.rival = { nombre: rv.apodo, pais: rv.pais, trofeos: rv.trofeos, img: null, skin: rv.skin, marco: rv.marco, insignia: rv.insignia };
   var arranca = Date.now() + Math.max(0, (st.empieza_en || 3)) * 1000;
   salaVS(s, arranca, function () { iniciarVivo(s); });
  }
@@ -500,8 +502,9 @@
   var hist = (B.hist || []).filter(Boolean), fallos = hist.filter(function (h) { return !h.bien; }), tot = B.banco.length;
   var prom = hist.length ? (hist.reduce(function (a, h) { return a + Math.min(TIEMPO, h.seg || 0); }, 0) / hist.length) : 0;
   var rapidas = hist.filter(function (h) { return h.bien && h.seg < 2; }).length;
-  var yoAv = '<img src="assets/mascot/evo_success.png" alt="">';
-  var rvAv = pvp ? (banderaHTML(rv.pais, 40) || '<span>' + esc((rv.nombre || "?").charAt(0).toUpperCase()) + '</span>') : '<img src="' + rv.img + '" alt="">';
+  var cYo = window.EvoTesoro ? EvoTesoro.headMio(68) : "", cRv = pvp && window.EvoTesoro ? EvoTesoro.headDe(rv.skin, 68) : "";
+  var yoAv = cYo || '<img src="assets/mascot/evo_success.png" alt="">';
+  var rvAv = pvp && cRv ? cRv : pvp ? (banderaHTML(rv.pais, 40) || '<span>' + esc((rv.nombre || "?").charAt(0).toUpperCase()) + '</span>') : '<img src="' + rv.img + '" alt="">';
   var altoYo = gana || empate ? 1 : 2, altoRv = (!gana || empate) ? 1 : 2;
   function bloque(av, nombre, pts, pos, clase) { return '<div class="bt-pod ' + clase + ' p' + pos + '"><div class="bt-pod-av">' + (pos === 1 ? '<i class="cr" aria-hidden="true">👑</i>' : '') + av + '</div><b>' + esc(nombre) + '</b><span class="pp">' + pts + ' pts</span><div class="bt-pod-b"><em>' + pos + '</em></div></div>'; }
   var repaso = fallos.concat(hist.filter(function (h) { return h.bien; })).map(function (h) {

@@ -27,6 +27,8 @@ var APP_SHELL = [
  "./clase.js",
   "./tesoro.js",
   "./tesoro.webp",
+  "./tesoro-premium.webp",
+  "./skins.webp",
  "./guiadas.js",
  "./conversar.js",
  "./guias.js",

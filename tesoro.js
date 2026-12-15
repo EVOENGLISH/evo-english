@@ -17,7 +17,18 @@
  function flag(c, w) { return (c && window.EvoMundial && EvoMundial.flag) ? EvoMundial.flag(c, w || 20) : ""; }
 
  /* ---------- imágenes (hoja de sprites) ---------- */
+ var PRM = /^(ins|marco)_p(\d+)$/;
+ function skinPos(id) { var k = parseInt(String(id).slice(5), 10) - 1; return [k % 4, (k / 4) | 0]; }
+ function skinHTML(id, w, cls) { var p = skinPos(id); return '<i class="tz-i tz-sk ' + (cls || "") + '" aria-hidden="true" style="width:' + w + 'px;height:' + Math.round(w * 1.5) + 'px;background:url(skins.webp) ' + (p[0] / 3 * 100) + '% ' + (p[1] * 100) + '%/400% 200% no-repeat"></i>'; }
+ /* cara redonda de una skin (para avatares) */
+ function skinHead(id, d, cls) {
+  var p = skinPos(id), W = d * 2.6, H = W * 1.5;
+  return '<i class="tz-i ' + (cls || "") + '" aria-hidden="true" style="width:' + d + 'px;height:' + d + 'px;border-radius:50%;background:url(skins.webp) -' + (p[0] * W + (W - d) / 2).toFixed(1) + 'px -' + (p[1] * H + 0.05 * d).toFixed(1) + 'px/' + (4 * W).toFixed(1) + 'px ' + (2 * H).toFixed(1) + 'px no-repeat"></i>';
+ }
  function ico(n, px, cls) {
+  if (/^skin_[1-8]$/.test(n)) return skinHTML(n, px, cls);
+  var pm = PRM.exec(String(n));
+  if (pm) { var k = (pm[1] === "ins" ? 0 : 12) + parseInt(pm[2], 10) - 1; if (k >= 0 && k < 24) return '<i class="tz-i ' + (cls || "") + '" aria-hidden="true" style="width:' + px + 'px;height:' + px + 'px;background:url(tesoro-premium.webp) -' + ((k % 6) * px) + 'px -' + (((k / 6) | 0) * px) + 'px/' + (6 * px) + 'px ' + (4 * px) + 'px no-repeat"></i>'; }
   var i = IDX[n]; if (!i) return "";
   return '<i class="tz-i ' + (cls || "") + '" aria-hidden="true" style="width:' + px + 'px;height:' + px + 'px;background:url(tesoro.webp) -' + (i[0] * px) + 'px -' + (i[1] * px) + 'px/' + (6 * px) + 'px ' + (7 * px) + 'px no-repeat"></i>';
  }
@@ -60,6 +71,16 @@
    /* premio al terminar */
    ".tz-prem{background:rgba(20,8,70,.65);border:1px solid rgba(251,191,36,.45);border-radius:20px;padding:12px;margin:12px 0;text-align:center}.tz-prem h3{margin:0 0 8px;font:800 16px 'Space Grotesk',Arial,sans-serif;display:block!important;color:#FDE68A}.tz-prem .fila{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center;font:800 18px 'Space Grotesk',Arial,sans-serif}.tz-prem .fila>span{display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,.1);border-radius:99px;padding:4px 12px 4px 6px}.tz-prem p{margin:8px 0 0;font-size:13.5px;opacity:.88}",
    /* cosmético del lobby */
+   ".tz-fl{position:relative;display:inline-flex;align-items:center;justify-content:center;flex:none}.tz-fl .tz-marco{pointer-events:none}",
+   ".tz-r10{border-color:#60A5FA!important}.tz-r15{border-color:#C084FC!important;box-shadow:0 0 14px rgba(192,132,252,.35)}.tz-r20{border-color:#FBBF24!important;box-shadow:0 0 18px rgba(251,191,36,.45)}.tz-etq{font:800 11px 'DM Sans',sans-serif;letter-spacing:.06em;text-transform:uppercase;border-radius:99px;padding:2px 9px;background:rgba(255,255,255,.12)}.tz-r15 .tz-etq{background:#7C3AED}.tz-r20 .tz-etq{background:#F59E0B;color:#3B1A00}.tz-r10 .tz-etq{background:#2563EB}",
+   ".tz-prevsk{height:130px;display:flex;align-items:flex-end;justify-content:center}",
+   ".tz-rk[data-perfil]{cursor:pointer}.tz-rk[data-perfil]:hover{background:rgba(124,58,237,.35)}",
+   ".tz-perf{position:fixed;inset:0;z-index:9650;background:rgba(8,3,30,.92);display:flex;align-items:center;justify-content:center;padding:14px;overflow-y:auto}.tz-pc{width:min(420px,100%);border-radius:24px;overflow:hidden;background:#1A0B4A;border:1px solid rgba(255,255,255,.2);color:#fff;text-align:center}.tz-pb{height:260px;background-size:cover;background-position:center;display:flex;align-items:flex-end;justify-content:center;position:relative}.tz-pb:after{content:'';position:absolute;inset:0;background:linear-gradient(transparent 50%,#1A0B4A)}.tz-pb>*{position:relative;z-index:1}",
+   ".tz-pn{display:flex;align-items:center;justify-content:center;gap:8px;margin:6px 0 2px;font:800 22px 'Space Grotesk',Arial,sans-serif}.tz-pg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:10px 14px}.tz-pg div{background:rgba(255,255,255,.08);border-radius:14px;padding:8px 4px}.tz-pg b{display:block;font:800 20px 'Space Grotesk',Arial,sans-serif}.tz-pg small{opacity:.8;font-size:12px}",
+   ".bt-mas.tz-sk{aspect-ratio:2/3;width:min(40vw,190px);place-items:end center}.bt-mas.tz-sk .tz-skin{width:100%;height:100%;filter:drop-shadow(0 12px 18px rgba(0,0,0,.5));background-size:400% 200%;background-repeat:no-repeat;position:relative}",
+   ".bt-mundo[data-arena=\"p1\"]{background-image:linear-gradient(rgba(14,5,48,.30),rgba(14,5,48,.62)),url(arena-p1.jpg),linear-gradient(160deg,#1A0B4A,#2A1370 55%,#190A45);background-size:cover;background-position:center}.bt-mundo[data-arena=\"p2\"]{background-image:linear-gradient(rgba(14,5,48,.30),rgba(14,5,48,.62)),url(arena-p2.jpg),linear-gradient(160deg,#1A0B4A,#2A1370 55%,#190A45);background-size:cover;background-position:center}.bt-mundo[data-arena=\"p3\"]{background-image:linear-gradient(rgba(14,5,48,.30),rgba(14,5,48,.62)),url(arena-p3.jpg),linear-gradient(160deg,#1A0B4A,#2A1370 55%,#190A45);background-size:cover;background-position:center}.bt-mundo[data-arena=\"p4\"]{background-image:linear-gradient(rgba(14,5,48,.30),rgba(14,5,48,.62)),url(arena-p4.jpg),linear-gradient(160deg,#1A0B4A,#2A1370 55%,#190A45);background-size:cover;background-position:center}",
+   ".bt-mundo[data-arena=\"p5\"]{background-image:linear-gradient(rgba(14,5,48,.30),rgba(14,5,48,.62)),url(arena-p5.jpg),linear-gradient(160deg,#1A0B4A,#2A1370 55%,#190A45);background-size:cover;background-position:center}.bt-mundo[data-arena=\"p6\"]{background-image:linear-gradient(rgba(14,5,48,.30),rgba(14,5,48,.62)),url(arena-p6.jpg),linear-gradient(160deg,#1A0B4A,#2A1370 55%,#190A45);background-size:cover;background-position:center}.bt-mundo[data-arena=\"p7\"]{background-image:linear-gradient(rgba(14,5,48,.30),rgba(14,5,48,.62)),url(arena-p7.jpg),linear-gradient(160deg,#1A0B4A,#2A1370 55%,#190A45);background-size:cover;background-position:center}.bt-mundo[data-arena=\"p8\"]{background-image:linear-gradient(rgba(14,5,48,.30),rgba(14,5,48,.62)),url(arena-p8.jpg),linear-gradient(160deg,#1A0B4A,#2A1370 55%,#190A45);background-size:cover;background-position:center}",
+   "@media (max-width:520px){#bt-troph .tz-insig{display:none}}@media (max-width:430px){.bt-bar .bt-beta{display:none}.tz-chips{gap:6px;padding:3px 8px 3px 6px;font-size:13px}.tz-chips .tz-i{transform:scale(.85)}}",
    ".bt-me{position:relative}.tz-marco{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none}.tz-insig{margin-left:4px}",
    "@media (prefers-reduced-motion:no-preference){.tz-shake{animation:tzSh .9s ease-in-out}.tz-pop{animation:tzPop .5s cubic-bezier(.2,1.6,.4,1) both}.tz-toast{animation:tzIn .45s cubic-bezier(.2,1.4,.4,1) both}.tz-fly{animation:tzFly 1.1s ease-out forwards}.tz-bounce{animation:tzBn 1.6s ease-in-out infinite}.tz-lg.nuevo{animation:tzGl 1.4s ease-in-out 2}",
    "@keyframes tzSh{0%,100%{transform:rotate(0)}10%{transform:rotate(-7deg) scale(1.05)}20%{transform:rotate(7deg) scale(1.05)}30%{transform:rotate(-9deg) scale(1.08)}40%{transform:rotate(9deg) scale(1.08)}50%{transform:rotate(-6deg)}60%{transform:rotate(6deg)}80%{transform:rotate(-3deg)}}@keyframes tzPop{0%{transform:scale(.2);opacity:0}100%{transform:scale(1);opacity:1}}@keyframes tzIn{0%{transform:translateY(-60px);opacity:0}100%{transform:none;opacity:1}}@keyframes tzFly{0%{transform:translate(-50%,-50%) scale(.4);opacity:1}100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) rotate(var(--rt)) scale(1);opacity:0}}@keyframes tzBn{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}@keyframes tzGl{0%,100%{box-shadow:0 0 0 rgba(251,191,36,0)}50%{box-shadow:0 0 22px rgba(251,191,36,.8)}}}"
@@ -155,15 +176,37 @@
  function decorar() {
   var r = el("bt-root"); if (!r || !S) return;
   var eq = S.equipado || {};
-  if (eq.fondo) { var n = String(eq.fondo).replace("arena_", ""); if (/^[1-8]$/.test(n)) r.setAttribute("data-arena", n); }
+  if (!r.getAttribute("data-arena0")) r.setAttribute("data-arena0", r.getAttribute("data-arena") || "8");
+  var n = eq.fondo ? String(eq.fondo).replace("arena_", "") : "";
+  r.setAttribute("data-arena", /^p?[1-8]$/.test(n) ? n : r.getAttribute("data-arena0"));
+  var mas = r.querySelector(".bt-mas");
+  if (mas) {
+   if (!mas.getAttribute("data-orig") && !mas.getAttribute("data-skin")) mas.setAttribute("data-orig", mas.innerHTML);
+   if (eq.skin && /^skin_[1-8]$/.test(eq.skin)) {
+    var p = skinPos(eq.skin);
+    mas.classList.add("tz-sk");
+    mas.innerHTML = '<div class="tz-skin" role="img" aria-label="Tu skin" style="background-image:url(skins.webp);background-position:' + (p[0] / 3 * 100) + '% ' + (p[1] * 100) + '%"></div>';
+    mas.setAttribute("data-skin", eq.skin);
+   } else if (mas.getAttribute("data-skin")) { mas.classList.remove("tz-sk"); mas.removeAttribute("data-skin"); if (mas.getAttribute("data-orig")) mas.innerHTML = mas.getAttribute("data-orig"); }
+  }
   var me = r.querySelector(".bt-me");
   if (me) {
    var vj = me.querySelector(".tz-marco"); if (vj) vj.parentNode.removeChild(vj);
-   if (eq.marco && IDX[eq.marco]) { me.insertAdjacentHTML("beforeend", ico(eq.marco, 64, "tz-marco")); }
+   if (eq.marco && (IDX[eq.marco] || PRM.test(eq.marco))) { me.insertAdjacentHTML("beforeend", ico(eq.marco, 56, "tz-marco")); }
   }
   var tr = el("bt-troph");
-  if (tr) { var vi = tr.querySelector(".tz-insig"); if (vi) vi.parentNode.removeChild(vi); if (eq.insignia && IDX[eq.insignia]) tr.insertAdjacentHTML("beforeend", ico(eq.insignia, 24, "tz-insig")); }
+  if (tr) { var vi = tr.querySelector(".tz-insig"); if (vi) vi.parentNode.removeChild(vi); if (eq.insignia && (IDX[eq.insignia] || PRM.test(eq.insignia))) tr.insertAdjacentHTML("beforeend", ico(eq.insignia, 24, "tz-insig")); }
  }
+ /* bandera con el marco puesto (para listas y rankings) */
+ function fl(pais, marco, d) {
+  d = d || 34; var f = flag(pais, Math.round(d * 0.62)) || "🌍";
+  var ok = marco && (IDX[marco] || PRM.test(marco));
+  return '<span class="tz-fl" style="width:' + d + 'px;height:' + d + 'px">' + f + (ok ? ico(marco, Math.round(d * 1.3), "tz-marco") : "") + '</span>';
+ }
+ function insig(i, d) { return i && (IDX[i] || PRM.test(i)) ? ico(i, d || 22, "tz-insig") : ""; }
+ /* cara del jugador / del rival según su skin; si no tiene, devuelve "" */
+ function headMio(d) { var sk = S && S.equipado && S.equipado.skin; return sk && /^skin_[1-8]$/.test(sk) ? skinHead(sk, d) : ""; }
+ function headDe(skin, d) { return skin && /^skin_[1-8]$/.test(skin) ? skinHead(skin, d) : ""; }
 
  /* ---------- panel del tesoro ---------- */
  function abrir(tab) {
@@ -204,6 +247,10 @@
   var co = t.closest("[data-comprar]"); if (co && !co.disabled) { comprar(co.getAttribute("data-comprar")); return; }
   var eq = t.closest("[data-equipar]"); if (eq && !eq.disabled) { equipar(eq.getAttribute("data-slot"), eq.getAttribute("data-equipar")); return; }
   var rk = t.closest("[data-rk]"); if (rk) { rank(rk.getAttribute("data-rk")); return; }
+  var tm = t.closest("[data-timod]"); if (tm) { tiMod = tm.getAttribute("data-timod"); ir("tienda", true); return; }
+  var tt = t.closest("[data-titipo]"); if (tt) { tiTipo = tt.getAttribute("data-titipo"); ir("tienda", true); return; }
+  var pm = t.closest("[data-prem]"); if (pm) { infoPremium(pm.getAttribute("data-prem")); return; }
+  var pf = t.closest("[data-perfil]"); if (pf) { perfil(pf.getAttribute("data-perfil")); return; }
  }
 
  function vCofres() {
@@ -224,24 +271,41 @@
    return '<div class="tz-lg' + (l.hecho ? " ok" : "") + '">' + ico(l.ico, 54, "ln") + '<div><b>' + esc(l.nombre) + (l.hecho ? " ✓" : "") + '</b><small>' + esc(l.txt) + '</small>' + (l.hecho ? '' : '<div class="tz-bar" role="progressbar" aria-valuemin="0" aria-valuemax="' + l.meta + '" aria-valuenow="' + Math.min(l.val || 0, l.meta) + '"><i style="width:' + pct + '%"></i></div><small>' + Math.min(l.val || 0, l.meta) + ' / ' + l.meta + '</small>') + '<div class="tz-prem-r">Premio: ' + rec.join(" ") + '</div></div></div>';
   }).join("");
  }
- function tiene(it) { return (it.m | 0) === 0 && (it.g | 0) === 0 || (S.inventario || []).indexOf(it.id) > -1; }
+ function tiene(it) { return ((it.m | 0) === 0 && (it.g | 0) === 0 && !it.prem) || (S.inventario || []).indexOf(it.id) > -1; }
  function previo(it) {
   if (it.tipo === "fondo") return '<div class="tz-prev"><div class="arena" style="background-image:url(' + it.id.replace("arena_", "arena-") + '.jpg)"></div></div>';
+  if (it.tipo === "skin") return '<div class="tz-prevsk">' + skinHTML(it.id, 84) + '</div>';
   return '<div class="tz-prev">' + ico(it.id, it.tipo === "marco" ? 92 : 84) + '</div>';
  }
+ var tiMod = "normal", tiTipo = "skin";
+ var RAR = { 10: "Raro", 15: "Épico", 20: "Legendario" };
  function vTienda() {
   var cat = S.catalogo || [], eq = S.equipado || {};
-  function seccion(tipo, tit, slot) {
-   return '<h3 class="tz-h">' + tit + '</h3><div class="tz-grid">' + cat.filter(function (i) { return i.tipo === tipo; }).map(function (it) {
-    var mio = tiene(it), puesto = eq[slot] === it.id, pr = [];
-    if (it.m) pr.push(ico("moneda", 20) + it.m); if (it.g) pr.push(ico("gema_amatista", 20) + it.g);
-    var bt = !mio ? '<button type="button" class="tz-btn" data-comprar="' + it.id + '">Comprar</button>' : puesto ? '<button type="button" class="tz-btn sec" data-slot="' + slot + '" data-equipar="">Quitar</button>' : '<button type="button" class="tz-btn ver" data-slot="' + slot + '" data-equipar="' + it.id + '">Usar</button>';
-    return '<div class="tz-card">' + previo(it) + '<b>' + esc(it.nombre) + '</b>' + (mio ? '<small>' + (puesto ? "✓ En uso" : "Es tuyo") + '</small>' : '<div class="tz-pr">' + pr.join(" ") + '</div>') + bt + '</div>';
-   }).join("") + '</div>';
+  var cab = '<div class="tz-sub" role="tablist"><button type="button" data-timod="normal" class="' + (tiMod === "normal" ? "on" : "") + '">🪙 Con monedas</button><button type="button" data-timod="prem" class="' + (tiMod === "prem" ? "on" : "") + '">⭐ Premium</button></div>';
+  function tarjeta(it) {
+   var slot = it.tipo, mio = tiene(it), puesto = eq[slot] === it.id, pr = [];
+   if (it.prem) {
+    var bt = mio ? (puesto ? '<button type="button" class="tz-btn sec" data-slot="' + slot + '" data-equipar="">Quitar</button>' : '<button type="button" class="tz-btn ver" data-slot="' + slot + '" data-equipar="' + it.id + '">Usar</button>') : '<button type="button" class="tz-btn" data-prem="' + it.id + '">Lo quiero</button>';
+    return '<div class="tz-card tz-r' + it.mxn + '"><span class="tz-etq">' + (RAR[it.mxn] || "Premium") + '</span>' + previo(it) + '<b>' + esc(it.nombre) + '</b>' + (mio ? '<small>' + (puesto ? "✓ En uso" : "Es tuyo") + '</small>' : '<div class="tz-pr">$' + it.mxn + ' MXN</div>') + bt + '</div>';
+   }
+   if (it.m) pr.push(ico("moneda", 20) + it.m); if (it.g) pr.push(ico("gema_amatista", 20) + it.g);
+   var b2 = !mio ? '<button type="button" class="tz-btn" data-comprar="' + it.id + '">Comprar</button>' : puesto ? '<button type="button" class="tz-btn sec" data-slot="' + slot + '" data-equipar="">Quitar</button>' : '<button type="button" class="tz-btn ver" data-slot="' + slot + '" data-equipar="' + it.id + '">Usar</button>';
+   return '<div class="tz-card">' + previo(it) + '<b>' + esc(it.nombre) + '</b>' + (mio ? '<small>' + (puesto ? "✓ En uso" : "Es tuyo") + '</small>' : '<div class="tz-pr">' + pr.join(" ") + '</div>') + b2 + '</div>';
   }
-  return '<p class="tz-msg" style="padding:0 0 4px">Estos objetos solo cambian cómo se ve tu perfil. No dan ventaja en las batallas.</p>' + seccion("marco", "🖼️ Marcos de perfil", "marco") + seccion("insignia", "🏆 Insignias", "insignia") + seccion("fondo", "🌄 Fondos de arena", "fondo");
+  function grupo(tipo, tit, prem) { var l = cat.filter(function (i) { return i.tipo === tipo && !!i.prem === prem; }); return l.length ? '<h3 class="tz-h">' + tit + '</h3><div class="tz-grid">' + l.map(tarjeta).join("") + '</div>' : ""; }
+  if (tiMod === "prem") {
+   var ft = [["skin", "🐺 Skins"], ["marco", "🖼️ Marcos"], ["insignia", "🏆 Insignias"], ["fondo", "🌄 Arenas"]];
+   return cab + '<p class="tz-msg" style="padding:0 0 6px">Objetos exclusivos para presumir. Todos los jugadores los ven en el ranking y en tu perfil. Solo cambian tu apariencia, no dan ventaja.</p><div class="tz-sub">' + ft.map(function (f) { return '<button type="button" data-titipo="' + f[0] + '" class="' + (tiTipo === f[0] ? "on" : "") + '">' + f[1] + '</button>'; }).join("") + '</div>' + grupo(tiTipo, ft.filter(function (f) { return f[0] === tiTipo; })[0][1], true);
+  }
+  return cab + '<p class="tz-msg" style="padding:0 0 4px">Estos objetos solo cambian cómo se ve tu perfil. No dan ventaja en las batallas.</p>' + grupo("marco", "🖼️ Marcos de perfil", false) + grupo("insignia", "🏆 Insignias", false) + grupo("fondo", "🌄 Fondos de arena", false);
  }
- var MSG = { faltan_monedas: "Te faltan monedas 🪙", faltan_gemas: "Te faltan gemas 💎", ya_lo_tienes: "Ya lo tienes", no_lo_tienes: "Todavía no lo tienes", sin_cofre: "No tienes de ese cofre", sin_sesion: "Vuelve a iniciar sesión" };
+ function infoPremium(id) {
+  var it = (S.catalogo || []).filter(function (c) { return c.id === id; })[0]; if (!it) return;
+  var o = document.createElement("div"); o.className = "tz-open"; o.id = "tz-prem-info"; o.setAttribute("role", "dialog"); o.setAttribute("aria-modal", "true");
+  o.innerHTML = '<h3>' + esc(it.nombre) + '</h3><div>' + previo(it) + '</div><div class="tz-rec"><div>$' + it.mxn + ' MXN</div></div><p style="max-width:320px;line-height:1.5;margin:0">Este objeto es exclusivo. Por ahora se activa en tu cuenta cuando lo pides en la caja de tu escuela. Pronto podrás comprarlo aquí mismo.</p><button type="button" class="tz-btn" id="tz-prem-ok">Entendido</button>';
+  document.body.appendChild(o); var b = el("tz-prem-ok"); b.focus(); b.onclick = function () { o.parentNode.removeChild(o); };
+ }
+ var MSG = { faltan_monedas: "Te faltan monedas 🪙", faltan_gemas: "Te faltan gemas 💎", ya_lo_tienes: "Ya lo tienes", no_lo_tienes: "Todavía no lo tienes", premium: "Ese objeto es premium", sin_cofre: "No tienes de ese cofre", sin_sesion: "Vuelve a iniciar sesión" };
  function aviso(t) { try { if (typeof toast === "function") { toast(t); return; } } catch (_) {} avisaLogros([{ nombre: t, ico: "moneda", m: 0, g: 0 }]); }
  function comprar(id) {
   var u = usr(), r = R(); if (!u || !r) return;
@@ -269,7 +333,7 @@
  }
  function filas(top, lbl) {
   if (!top || !top.length) return '<p class="tz-msg">Todavía no hay datos. ¡Juega una batalla y aparece aquí!</p>';
-  return top.map(function (t) { return '<div class="tz-rk' + (t.es_yo ? " yo" : "") + '"><span class="ps p' + t.pos + '">' + t.pos + '</span><span>' + flag(t.pais, 20) + '</span><b>' + esc(t.apodo) + '</b><span class="v">' + t.v + ' ' + lbl + '</span></div>'; }).join("");
+  return top.map(function (t) { return '<div class="tz-rk' + (t.es_yo ? " yo" : "") + '" data-perfil="' + esc(t.apodo) + '" role="button" tabindex="0"><span class="ps p' + t.pos + '">' + t.pos + '</span>' + fl(t.pais, t.marco, 34) + '<b>' + esc(t.apodo) + ' ' + insig(t.insignia, 22) + '</b><span class="v">' + t.v + ' ' + lbl + '</span></div>'; }).join("");
  }
  function rank(tipo) {
   rkTipo = tipo;
@@ -277,11 +341,11 @@
   [].forEach.call(document.querySelectorAll("#tz-ov [data-rk]"), function (b) { b.classList.toggle("on", b.getAttribute("data-rk") === tipo); });
   box.innerHTML = '<p class="tz-msg">Cargando…</p>';
   var p;
-  if (tipo === "trofeos") p = r.batallaTop(u, 10).then(function (d) { if (!d) return null; return { top: (d.top || []).map(function (t) { return { pos: t.pos, apodo: t.apodo, pais: t.pais, es_yo: t.es_yo, v: t.trofeos }; }), lbl: "🏆", yo: null }; });
+  if (tipo === "trofeos") p = r.batallaTop(u, 10).then(function (d) { if (!d) return null; return { top: (d.top || []).map(function (t) { return { pos: t.pos, apodo: t.apodo, pais: t.pais, es_yo: t.es_yo, v: t.trofeos, marco: t.marco, insignia: t.insignia }; }), lbl: "🏆", yo: null }; });
   else p = r.tesoroRanking(u, tipo, 10).then(function (d) {
    if (!d || !d.ok) return null;
    if (tipo === "clase") return { clases: d.clases || [] };
-   return { top: (d.top || []).map(function (t) { return { pos: t.pos, apodo: t.apodo, pais: t.pais, es_yo: t.es_yo, v: t.pts }; }), lbl: "pts", yo: d.yo, pais: d.pais };
+   return { top: (d.top || []).map(function (t) { return { pos: t.pos, apodo: t.apodo, pais: t.pais, es_yo: t.es_yo, v: t.pts, marco: t.marco, insignia: t.insignia }; }), lbl: "pts", yo: d.yo, pais: d.pais };
   });
   p.then(function (d) {
    var b = el("tz-rk"); if (!b || rkTipo !== tipo) return;
@@ -339,13 +403,57 @@
   setTimeout(revela, quieto ? 250 : 1250);
  }
 
+ /* ---------- perfil público (vitrina) ---------- */
+ function perfil(apodo) {
+  var u = usr(), r = R(); if (!u || !r || !r.tesoroPerfil || !apodo) return;
+  css();
+  r.tesoroPerfil(u, apodo).then(function (d) {
+   if (!d || !d.ok) { aviso("No se pudo abrir el perfil"); return; }
+   var eq = d.equipado || {}, fondo = eq.fondo && /^arena_p?[1-8]$/.test(eq.fondo) ? eq.fondo.replace("arena_", "arena-") + ".jpg" : "arena-8.jpg";
+   var skin = eq.skin && /^skin_[1-8]$/.test(eq.skin) ? skinHTML(eq.skin, 150) : '<img src="assets/mascot/evo_success.png" alt="" style="height:230px;width:auto">';
+   var o = document.createElement("div"); o.className = "tz-perf"; o.id = "tz-perfil"; o.setAttribute("role", "dialog"); o.setAttribute("aria-modal", "true"); o.setAttribute("aria-label", "Perfil de " + d.apodo);
+   o.innerHTML = '<div class="tz-pc"><div class="tz-pb" style="background-image:url(' + fondo + ')">' + skin + '</div>' +
+    '<div class="tz-pn">' + fl(d.pais, eq.marco, 46) + '<span>' + esc(d.apodo) + '</span>' + insig(eq.insignia, 30) + '</div>' +
+    '<div style="display:flex;justify-content:center;align-items:center;gap:6px;opacity:.9;font-size:14px">' + ico("rango_" + d.rango, 28) + ' Rango ' + ["Bronce", "Plata", "Oro", "Platino", "Diamante", "Maestro", "Leyenda"][Math.max(0, Math.min(6, d.rango - 1))] + '</div>' +
+    '<div class="tz-pg"><div><b>' + (d.trofeos || 0) + '</b><small>🏆 Trofeos</small></div><div><b>' + (d.gan || 0) + '</b><small>⭐ Victorias</small></div><div><b>' + (d.jug || 0) + '</b><small>⚔️ Batallas</small></div><div><b>' + (d.logros || 0) + '</b><small>🏅 Logros</small></div><div><b>' + (d.objetos || 0) + '</b><small>🎁 Objetos</small></div><div><b>' + (d.premium || 0) + '</b><small>⭐ Premium</small></div></div>' +
+    '<div style="padding:4px 14px 16px"><button type="button" class="tz-btn" id="tz-perf-x">Cerrar</button></div></div>';
+   document.body.appendChild(o); var x = el("tz-perf-x"); x.focus();
+   function cierra() { if (o.parentNode) o.parentNode.removeChild(o); }
+   x.onclick = cierra; o.addEventListener("click", function (e) { if (e.target === o) cierra(); });
+  });
+ }
+ /* ---------- el admin entrega un objeto premium (venta en caja o regalo) ---------- */
+ var PRODS = [["skin_1", "LEVO astronauta ($15)"], ["skin_2", "LEVO campeón dorado ($20)"], ["skin_3", "LEVO DJ neón ($15)"], ["skin_4", "LEVO rey legendario ($20)"], ["skin_5", "LEVA astronauta ($15)"], ["skin_6", "LEVA campeona dorada ($20)"], ["skin_7", "LEVA DJ neón ($15)"], ["skin_8", "LEVA reina legendaria ($20)"],
+  ["marco_p1", "Marco: Cristal de hielo ($10)"], ["marco_p2", "Marco: Roca de lava ($10)"], ["marco_p3", "Marco: Engranajes dorados ($10)"], ["marco_p4", "Marco: Flor de sakura ($10)"], ["marco_p5", "Marco: Piedra galáctica ($15)"], ["marco_p6", "Marco: Relámpago ($15)"], ["marco_p7", "Marco: Plumas blancas ($15)"], ["marco_p8", "Marco: Circuito neón ($15)"], ["marco_p9", "Marco: Dragón dorado ($20)"], ["marco_p10", "Marco: Fénix de fuego ($20)"], ["marco_p11", "Marco: Corona de diamantes ($20)"], ["marco_p12", "Marco: Prisma arcoíris ($20)"],
+  ["ins_p1", "Insignia: Libro mágico ($10)"], ["ins_p2", "Insignia: Pluma dorada ($10)"], ["ins_p3", "Insignia: Globo terráqueo ($10)"], ["ins_p4", "Insignia: Birrete de honor ($10)"], ["ins_p5", "Insignia: Espada en llamas ($15)"], ["ins_p6", "Insignia: Rayo alado ($10)"], ["ins_p7", "Insignia: Estrella fugaz ($10)"], ["ins_p8", "Insignia: Cohete ($10)"], ["ins_p9", "Insignia: Bola de cristal ($10)"], ["ins_p10", "Insignia: Copa de cristal ($10)"], ["ins_p11", "Insignia: Fénix ($15)"], ["ins_p12", "Insignia: Corona de diamante rosa ($15)"],
+  ["arena_p1", "Arena: Valle volcánico ($15)"], ["arena_p2", "Arena: Metrópolis neón ($15)"], ["arena_p3", "Arena: Mirador espacial ($15)"], ["arena_p4", "Arena: Claro de luna ($15)"], ["arena_p5", "Arena: Castillo de hielo ($20)"], ["arena_p6", "Arena: Oasis egipcio ($15)"], ["arena_p7", "Arena: Reino celestial ($20)"], ["arena_p8", "Arena: Ciudad submarina ($20)"]];
+ function adminRegalar() {
+  css();
+  var pw = ""; try { pw = sessionStorage.getItem("evo-admin-pw") || ""; } catch (_) {}
+  var r = R(); if (!pw || !r || !r.tesoroRegalar) { aviso("Entra como administrador para usar esto"); return; }
+  var o = document.createElement("div"); o.className = "tz-open"; o.id = "tz-regalo"; o.setAttribute("role", "dialog"); o.setAttribute("aria-modal", "true");
+  o.innerHTML = '<h3>⭐ Dar objeto premium</h3><p style="max-width:340px;margin:0;opacity:.9;font-size:14px">Úsalo cuando el alumno ya pagó en caja. Escribe su usuario y elige el objeto.</p>' +
+   '<input id="tz-r-u" placeholder="Usuario del alumno" autocapitalize="none" autocomplete="off" style="width:min(320px,90vw);padding:12px;border-radius:12px;border:0;font-size:16px">' +
+   '<select id="tz-r-i" style="width:min(320px,90vw);padding:12px;border-radius:12px;border:0;font-size:16px">' + PRODS.map(function (p) { return '<option value="' + p[0] + '">' + esc(p[1]) + '</option>'; }).join("") + '</select>' +
+   '<div id="tz-r-m" role="status" style="min-height:22px;font-weight:700"></div><div style="display:flex;gap:10px"><button type="button" class="tz-btn" id="tz-r-ok">Entregar</button><button type="button" class="tz-btn sec" id="tz-r-x">Cerrar</button></div>';
+  document.body.appendChild(o); el("tz-r-u").focus();
+  el("tz-r-x").onclick = function () { o.parentNode.removeChild(o); };
+  el("tz-r-ok").onclick = function () {
+   var us = el("tz-r-u").value.trim(), it = el("tz-r-i").value, m = el("tz-r-m"); if (!us) { m.textContent = "Escribe el usuario"; return; }
+   m.textContent = "Entregando…";
+   r.tesoroRegalar(pw, us, it).then(function (d) {
+    m.textContent = d && d.ok ? "✅ Listo: " + d.objeto + " para " + d.usuario : (d && d.error === "no_existe_alumno" ? "❌ Ese usuario no existe" : d && d.error === "no_autorizado" ? "❌ Contraseña de admin incorrecta" : "❌ No se pudo. Revisa tu internet");
+   });
+  };
+ }
+
  /* abrir desde cualquier botón con data-tz-abrir (por ejemplo en la pantalla de resultados) */
  document.addEventListener("click", function (e) {
   var b = e.target.closest && e.target.closest("[data-tz-abrir]");
   if (b) { e.preventDefault(); abrir(b.getAttribute("data-tz-abrir") || "cofres"); }
  });
 
- window.EvoTesoro = { ico: ico, abrir: abrir, cerrar: cerrar, evento: evento, refrescar: refrescar, chipsHTML: chipsHTML, decorar: decorar, premioHTML: premioHTML, avisaLogros: avisaLogros, estado: function () { return S; } };
+ window.EvoTesoro = { perfil: perfil, adminRegalar: adminRegalar, fl: fl, insig: insig, headMio: headMio, headDe: headDe, ico: ico, abrir: abrir, cerrar: cerrar, evento: evento, refrescar: refrescar, chipsHTML: chipsHTML, decorar: decorar, premioHTML: premioHTML, avisaLogros: avisaLogros, estado: function () { return S; } };
  /* al iniciar: pedir el estado en cuanto haya sesión */
  setTimeout(function () { if (usr()) refrescar(); }, 2500);
 })();

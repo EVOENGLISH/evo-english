@@ -1,0 +1,58 @@
+
+## Actualización 81 — Batallas con palabras simples (sin banderas)
+- Se quitó el modo Banderas. Las batallas (en vivo y contra LEVO/LEVA) usan solo palabras sueltas según el nivel del alumno (A1 desde el vocabulario de la app; A2, B1, B2, C1 con listas propias; mezcla un poco del nivel anterior).
+- Cada pregunta: palabra en inglés → significado en español, o al revés, con 4 opciones. Sin oraciones largas.
+- sw.js → evo-english-v125.
+
+## Actualización 82 — Batallas en un "mundo" aparte (interfaz morada de videojuego)
+- Al tocar Batalla relámpago se abre una pantalla completa morada: menú lateral (compu) o menú inferior (celular), mascota del alumno (LEVO/LEVA) con animación, "¿Listo para jugar?", botón JUGAR AHORA, estadísticas (trofeos, victorias, batallas) y clasificación real.
+- Rango: usa el rango EVO que ya existe (Bronce…Leyenda, con divisiones y barra de progreso) sin cambiarlo.
+- Las pantallas de batalla y resultados se ven dentro del mismo mundo. Se quitó el modo de banderas; preguntas de palabras simples por nivel.
+- sw.js → evo-english-v126.
+
+## Actualización 83 — Espadas completas y arenas por rango
+- Ícono de espadas cruzadas completo (menú y botón JUGAR AHORA).
+- Cada rango EVO (Bronce…Leyenda = 1…7) tiene su fondo de arena: archivos sueltos `arena-1.jpg` … `arena-7.jpg` en la raíz del repo. Si el archivo no existe se ve el degradado morado de siempre. Se usa en el lobby y durante la batalla.
+- sw.js → evo-english-v127.
+
+## Actualización 84 — Arenas puestas
+- 8 arenas en JPG (1600x900, ≤300 KB): arena-1 Bronce (aldea), 2 Plata (plaza), 3 Oro (biblioteca), 4 Platino (puerto), 5 Diamante (cueva de cristal), 6 Maestro (observatorio), 7 Leyenda (templo en las nubes), 8 Patio de la academia (se usa si aún no hay rango).
+- sw.js → evo-english-v128.
+
+## Actualización 85 — Fase 2 de batallas (4 pantallas)
+- Sala VS animada: los dos avatares entran de lados, rango y trofeos, "VS" con golpe, cuenta 3-2-1-¡YA!.
+- Batalla activa: marcador que "salta" al acertar, destello verde al acertar y sacudida al fallar.
+- Resultados: Victoria/Derrota/Empate, podio con corona, correctas/incorrectas, tiempo promedio, mejor racha, XP, trofeos, aviso si subes de rango y lista "Para repasar" con las palabras falladas primero. Botones Revancha y Volver al lobby.
+- Todo respeta movimiento reducido. Sin cambios en base de datos. sw.js → evo-english-v129.
+
+## Actualización 86 — Fase 5: EVO Classroom Battle (batalla de clase en vivo)
+- Base de datos (migración `evo_clase_en_vivo`): tablas evo_salas, evo_sala_jugadores, evo_sala_respuestas (RLS activo, solo por funciones) y funciones sala_crear_a / sala_control_a / sala_estado_a (maestro, con contraseña de admin) y sala_unirse_s / sala_estado_s / sala_responder_s (alumno, con su sesión).
+- El SERVIDOR manda: reloj de cada pregunta (12 s + 4 s de revelado), puntos (100 + rapidez + racha), respuestas duplicadas o tardías ignoradas, respuesta correcta oculta hasta el revelado, pausa y reanudar. Probado con rollback.
+- Maestro: botón "⚔️ Batalla de clase" en el Panel de Control → nivel, número de preguntas, tiempo → código de 5 letras + enlace → ver quién entra → iniciar/pausar/finalizar → podio, tabla completa, estadísticas y lo que más costó.
+- Alumno: Batalla → "👥 Entrar a una clase" (o enlace #/clase/CODIGO). Si se corta el internet, se reconecta solo. XP: +10 por participar, +25 si queda en el podio (una vez por sala).
+- Archivos nuevos/cambiados: clase.js (nuevo), batalla.js, supabaseRepo.js, panelAdmin.js, index.html, sw.js (v130).
+
+## Actualización 87 — Maestros pueden crear batallas de clase
+- Migración `evo_clase_maestros`: alumnos.es_maestro, evo_salas.creador, funciones soy_maestro_s, sala_crear_m, sala_control_m, sala_estado_m (cada maestro solo controla SUS salas) y sala_maestros_a / sala_maestro_poner_a (el admin activa o quita maestros). Probado con rollback.
+- Admin: Batalla de clase → botón "👩‍🏫 Maestros" para activar/quitar. Maestro: entra con su cuenta, en Batalla aparece "Soy maestro: crear clase".
+- sw.js → v131.
+
+## Actualización 88 — Nueva clase: cualquiera crea su clase con sus temas
+- Botón "Nueva clase" (antes "Entrar a una clase") → menú: Crear una clase / Entrar con un código.
+- Cualquier cuenta puede crear SU clase (ya no hace falta ser maestro; el admin también puede). Cada cuenta solo controla sus salas y al crear una nueva se cierra la anterior.
+- Creador de clase: nombre, temas (categorías de vocabulario A1 y listas por nivel A2–C1), palabras propias ("inglés = español"), duelos de 5 a 25, dirección (mezclado / inglés→español / español→inglés), tiempo (8/12/20 s), "no repetir palabras de mis clases anteriores" y lista de clases anteriores para repetir con palabras nuevas.
+- Migración `evo_clase_para_todos` (columna titulo, sin permiso de maestro, cierre automático de la sala anterior). Probada con rollback. sw.js → v132.
+
+## Actualización 89 — Fase 4: Tesoro (monedas, gemas, cofres, logros, tienda, rankings)
+- Nuevo `tesoro.js` + `tesoro.webp` (37 imágenes en una sola hoja de sprites, recortadas de las hojas del usuario). sw.js v133.
+- Supabase (migración `evo_tesoro_fase4_base`): tablas `evo_tesoro`, `evo_tesoro_evt`; RPC `tesoro_estado_s`, `tesoro_evento_s`, `tesoro_abrir_s`, `tesoro_comprar_s`, `tesoro_equipar_s`, `tesoro_ranking_s`. Todo se calcula en el servidor.
+- Reglas (modo generoso): práctica vs bot = 15 monedas ganando / 5 perdiendo, tope 20 partidas y 3 cofres al día; duelo en vivo = 40 (+15 perfecto) ganando, el servidor verifica la batalla; clase = todos ganan cofre de bronce, podio (mín. 3 alumnos) plata, 1.º oro; 30 logros con premio; cofres bronce/plata/oro/leyenda; objetos repetidos se convierten en monedas.
+- Tienda 100% cosmética (marcos, insignias, fondos de arena). No cambia XP, rangos ni puntuación.
+- Rankings: semana, temporada (mes), país, trofeos mundial, mis clases. Solo apodos, nunca usuarios.
+- Si no hay internet al terminar una batalla, el premio queda en cola y se reclama después.
+
+## Actualización 90 — Objetos premium y vitrina pública
+- Nuevos archivos: `tesoro-premium.webp` (12 insignias + 12 marcos), `skins.webp` (8 skins de LEVO y LEVA), `arena-p1..p8.jpg` (8 arenas premium). sw.js sigue en v133 con los 2 atlas precargados (las arenas premium se cargan solo si alguien las usa).
+- Supabase (migración `evo_tesoro_premium_y_vitrina`): catálogo con 48 objetos premium (`prem`, `mxn` = 10/15/20 pesos). No se compran con monedas ni salen de cofres; solo `tesoro_regalar_a(pw, usuario, item)` los entrega (venta en caja de la escuela). RPC nueva `tesoro_perfil_s` (perfil público: apodo, país, estadísticas y objetos equipados; nunca nombre real ni usuario). Rankings y rival de duelo traen marco, insignia y skin.
+- Cliente: pestaña Tienda → ⭐ Premium (skins, marcos, insignias, arenas); toca a cualquiera en un ranking para ver su perfil; la skin equipada se ve en el lobby, sala VS y podio; arena premium equipada cambia el fondo del lobby. Panel admin: botón "⭐ Dar objeto premium".
+- Cobro con tarjeta: pendiente (Stripe, Fase 1). Mientras tanto el admin entrega los objetos pagados en caja.
