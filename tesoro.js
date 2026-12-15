@@ -206,6 +206,8 @@
  function insig(i, d) { return i && (IDX[i] || PRM.test(i)) ? ico(i, d || 22, "tz-insig") : ""; }
  /* cara del jugador / del rival según su skin; si no tiene, devuelve "" */
  function headMio(d) { var sk = S && S.equipado && S.equipado.skin; return sk && /^skin_[1-8]$/.test(sk) ? skinHead(sk, d) : ""; }
+ function cuerpoMio(w) { css(); var sk = S && S.equipado && S.equipado.skin; return sk && /^skin_[1-8]$/.test(sk) ? skinHTML(sk, w) : ""; }
+ function cuerpoDe(skin, w) { css(); return skin && /^skin_[1-8]$/.test(skin) ? skinHTML(skin, w) : ""; }
  function headDe(skin, d) { return skin && /^skin_[1-8]$/.test(skin) ? skinHead(skin, d) : ""; }
 
  /* ---------- panel del tesoro ---------- */
@@ -333,7 +335,7 @@
    btn.disabled = false;
    if (d && d.ok && d.url) { m.textContent = "Te llevamos a Stripe…"; window.location.href = d.url; return; }
    var e = d && d.error;
-   m.textContent = e === "tope_mensual" ? "Llegaste al límite de compras de este mes ($" + (d.tope || 300) + " MXN). Pide a tu escuela que lo revise." : e === "ya_lo_tienes" ? "Ya lo tienes 🎉" : e === "sin_sesion" ? "Vuelve a iniciar sesión." : e === "sin_stripe" ? "El pago todavía no está activado. Avisa a tu escuela." : !d ? "Sin conexión. Inténtalo de nuevo." : "No se pudo abrir el pago. Inténtalo en un momento.";
+   m.textContent = e === "tope_mensual" ? "Llegaste al límite de compras de este mes ($" + (d.tope || 300) + " MXN). Pide a tu escuela que lo revise." : e === "ya_lo_tienes" ? "Ya lo tienes 🎉" : e === "sin_sesion" ? "Vuelve a iniciar sesión." : e === "datos" ? "Vuelve a iniciar sesión e inténtalo otra vez." : /^http_/.test(e || "") ? "El pago no está instalado en el servidor (error " + e.slice(5) + "). Avisa al administrador." : e === "sin_stripe" ? "El pago todavía no está activado. Avisa a tu escuela." : !d ? "Sin conexión. Inténtalo de nuevo." : "No se pudo abrir el pago. Inténtalo en un momento.";
   });
  }
  function infoPremium(id) {
@@ -539,7 +541,7 @@
   if (b) { e.preventDefault(); abrir(b.getAttribute("data-tz-abrir") || "cofres"); }
  });
 
- window.EvoTesoro = { perfil: perfil, adminRegalar: adminRegalar, fl: fl, insig: insig, headMio: headMio, headDe: headDe, ico: ico, abrir: abrir, cerrar: cerrar, evento: evento, refrescar: refrescar, chipsHTML: chipsHTML, decorar: decorar, premioHTML: premioHTML, avisaLogros: avisaLogros, estado: function () { return S; } };
+ window.EvoTesoro = { perfil: perfil, adminRegalar: adminRegalar, fl: fl, insig: insig, headMio: headMio, headDe: headDe, cuerpoMio: cuerpoMio, cuerpoDe: cuerpoDe, ico: ico, abrir: abrir, cerrar: cerrar, evento: evento, refrescar: refrescar, chipsHTML: chipsHTML, decorar: decorar, premioHTML: premioHTML, avisaLogros: avisaLogros, estado: function () { return S; } };
  /* al iniciar: pedir el estado en cuanto haya sesión */
  setTimeout(function () { if (usr()) refrescar(); }, 2500);
 })();

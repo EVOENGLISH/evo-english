@@ -12,8 +12,8 @@
  var TOTAL = 10, TIEMPO = 12, XP_GANA = 25, XP_PIERDE = 10, MAX_XP_DIA = 5;
  var FORMAS = ["▲", "●", "■", "◆"], COLS = ["b", "g", "o", "p"];
  var B = null, SES = 0;
- function TI() { return (B && B.modo === "carrera") ? 6 : TIEMPO; }
- var MODOS = [["txt", "⚔️", "Clásico", "10 preguntas"], ["carrera", "🏎️", "Carrera", "6 s por palabra"], ["orto", "🔤", "Ortografía", "¿Cuál está bien escrita?"], ["ultimo", "💀", "Último en pie", "3 vidas, ¡sobrevive!"]];
+ function TI() { return (B && B.modo === "carrera") ? 6 : (B && B.modo === "combate") ? 8 : TIEMPO; }
+ var MODOS = [["combate", "🥊", "Combate", "Pelea con tu personaje: tus aciertos son ataques"], ["txt", "⚔️", "Clásico", "10 preguntas"], ["carrera", "🏎️", "Carrera", "6 s por palabra"], ["orto", "🔤", "Ortografía", "¿Cuál está bien escrita?"], ["ultimo", "💀", "Último en pie", "3 vidas, ¡sobrevive!"]];
  function repo() { return window.StudentRepository; }
  function usr() { var u = window.USUARIO_ACTUAL; return (u && u.rol === "alumno" && u.usuario) ? u.usuario : null; }
  function vigente(s) { return B && B.sesion === s && B.vivo && !!el("bt-root"); }
@@ -128,7 +128,7 @@
   }).filter(Boolean);
  }
  function bancoModo(modo, vivo) {
-  if (modo === "carrera") return bancoPalabras(null, 10);
+  if (modo === "carrera" || modo === "combate") return bancoPalabras(null, 10);
   if (modo === "orto") { var b = bancoOrto(10); return b.length >= (vivo ? 10 : 6) ? b : bancoPalabras(); }
   if (modo === "ultimo") return bancoPalabras(null, vivo ? 10 : 20);
   return bancoPalabras();
@@ -293,6 +293,31 @@
   document.head.appendChild(st);
  }
 
+ function css6() {
+  if (el("bt-css6")) return;
+  var st = document.createElement("style"); st.id = "bt-css6";
+  st.textContent = [
+   ".cb-arena{position:relative;margin:6px 0 4px;border-radius:20px;overflow:hidden;background:linear-gradient(180deg,rgba(20,10,50,.15),rgba(20,10,50,.55));border:1px solid rgba(255,255,255,.18)}",
+   ".cb-hud{display:flex;align-items:center;gap:8px;padding:10px 10px 4px}",
+   ".cb-hp{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.cb-hp.rv{align-items:flex-end;text-align:right}.cb-hp b{font:800 13px 'DM Sans',system-ui,sans-serif;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}",
+   ".cb-bar{height:14px;border-radius:99px;background:rgba(0,0,0,.45);border:2px solid rgba(255,255,255,.4);overflow:hidden;width:100%}.cb-hp.rv .cb-bar{direction:rtl}",
+   ".cb-bar i{display:block;height:100%;background:linear-gradient(180deg,#86EFAC,#22C55E);border-radius:99px;transition:width .45s ease-out}.cb-bar i.bajo{background:linear-gradient(180deg,#FCA5A5,#EF4444)}",
+   ".cb-vs{font:900 14px 'Space Grotesk',Arial,sans-serif;color:#FBBF24;text-shadow:0 2px 0 rgba(0,0,0,.5)}",
+   ".cb-field{position:relative;height:192px;display:flex;align-items:flex-end;justify-content:space-between;padding:0 6% 8px}.cb-field:after{content:'';position:absolute;left:6%;right:6%;bottom:6px;height:16px;border-radius:50%;background:radial-gradient(rgba(0,0,0,.45),transparent 70%)}",
+   ".cb-f{position:relative;z-index:2}.cb-f.rv .cb-spr{transform:scaleX(-1)}.cb-spr{display:block;line-height:0}.cb-spr img,.cb-spr .tz-sk{filter:drop-shadow(0 6px 6px rgba(0,0,0,.45))}",
+   ".cb-f.cb-hit{animation:cbHit .42s}@keyframes cbHit{0%,100%{transform:translateX(0);filter:none}20%{transform:translateX(-9px);filter:brightness(2) saturate(.3)}45%{transform:translateX(8px)}70%{transform:translateX(-4px)}}",
+   ".cb-fx{position:absolute;inset:0;pointer-events:none;z-index:3}",
+   ".cb-bola{position:absolute;bottom:80px;font-size:30px;line-height:1;filter:drop-shadow(0 0 8px #FBBF24)}.cb-bola.ulti{font-size:44px;filter:drop-shadow(0 0 14px #F97316)}.cb-bola.ri{filter:drop-shadow(0 0 8px #EF4444)}",
+   ".cb-num{position:absolute;bottom:128px;font:900 26px 'Space Grotesk',Arial,sans-serif;color:#FEF08A;text-shadow:0 2px 0 #7C2D12,0 0 10px rgba(0,0,0,.6);animation:cbNum 1s ease-out forwards;transform:translateX(-50%)}.cb-num.ulti{font-size:36px;color:#FDBA74}.cb-num.falla{font-size:28px;color:#fff;text-shadow:none}",
+   "@keyframes cbNum{0%{opacity:0;margin-bottom:-10px}15%{opacity:1}100%{opacity:0;margin-bottom:46px}}",
+   ".cb-arena.cb-shake{animation:cbShake .5s}@keyframes cbShake{0%,100%{transform:translate(0)}20%{transform:translate(-6px,3px)}40%{transform:translate(5px,-3px)}60%{transform:translate(-4px,2px)}80%{transform:translate(3px,-2px)}}",
+   "@media (max-height:760px){.cb-field{height:150px}.cb-spr img{max-height:120px;width:auto}.cb-spr .tz-sk{transform:scale(.78);transform-origin:bottom center}.cb-bola{bottom:60px}.cb-num{bottom:100px}}",
+   "@media (prefers-reduced-motion:reduce){.cb-f.cb-hit,.cb-arena.cb-shake{animation:none}.cb-bar i{transition:none}}",
+   ".bt-modo.cb-dest{grid-column:1/-1;background:linear-gradient(135deg,rgba(220,38,38,.55),rgba(124,58,237,.55))}"
+  ].join("");
+  document.head.appendChild(st);
+ }
+
  function rangoActual() {
   try { if (typeof rangoDe === "function" && window.PROG) { evoTick && evoTick(); return rangoDe(PROG.rp || 0); } } catch (_) {}
   return null;
@@ -312,7 +337,7 @@
    '<button type="button" class="bt-play" id="bt-vivo"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5"/><line x1="13" x2="19" y1="19" y2="13"/><line x1="16" x2="20" y1="16" y2="20"/><line x1="19" x2="21" y1="21" y2="19"/><polyline points="14.5 6.5 18 3 21 3 21 6 17.5 9.5"/><line x1="5" x2="9" y1="14" y2="18"/><line x1="7" x2="4" y1="17" y2="20"/><line x1="3" x2="5" y1="19" y2="21"/></svg><span>JUGAR AHORA</span><b aria-hidden="true">›</b></button>' +
    '<button type="button" class="bt-prac" id="bt-bot">Practicar contra ' + rv.nombre + '</button> <button type="button" class="bt-prac" id="bt-clase">👥 Nueva clase</button> <button type="button" class="bt-prac" id="bt-tesoro">🎁 Tesoro</button>' +
    '<small class="bt-auto">✨ Tu nivel se ajusta automáticamente</small>' +
-   '<div class="bt-modos" role="radiogroup" aria-label="Modo de juego">' + MODOS.map(function (md) { return '<button type="button" role="radio" aria-checked="' + (md[0] === m) + '" class="bt-modo' + (md[0] === m ? ' on' : '') + '" data-modo="' + md[0] + '"><span aria-hidden="true">' + md[1] + '</span><b>' + md[2] + '</b><small>' + md[3] + '</small></button>'; }).join('') + '</div></div></section>' +
+   '<div class="bt-modos" role="radiogroup" aria-label="Modo de juego">' + MODOS.map(function (md) { return '<button type="button" role="radio" aria-checked="' + (md[0] === m) + '" class="bt-modo' + (md[0] === m ? ' on' : '') + (md[0] === 'combate' ? ' cb-dest' : '') + '" data-modo="' + md[0] + '"><span aria-hidden="true">' + md[1] + '</span><b>' + md[2] + '</b><small>' + md[3] + '</small></button>'; }).join('') + '</div></div></section>' +
    '<section class="bt-stats" aria-label="Tus estadísticas"><div><span>🏆</span><b id="bt-s-t">' + (b.trofeos || 0) + '</b><small>Trofeos</small></div><div><span>⭐</span><b id="bt-s-g">' + (b.gan || 0) + '</b><small>Victorias</small></div><div><span>⚔️</span><b id="bt-s-j">' + (b.jug || 0) + '</b><small>Batallas</small></div>' +
    '<div class="bt-rk"><span class="bt-esc" style="--rc:' + (rg ? rg.c : "#8B5CF6") + '">' + (rg ? rg.em : "🛡️") + '</span><div><small>' + (rg ? (rg.top ? "Rango máximo: " + rg.n : "Hacia " + rg.prox) : "Tu rango") + '</small><div class="bt-barra" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + (rg ? rg.pct : 0) + '"><i style="width:' + (rg ? rg.pct : 0) + '%"></i></div>' + (rg ? '<em>' + rg.n + (rg.div ? " " + rg.div : "") + '</em>' : '') + '</div></div></section>' +
    '<section class="bt-clas" id="bt-arena"><div class="bt-clh"><h3>📊 Clasificación</h3><a href="#/clasificacion">Ver ranking ›</a></div><p class="es2">Cargando…</p></section>' +
@@ -436,19 +461,80 @@
   B.poll = setInterval(function () {       /* marcador del rival al día aunque yo vaya lento */
    if (!vigente(s)) { clearInterval(B.poll); return; }
    R.batallaEstado(u, B.id).then(function (st) { if (vigente(s)) actualizarRival(st); }).catch(function () {});
-  }, 2000);
+  }, B.modo === "combate" ? 1000 : 2000);
   pregunta();
  }
  function actualizarRival(st) {
   if (!st || !B || !B.pvp) return;
-  B.rv = st.rival_pts || 0; B.rvResp = st.rival_resp || 0;
+  var antes = B.rv || 0, antesR = B.rvResp || 0; B.rv = st.rival_pts || 0; B.rvResp = st.rival_resp || 0;
+  if (B.modo === "combate") { if (B.rv > antes) cbAtaque("rv", B.rv - antes, false); else if (B.rvResp > antesR) cbFalla("rv", "💨"); }
   var r = el("bt-rv"); if (r) r.textContent = B.rv;
   var c = el("bt-rvp"); if (c) c.textContent = B.rival.nombre + ": " + B.rvResp + "/" + B.banco.length;
+ }
+
+ /* ---------- COMBATE: tus aciertos son ataques ---------- */
+ var HPMAX = 1500, REDUCIDO = false;
+ try { REDUCIDO = window.matchMedia("(prefers-reduced-motion:reduce)").matches; } catch (_) {}
+ function hpDe(quien) { var d = quien === "me" ? B.rv : B.yo; return Math.max(0, Math.round(100 - 100 * d / HPMAX)); }
+ function cbLuchador(quien) {
+  var w = 118;
+  if (quien === "me") {
+   var c = window.EvoTesoro && EvoTesoro.cuerpoMio ? EvoTesoro.cuerpoMio(w) : "";
+   return c || '<img src="assets/mascot/evo_success.png" alt="" style="height:' + Math.round(w * 1.3) + 'px;width:auto">';
+  }
+  if (B.pvp) { var c2 = window.EvoTesoro && EvoTesoro.cuerpoDe ? EvoTesoro.cuerpoDe(B.rival.skin, w) : ""; return c2 || '<img src="assets/mascot/evo_wolf_tech.png" alt="" style="height:' + Math.round(w * 1.3) + 'px;width:auto">'; }
+  return '<img src="' + B.rival.img + '" alt="" style="height:' + Math.round(w * 1.3) + 'px;width:auto">';
+ }
+ function cbCabecera() {
+  var rv = B.rival, hm = hpDe("me"), hr = hpDe("rv");
+  return '<div class="bt-top"><div class="bt-seg" aria-hidden="true">' + segs() + '</div><span class="bt-beta">BETA</span></div>' +
+   '<div class="cb-arena" id="cb-arena" aria-label="Combate"><div class="cb-hud">' +
+   '<div class="cb-hp me"><b>' + esc(nombreAlumno() || "Tú") + '</b><div class="cb-bar" role="progressbar" aria-label="Tu vida" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + hm + '"><i id="cb-hp-me" style="width:' + hm + '%"></i></div></div>' +
+   '<div class="cb-vs">VS</div>' +
+   '<div class="cb-hp rv"><b>' + esc(rv.nombre) + '</b><div class="cb-bar" role="progressbar" aria-label="Vida del rival" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + hr + '"><i id="cb-hp-rv" style="width:' + hr + '%"></i></div></div></div>' +
+   '<div class="cb-field"><div class="cb-f me" id="cb-me"><div class="cb-spr">' + cbLuchador("me") + '</div></div><div class="cb-f rv" id="cb-rv"><div class="cb-spr">' + cbLuchador("rv") + '</div></div><div class="cb-fx" id="cb-fx" aria-hidden="true"></div></div></div>';
+ }
+ function cbHP() {
+  var a = el("cb-hp-me"), b = el("cb-hp-rv"), hm = hpDe("me"), hr = hpDe("rv");
+  if (a) { a.style.width = hm + "%"; a.parentNode.setAttribute("aria-valuenow", hm); a.className = hm <= 30 ? "bajo" : ""; }
+  if (b) { b.style.width = hr + "%"; b.parentNode.setAttribute("aria-valuenow", hr); b.className = hr <= 30 ? "bajo" : ""; }
+ }
+ function cbTexto(txt, quien, cls) {
+  var fx = el("cb-fx"); if (!fx) return;
+  var t = document.createElement("div"); t.className = "cb-num " + (cls || ""); t.textContent = txt;
+  t.style.left = quien === "me" ? "20%" : "74%"; fx.appendChild(t);
+  setTimeout(function () { if (t.parentNode) t.parentNode.removeChild(t); }, 1100);
+ }
+ function cbAtaque(quien, dano, ulti) {
+  var fx = el("cb-fx"), at = el(quien === "me" ? "cb-me" : "cb-rv"), df = el(quien === "me" ? "cb-rv" : "cb-me"), ar = el("cb-arena"), s = B && B.sesion;
+  if (!fx || !at || !df) return;
+  var dir = quien === "me" ? 1 : -1;
+  if (!REDUCIDO) { try { at.animate([{ transform: "translateX(0)" }, { transform: "translateX(" + (dir * 46) + "px) scale(1.08)" }, { transform: "translateX(0)" }], { duration: 420, easing: "ease-out" }); } catch (_) {} }
+  var bola = document.createElement("div"); bola.className = "cb-bola " + (ulti ? "ulti" : "") + (quien === "me" ? " yo" : " ri"); bola.textContent = ulti ? "💥" : (quien === "me" ? "⚡" : "🔥");
+  bola.style.left = quien === "me" ? "26%" : "66%"; fx.appendChild(bola);
+  var dist = Math.round((fx.clientWidth || 320) * 0.46) * dir;
+  var fin = function () {
+   if (bola.parentNode) bola.parentNode.removeChild(bola);
+   if (!B || B.sesion !== s) return;
+   df.classList.remove("cb-hit"); void df.offsetWidth; df.classList.add("cb-hit");
+   cbTexto("-" + Math.max(1, Math.round(100 * dano / HPMAX)), quien === "me" ? "rv" : "me", ulti ? "ulti" : "");
+   cbHP(); tono(ulti ? [196, 147, 98] : [330, 262], ulti ? 0.28 : 0.12, 0.08);
+   try { if (navigator.vibrate) navigator.vibrate(ulti ? [40, 30, 60] : 25); } catch (_) {}
+   if (ulti && ar && !REDUCIDO) { ar.classList.remove("cb-shake"); void ar.offsetWidth; ar.classList.add("cb-shake"); }
+  };
+  if (REDUCIDO) { fin(); return; }
+  try { var an = bola.animate([{ transform: "translateX(0) scale(.6)", opacity: 1 }, { transform: "translateX(" + dist + "px) scale(" + (ulti ? 2 : 1.2) + ")", opacity: 1 }], { duration: ulti ? 520 : 380, easing: "ease-in" }); an.onfinish = fin; } catch (_) { fin(); }
+ }
+ function cbFalla(quien, txt) {
+  var f = el(quien === "me" ? "cb-me" : "cb-rv"); if (!f) return;
+  if (!REDUCIDO) { try { f.animate([{ transform: "translateX(0) rotate(0)" }, { transform: "translateX(" + (quien === "me" ? -10 : 10) + "px) rotate(" + (quien === "me" ? -6 : 6) + "deg)" }, { transform: "translateX(0) rotate(0)" }], { duration: 380 }); } catch (_) {} }
+  cbTexto(txt || "💨", quien, "falla");
  }
 
  /* ---------- el duelo ---------- */
  function segs() { var h = ""; for (var k = 0; k < B.banco.length; k++) h += '<i class="' + (B.res[k] === 1 ? "ok" : B.res[k] === 0 ? "no" : k === B.i ? "cur" : "") + '"></i>'; return h; }
  function cabecera() {
+  if (B.modo === "combate") return cbCabecera();
   var rv = B.rival, av = B.pvp ? '<div class="bt-av">' + (banderaHTML(rv.pais, 30) || "🧑") + '</div>' : '<img src="' + rv.img + '" alt="">';
   return '<div class="bt-top"><div class="bt-seg" aria-hidden="true">' + segs() + '</div><span class="bt-beta">BETA</span></div>' +
    '<div class="bt-duelo"><div class="bt-jug"><img src="assets/mascot/evo_success.png" alt=""><div><b>' + esc(nombreAlumno() || "Tú") + '</b><span id="bt-yo">' + B.yo + '</span></div></div><div class="bt-vs">VS</div>' +
@@ -488,8 +574,13 @@
    var u = usr(), R = repo();
    try { R.batallaResponder(u, B.id, B.i, bien, pts).then(function (st) { if (vigente(s)) actualizarRival(st); }).catch(function () {}); } catch (_) {}
   } else {
-   var rvOk = Math.random() < B.p, rvSeg = B.modo === "carrera" ? 1.2 + Math.random() * 3.3 : 2 + Math.random() * 7;
+   B.rvAntes = B.rv; var rvOk = Math.random() < B.p, rvSeg = B.modo === "carrera" ? 1.2 + Math.random() * 3.3 : 2 + Math.random() * 7;
    if (rvOk) B.rv += 100 + Math.round(100 * Math.max(0, TI() - rvSeg) / TI()) + Math.min(60, 12 * Math.floor(Math.random() * 4));
+  }
+  if (B.modo === "combate") {
+   var ulti = bien && B.combo >= 3;
+   if (bien) cbAtaque("me", pts, ulti); else cbFalla("me", k < 0 ? "⏰" : "💨");
+   if (!B.pvp) { var drv = B.rv - (B.rvAntes || 0), rvAcc = drv > 0; setTimeout(function () { if (!vigente(s)) return; if (rvAcc) cbAtaque("rv", drv, false); else cbFalla("rv", "💨"); }, bien ? 900 : 650); }
   }
   var ops = el("bt-ops").querySelectorAll(".bt-op");
   [].forEach.call(ops, function (b, n) { b.disabled = true; if (n === q.ok) b.classList.add("bien"); else if (n === k) b.classList.add("mal"); else b.classList.add("fade"); });
@@ -504,7 +595,7 @@
    var eliminado = B.modo === "ultimo" && B.vidas <= 0;
    if (eliminado && B.pvp) { var u2 = usr(), R2 = repo(); for (var j = B.i; j < B.banco.length; j++) { try { R2.batallaResponder(u2, B.id, j, false, 0).catch(function () {}); } catch (_) {} } }
    (B.i >= B.banco.length || eliminado) ? fin() : pregunta();
-  }, bien ? 1100 : 2300);
+  }, B.modo === "combate" ? (bien ? 1900 : 2500) : (bien ? 1100 : 2300));
  }
 
  /* ---------- final ---------- */
@@ -581,13 +672,13 @@
  }
 
  function vista() {
-  css(); css2(); css3(); css4(); css5(); if (B) { B.vivo = false; clearInterval(B.tm); clearInterval(B.poll); }
+  css(); css2(); css3(); css4(); css5(); css6(); if (B) { B.vivo = false; clearInterval(B.tm); clearInterval(B.poll); }
   setTimeout(ligar, 0);
   document.body.classList.add("bt-en-mundo");
-  return lobby("txt");
+  return lobby("combate");
  }
  window.addEventListener("hashchange", function () { if (!/^#\/batalla/.test(location.hash)) document.body.classList.remove("bt-en-mundo"); });
- window.EvoBatalla = { vista: vista, buscar: buscar, empezar: empezarBot, _banco: bancoPalabras, bancoNivel: function (lv, n) { return bancoPalabras(lv, n); }, temas: temasDisponibles, armar: armarBanco, estilos: function () { css(); css2(); css3(); css4(); css5(); }, rango: rangoActual };
+ window.EvoBatalla = { vista: vista, buscar: buscar, empezar: empezarBot, _banco: bancoPalabras, bancoNivel: function (lv, n) { return bancoPalabras(lv, n); }, temas: temasDisponibles, armar: armarBanco, estilos: function () { css(); css2(); css3(); css4(); css5(); css6(); }, rango: rangoActual };
  if (window.VIEWS) window.VIEWS.batalla = vista;
 
  /* tarjeta de entrada en Práctica (sin tocar el código de esa pantalla); se engancha cuando ya cargó todo */

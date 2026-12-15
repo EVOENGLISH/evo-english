@@ -69,3 +69,7 @@
 ## Actualización 93 — Fase 6: modos de batalla nuevos
 - Selector de modo en el lobby: ⚔️ Clásico, 🏎️ Carrera (12 palabras, 6 s cada una, el tutor responde más rápido), 🔤 Ortografía (elige la palabra bien escrita; opciones con errores generados) y 💀 Último en pie (3 vidas, hasta 20 preguntas; gana quien llega a 10 aciertos).
 - Los cuatro modos se juegan EN VIVO contra otro alumno (10 preguntas iguales para los dos; el servidor decide). Si nadie llega en 25 s, se juega contra el tutor. En 'Último en pie' el eliminado manda el resto como falladas. Migración: evo_batalla_modos_nuevos_en_vivo (modos 'carrera','orto','ultimo' permitidos). Premios y topes del Tesoro sin cambios.
+
+## Actualización 94 — Modo COMBATE (principal)
+- Nuevo modo 🥊 Combate (ahora el modo por defecto del lobby, en vivo y contra el tutor): arena con los dos personajes frente a frente (tu skin equipada de cuerpo completo o la mascota), barras de vida, proyectil ⚡/🔥 en cada acierto, súper ataque 💥 con racha de 3, daño flotante, golpe/temblor y vibración, 8 s por pregunta. La vida se calcula con los mismos puntos que valida el servidor (sin KO anticipado; gana quien tiene más puntos, igual que siempre). El rival en vivo ataca al llegar su marcador (consulta cada 1 s). Respeta "reducir movimiento".
+- Migración: evo_batalla_modo_combate (modo 'combate' permitido). tesoro.js expone cuerpoMio/cuerpoDe.
