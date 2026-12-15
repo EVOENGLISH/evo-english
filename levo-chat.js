@@ -41,11 +41,13 @@
 
  function inyectarCSS() {
   var css = [
-   ".levo-fab{position:fixed;right:16px;bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:8;width:58px;height:58px;border-radius:50%;border:2px solid #fff;background:#0B2247;padding:0;cursor:pointer;box-shadow:0 8px 22px rgba(11,34,71,.35);display:grid;place-items:center;overflow:hidden;-webkit-tap-highlight-color:transparent}",
+   ".levo-fab{position:fixed;right:16px;bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:30;touch-action:none;user-select:none;-webkit-user-select:none;width:58px;height:58px;border-radius:50%;border:2px solid #fff;background:#0B2247;padding:0;cursor:pointer;box-shadow:0 8px 22px rgba(11,34,71,.35);display:grid;place-items:center;overflow:hidden;-webkit-tap-highlight-color:transparent}",
    ".levo-fab img{width:46px;height:46px;object-fit:contain}",
    ".levo-fab:active{transform:scale(.94)}",
    ".levo-fab:focus-visible,.levo-send:focus-visible,.levo-close:focus-visible,.levo-in:focus-visible{outline:3px solid #34D399;outline-offset:2px}",
-   "body.modo-enfocado .levo-fab{display:none!important}",
+   "body.modo-enfocado .levo-fab:not(.moved){bottom:calc(168px + env(safe-area-inset-bottom,0px))}",
+   ".levo-fab.arrastrando{transform:scale(1.12);box-shadow:0 14px 30px rgba(11,34,71,.45);transition:none!important}",
+   ".levo-fab.suelta{transition:left .22s ease,top .22s ease}",
    ".levo-panel{position:fixed;right:16px;bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:20;width:min(380px,calc(100vw - 32px));height:min(520px,calc(100dvh - 140px));background:#fff;color:#0B2247;border-radius:20px;border:1px solid #DCE6F8;box-shadow:0 18px 50px rgba(11,34,71,.35);display:none;flex-direction:column;overflow:hidden;font-family:'DM Sans',system-ui,sans-serif}",
    ".levo-panel.open{display:flex}",
    ".levo-head{display:flex;align-items:center;gap:10px;padding:12px 14px;background:#0B2247;color:#fff}",
@@ -103,7 +105,49 @@
   document.body.appendChild(panel);
   els = { fab: fab, panel: panel, msgs: panel.querySelector("#levo-msgs"), form: panel.querySelector("#levo-form"), input: panel.querySelector("#levo-in"), send: panel.querySelector("#levo-send"), close: panel.querySelector(".levo-close") };
 
-  fab.addEventListener("click", function () { alternar(true); });
+  /* Burbuja flotante: se ve en todas partes y se arrastra con el dedo/mouse; recuerda dónde la dejaste. */
+  var POSK = "evoFabPos", TAM = 58, MARGEN = 8, movio = false, d0 = null;
+  function colocar(fx, fy) {
+   var W = window.innerWidth, H = window.innerHeight;
+   var x = Math.max(MARGEN, Math.min(W - TAM - MARGEN, fx * (W - TAM)));
+   var y = Math.max(MARGEN + 40, Math.min(H - TAM - MARGEN, fy * (H - TAM)));
+   fab.style.left = x + "px"; fab.style.top = y + "px"; fab.style.right = "auto"; fab.style.bottom = "auto";
+   fab.classList.add("moved");
+  }
+  function guardada() { try { var o = JSON.parse(localStorage.getItem(POSK) || "null"); if (o && isFinite(o.fx) && isFinite(o.fy)) return o; } catch (e) {} return null; }
+  var g0 = guardada(); if (g0) colocar(g0.fx, g0.fy);
+  window.addEventListener("resize", function () { var g = guardada(); if (g) colocar(g.fx, g.fy); });
+  fab.addEventListener("pointerdown", function (e) {
+   if (e.button > 0) return;
+   var r = fab.getBoundingClientRect();
+   d0 = { px: e.clientX, py: e.clientY, x: r.left, y: r.top, id: e.pointerId, mueve: false };
+   fab.classList.remove("suelta");
+   try { fab.setPointerCapture(e.pointerId); } catch (_) {}
+  });
+  fab.addEventListener("pointermove", function (e) {
+   if (!d0 || e.pointerId !== d0.id) return;
+   var dx = e.clientX - d0.px, dy = e.clientY - d0.py;
+   if (!d0.mueve && Math.hypot(dx, dy) < 7) return;
+   d0.mueve = true; fab.classList.add("arrastrando");
+   var W = window.innerWidth, H = window.innerHeight;
+   colocar((d0.x + dx) / Math.max(1, W - TAM), (d0.y + dy) / Math.max(1, H - TAM));
+   e.preventDefault();
+  });
+  function soltar(e) {
+   if (!d0) return;
+   var mov = d0.mueve; d0 = null; fab.classList.remove("arrastrando");
+   try { fab.releasePointerCapture(e.pointerId); } catch (_) {}
+   if (!mov) return;
+   movio = true; setTimeout(function () { movio = false; }, 60);
+   /* se pega al borde más cercano (izquierda o derecha) para no estorbar */
+   var r = fab.getBoundingClientRect(), W = window.innerWidth, H = window.innerHeight;
+   var fx = (r.left + TAM / 2) < W / 2 ? 0 : 1, fy = r.top / Math.max(1, H - TAM);
+   fab.classList.add("suelta"); colocar(fx, fy);
+   try { localStorage.setItem(POSK, JSON.stringify({ fx: fx, fy: Math.max(0, Math.min(1, fy)) })); } catch (_) {}
+  }
+  fab.addEventListener("pointerup", soltar);
+  fab.addEventListener("pointercancel", soltar);
+  fab.addEventListener("click", function (e) { if (movio) { e.preventDefault(); e.stopPropagation(); return; } alternar(true); });
   els.close.addEventListener("click", function () { alternar(false); });
   els.form.addEventListener("submit", function (e) { e.preventDefault(); enviar(); });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && estado.abierto) alternar(false); });

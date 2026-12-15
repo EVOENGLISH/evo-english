@@ -323,6 +323,7 @@
   if (!done || (celebrated && celebrated.has(done))) return;
   if (celebrated) celebrated.add(done);
   confetti();
+  try { if (window.EvoVictoria) window.EvoVictoria.fin(); } catch (e) {}
   xp = done.querySelector(".xp");
   if (xp && !RM) {
    var m = (xp.textContent || "").match(/-?\d+/);
