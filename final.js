@@ -235,6 +235,7 @@
  function iniciar(id, tarjetas) {
   var root = document.getElementById(id); if (!root) return;
   mostrar(root, 1); confeti(root, 36); vib([60, 40, 60, 40, 120]);
+  try { if (window.EvoVictoria) window.EvoVictoria.fin(); } catch (e) {}
   var t1 = setTimeout(function () { ir(root, 2, tarjetas); }, RM ? 600 : 2300);
   root.addEventListener("click", function (e) {
    var b = e.target.closest && e.target.closest("[data-jzn]");

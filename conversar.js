@@ -268,6 +268,8 @@
   var pct = fin ? 100 : Math.round(((k - 1) / n) * 100);
   el.innerHTML = '<div class="cv-pbar"><i style="width:' + pct + '%"></i></div><span>' + (fin ? "✓ Lección completada" + (S.xpGuiada ? " · +" + S.xpGuiada + " XP" : "") : "Paso " + k + " de " + n + " · " + esc(g.st[k - 1][1] || "")) + '</span>';
   el.classList.toggle("fin", fin);
+  if (fin && !S.__finSono) { S.__finSono = 1; try { if (window.EvoVictoria) window.EvoVictoria.fin(); } catch (e) {} }
+  if (!fin) S.__finSono = 0;
  }
  function avanzarGuiada(step) {
   var g = S.tema && S.tema.guiada; if (!g || !step) return;
