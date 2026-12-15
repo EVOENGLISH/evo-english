@@ -78,3 +78,6 @@
 - Archivo nuevo `reino.js` con dos videojuegos de canvas: **Escape mortal** (corredor con salto/deslizar, trampas, monedas, 3 puertas con respuestas en inglés, 3 vidas, meta 1500 m) y **Defensa del reino** (oleadas, hechizos con retos de inglés: Fuego/traducir, Rayo/ordenar, Hielo/completar, Sanar/oración, Meteoro/racha; tienda entre oleadas; jefes en oleada 5 y 10).
 - Imágenes del usuario empaquetadas en `reino.webp` (un solo atlas: corredores LEVO/LEVA, obstáculos, fondos, suelos, castillo 3 estados, monstruos, jefes, efectos, íconos). Si no carga, los juegos se dibujan con código.
 - Tarjetas "🎮 Aventuras" en el lobby de batalla (`batalla.js`). Récords y monedas por `juego_fin_s` (Supabase, ya aplicado). `sw.js` v140.
+
+## Actualización 96 — LEVO corre con su propio video
+- `levo_run.webp`: 50 cuadros de la animación de carrera de LEVO (video del usuario, sin marca de agua y sin fondo). Escape mortal la usa cuando la guía es LEVO y no hay skin premium; el salto usa un cuadro fijo de esa carrera. LEVA y el deslizamiento siguen con la hoja anterior. `sw.js` v141.

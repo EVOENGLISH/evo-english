@@ -262,7 +262,16 @@
   cx.restore(); return true;
  }
  function corredorOk() { if (!atOk()) return false; var sk = null; try { sk = EvoTesoro.estado().equipado.skin; } catch (_) {} return !(sk && /^skin_[1-8]$/.test(sk)); }
+ /* LEVO con video propio (50 cuadros en levo_run.webp, 10 columnas de 270x218) */
+ function levoVideo(cx, S, pose, t) {
+  if (nombreGuia() === "leva") return false;
+  var a = img("levo_run.webp"); if (!(a.complete && a.naturalWidth > 0)) return false;
+  var i = pose === "run" ? Math.floor(t * 14) % 50 : (pose === "jump" ? 14 : -1); if (i < 0) return false;
+  var h = 134 * S, w = h * 270 / 218, c = i % 10, r = (i / 10) | 0;
+  cx.save(); cx.imageSmoothingEnabled = true; cx.imageSmoothingQuality = "high"; cx.drawImage(a, c * 270, r * 218, 270, 218, -w * 0.5, -h, w, h); cx.restore(); return true;
+ }
  function dibujaCorredor(cx, k, pose, t) {
+  if (levoVideo(cx, k * 146 / 124 * 0.93, pose, t)) return true;
   var g = nombreGuia() === "leva" ? "leva_" : "levo_", n = pose === "run" ? g + "run" + (1 + (Math.floor(t * 12) % 4)) : g + pose, r = AT_R[n]; if (!r) return false;
   return spr(cx, n, 0, 0, r[3] * k);
  }
