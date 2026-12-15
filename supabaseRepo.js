@@ -360,8 +360,8 @@ var StudentRepository = (function () {
   var r = await rpc("soy_maestro_s", { p_token: tokenDe(usuario) });
   return !!(r.ok && r.data && r.data.ok && r.data.maestro);
  }
- async function salaCrearM(usuario, nivel, preguntas, tiempo) {
-  var r = await rpc("sala_crear_m", { p_token: tokenDe(usuario), p_nivel: nivel, p_preguntas: preguntas, p_tiempo: tiempo | 0 });
+ async function salaCrearM(usuario, nivel, preguntas, tiempo, titulo) {
+  var r = await rpc("sala_crear_m", { p_token: tokenDe(usuario), p_nivel: nivel, p_preguntas: preguntas, p_tiempo: tiempo | 0, p_titulo: titulo || null });
   return r.ok && r.data && r.data.ok ? r.data : null;
  }
  async function salaControlM(usuario, id, accion) {
@@ -380,8 +380,8 @@ var StudentRepository = (function () {
   var r = await rpc("sala_maestro_poner_a", { p_admin_password: adminPw, p_usuario: usuario, p_valor: !!valor });
   return !!(r.ok && r.data && r.data.ok);
  }
- async function salaCrear(adminPw, nivel, preguntas, tiempo) {
-  var r = await rpc("sala_crear_a", { p_admin_password: adminPw, p_nivel: nivel, p_preguntas: preguntas, p_tiempo: tiempo | 0 });
+ async function salaCrear(adminPw, nivel, preguntas, tiempo, titulo) {
+  var r = await rpc("sala_crear_a", { p_admin_password: adminPw, p_nivel: nivel, p_preguntas: preguntas, p_tiempo: tiempo | 0, p_titulo: titulo || null });
   return r.ok && r.data && r.data.ok ? r.data : null;
  }
  async function salaControl(adminPw, id, accion) {

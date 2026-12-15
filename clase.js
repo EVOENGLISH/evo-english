@@ -42,6 +42,7 @@
    ".cl-tab{width:100%;border-collapse:collapse;font-size:15px}.cl-tab th,.cl-tab td{padding:8px 10px;text-align:left;border-bottom:1px solid rgba(255,255,255,.12)}.cl-tab th{opacity:.75;font-size:13px}.cl-dif{display:flex;flex-direction:column;gap:6px;margin-top:6px}.cl-dif div{background:rgba(251,113,133,.16);border-radius:12px;padding:8px 12px}",
    ".cl-big{font:800 clamp(30px,7vw,60px) 'Space Grotesk',Arial,sans-serif;text-align:center}.cl-msg{text-align:center;opacity:.92;font-size:17px;line-height:1.5}",
    ".cl-in{width:100%;max-width:340px;margin:8px auto;display:block;text-align:center;text-transform:uppercase;letter-spacing:.3em;font:800 34px 'Space Grotesk',Arial,sans-serif;padding:12px;border-radius:18px;border:2px solid rgba(255,255,255,.35);background:rgba(255,255,255,.1);color:#fff}.cl-in::placeholder{letter-spacing:.1em;font-size:18px;opacity:.6}",
+   ".cl-txt{width:100%;border-radius:14px;border:2px solid rgba(255,255,255,.3);background:rgba(255,255,255,.1);color:#fff;padding:12px 14px;font:600 16px 'DM Sans',system-ui,sans-serif;resize:vertical}.cl-txt::placeholder{color:rgba(255,255,255,.5)}.cl-chip small{opacity:.75;font-weight:600}",
    ".cl-rec{background:#F59E0B;color:#2B1B00;border-radius:12px;padding:8px 12px;text-align:center;font-weight:800}",
    "@media (prefers-reduced-motion:reduce){.cl-pill,.cl-pd .bl,.cl-pd .cr{animation:none!important}}"
   ].join("\n");
@@ -53,82 +54,122 @@
  function api() {
   var R = repo();
   if (D && D.modo === "m") return {
-   crear: function (n, b, t) { return R.salaCrearM(usr(), n, b, t); },
+   crear: function (n, b, t, ti) { return R.salaCrearM(usr(), n, b, t, ti); },
    control: function (id, a) { return R.salaControlM(usr(), id, a); },
    estado: function (id) { return R.salaEstadoM(usr(), id); }
   };
   return {
-   crear: function (n, b, t) { return R.salaCrear(adminPw(), n, b, t); },
+   crear: function (n, b, t, ti) { return R.salaCrear(adminPw(), n, b, t, ti); },
    control: function (id, a) { return R.salaControl(adminPw(), id, a); },
    estado: function (id) { return R.salaEstadoA(adminPw(), id); }
   };
  }
  function avisar(t) { try { if (typeof window.toast === "function") window.toast(t); } catch (_) {} }
+ function llave() { return adminPw() ? "admin" : (usr() || "anon"); }
+ function lsGet(k, def) { try { var v = JSON.parse(localStorage.getItem(k) || "null"); return v == null ? def : v; } catch (_) { return def; } }
+ function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} }
+ function hoyTxt() { var d = new Date(); return d.getDate() + "/" + (d.getMonth() + 1); }
  function docente() {
   css();
   if (adminPw()) { abrirDoc("a"); return; }
-  if (!usr() || !repo() || !repo().soyMaestro) { avisar("Entra con tu cuenta de maestro para crear una batalla de clase."); return; }
-  repo().soyMaestro(usr()).then(function (si) {
-   if (si) abrirDoc("m"); else avisar("Tu cuenta no tiene permiso de maestro. Pídele al administrador que te lo active.");
-  }).catch(function () { avisar("No se pudo comprobar tu permiso. Revisa tu internet."); });
+  if (!usr()) { avisar("Entra con tu cuenta para crear una clase."); return; }
+  abrirDoc("m");
  }
  function abrirDoc(modo) {
   cerrarDoc();
-  var ov = document.createElement("div"); ov.id = "cl-doc"; ov.className = "cl-ov"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-label", "Batalla de clase");
+  var ov = document.createElement("div"); ov.id = "cl-doc"; ov.className = "cl-ov"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-label", "Crear clase");
   document.body.appendChild(ov);
-  D = { modo: modo, nivel: "A1", n: 10, tiempo: 12, id: null, st: null, base: 0, sig: "", poll: null, tick: null, ocupado: false, err: "" };
+  D = { modo: modo, cfg: cfgNueva(), id: null, st: null, base: 0, sig: "", poll: null, tick: null, ocupado: false, err: "" };
   pintarSetup();
  }
- function pintarMaestros() {
-  var r = raizD(); if (!r || !D) return;
-  r.innerHTML = '<div class="cl-wrap"><div class="cl-top"><h2>👩‍🏫 Maestros</h2><button type="button" class="cl-btn sec" data-a="atras">Volver</button></div><div class="cl-card"><p class="cl-msg">Activa a los maestros que podrán crear batallas de clase con su propia cuenta. (Primero regístralos como alumnos en el Panel.)</p><p class="cl-msg" id="cl-mcarga">Cargando…</p><ul class="cl-rk" id="cl-mlista"></ul></div></div>';
+ function cfgNueva() { return { nombre: "Clase " + hoyTxt(), temas: [], texto: "", dir: "mix", n: 10, tiempo: 12, evitar: true }; }
+ /* palabras propias: una por línea, "inglés = español" (también vale - : , o tabulador) */
+ function parsearTexto(t) {
+  var out = [], v = {};
+  String(t || "").split(/\r?\n/).forEach(function (ln) {
+   var m = /^\s*([^=\-–—:,\t]+?)\s*(?:=|-|–|—|:|,|\t)\s*(.+?)\s*$/.exec(ln); if (!m) return;
+   var en = m[1].trim().toLowerCase(), es = m[2].trim().toLowerCase();
+   if (en.length < 1 || es.length < 1 || en.length > 40 || es.length > 40 || v[en]) return; v[en] = 1; out.push({ en: en, es: es });
+  });
+  return out;
+ }
+ function poolActual() {
+  var cfg = D.cfg, todos = {}, lista = [];
+  var temas = (window.EvoBatalla && EvoBatalla.temas) ? EvoBatalla.temas() : [];
+  temas.forEach(function (t) { if (cfg.temas.indexOf(t.id) >= 0) t.palabras.forEach(function (w) { if (!todos[w.en]) { todos[w.en] = 1; lista.push(w); } }); });
+  parsearTexto(cfg.texto).forEach(function (w) { if (!todos[w.en]) { todos[w.en] = 1; lista.push(w); } });
+  var usadas = {}; (lsGet("evoClaseUsadas:" + llave(), [])).forEach(function (e) { usadas[e] = 1; });
+  var nuevas = cfg.evitar ? lista.filter(function (w) { return !usadas[w.en]; }) : lista;
+  return { todas: lista, nuevas: nuevas, usadas: usadas };
+ }
+ function pintarSetup() {
+  var r = raizD(); if (!r || !D) return; var cfg = D.cfg;
+  var temas = (window.EvoBatalla && EvoBatalla.temas) ? EvoBatalla.temas() : [];
+  function chipsTemas(lista) { return lista.map(function (t) { return '<button type="button" class="cl-chip' + (cfg.temas.indexOf(t.id) >= 0 ? " on" : "") + '" data-a="tema" data-v="' + esc(t.id) + '">' + esc(t.icono) + " " + esc(t.nombre) + ' <small>(' + t.palabras.length + ')</small></button>'; }).join(""); }
+  function chips(arr, cur, a, suf) { return arr.map(function (v) { return '<button type="button" class="cl-chip' + (String(v[0]) === String(cur) ? " on" : "") + '" data-a="' + a + '" data-v="' + v[0] + '">' + v[1] + (suf || "") + '</button>'; }).join(""); }
+  var hist = lsGet("evoClaseHist:" + llave(), []);
+  r.innerHTML = '<div class="cl-wrap"><div class="cl-top"><h2>⚔️ Crear clase</h2><button type="button" class="cl-btn sec" data-a="x">Cerrar</button></div>' +
+   '<div class="cl-card"><div class="cl-lab">Nombre de la clase</div><input class="cl-txt" id="cl-nom" maxlength="40" value="' + esc(cfg.nombre) + '" aria-label="Nombre de la clase"></div>' +
+   '<div class="cl-card"><div class="cl-lab"><b>1. ¿Qué temas vieron?</b> (elige uno o varios)</div><div class="cl-lab">Vocabulario básico</div><div class="cl-op">' + chipsTemas(temas.filter(function (t) { return t.nivel === "A1"; })) + '</div>' +
+   '<div class="cl-lab" style="margin-top:12px">Por nivel</div><div class="cl-op">' + chipsTemas(temas.filter(function (t) { return t.nivel !== "A1"; })) + '</div></div>' +
+   '<div class="cl-card"><div class="cl-lab"><b>2. Tus propias palabras</b> (opcional). Una por línea: <i>inglés = español</i></div><textarea class="cl-txt" id="cl-pal" rows="6" placeholder="apple = manzana&#10;to borrow = pedir prestado&#10;neighbor = vecino" aria-label="Palabras propias">' + esc(cfg.texto) + '</textarea></div>' +
+   '<div class="cl-card"><div class="cl-lab"><b>3. Cómo será el juego</b></div><div class="cl-lab">Duelos (preguntas): <b id="cl-nv">' + cfg.n + '</b></div><input type="range" id="cl-n" min="5" max="25" step="1" value="' + cfg.n + '" style="width:100%" aria-label="Número de duelos">' +
+   '<div class="cl-lab" style="margin-top:10px">Se muestra</div><div class="cl-op">' + chips([["mix", "Mezclado"], ["en-es", "Inglés → Español"], ["es-en", "Español → Inglés"]], cfg.dir, "dir") + '</div>' +
+   '<div class="cl-lab" style="margin-top:10px">Tiempo por duelo</div><div class="cl-op">' + chips([[8, 8], [12, 12], [20, 20]], cfg.tiempo, "t", " s") + '</div>' +
+   '<label class="cl-lab" style="display:flex;gap:10px;align-items:center;margin-top:12px;cursor:pointer"><input type="checkbox" id="cl-ev"' + (cfg.evitar ? " checked" : "") + ' style="width:22px;height:22px"> No repetir palabras de mis clases anteriores</label></div>' +
+   '<div class="cl-card" style="text-align:center"><p class="cl-msg" id="cl-res"></p>' + (D.err ? '<p class="cl-rec">' + esc(D.err) + '</p>' : '') + '<button type="button" class="cl-btn" data-a="crear" id="cl-crear"' + (D.ocupado ? " disabled" : "") + '>' + (D.ocupado ? "Creando…" : "Crear sala") + '</button></div>' +
+   (hist.length ? '<div class="cl-card"><div class="cl-lab"><b>Tus clases anteriores</b> (toca para repetir con palabras nuevas)</div><div class="cl-op">' + hist.map(function (h, k) { return '<button type="button" class="cl-chip" data-a="hist" data-v="' + k + '">' + esc(h.nombre) + ' <small>· ' + esc(h.fecha) + '</small></button>'; }).join("") + '</div></div>' : '') + '</div>';
   r.onclick = function (e) {
-   var b = e.target.closest("[data-a]"); if (!b || !D) return; var a = b.getAttribute("data-a");
-   if (a === "atras") pintarSetup();
-   else if (a === "mt") { var u = b.getAttribute("data-u"), nuevo = b.getAttribute("data-v") !== "1"; b.disabled = true; repo().salaMaestroPoner(adminPw(), u, nuevo).then(function (ok) { if (ok) pintarMaestros(); else { b.disabled = false; avisar("No se pudo guardar."); } }); }
+   var b = e.target.closest("[data-a]"); if (!b || !D) return; var a = b.getAttribute("data-a"), v = b.getAttribute("data-v");
+   if (a === "x") { cerrarDoc(); return; }
+   if (a === "tema") { var k = D.cfg.temas.indexOf(v); if (k >= 0) D.cfg.temas.splice(k, 1); else D.cfg.temas.push(v); b.classList.toggle("on"); resumen(); return; }
+   if (a === "dir" || a === "t") { if (a === "dir") D.cfg.dir = v; else D.cfg.tiempo = +v; [].forEach.call(b.parentNode.children, function (x) { x.classList.toggle("on", x === b); }); return; }
+   if (a === "hist") { var h = hist[+v]; if (h) { D.cfg = { nombre: h.nombre, temas: h.temas || [], texto: h.texto || "", dir: h.dir || "mix", n: h.n || 10, tiempo: h.tiempo || 12, evitar: true }; pintarSetup(); } return; }
+   if (a === "crear") crearSala();
   };
-  repo().salaMaestros(adminPw()).then(function (lista) {
-   var c = el("cl-mcarga"), ul = el("cl-mlista"); if (!ul || !D) return;
-   if (!lista) { if (c) c.textContent = "No se pudo cargar la lista."; return; }
-   if (c) c.remove();
-   ul.innerHTML = lista.map(function (x) { return '<li><b>' + esc(x.nombre) + ' <small style="opacity:.6">(' + esc(x.usuario) + ')</small></b><button type="button" class="cl-chip' + (x.maestro ? " on" : "") + '" data-a="mt" data-u="' + esc(x.usuario) + '" data-v="' + (x.maestro ? 1 : 0) + '">' + (x.maestro ? "Maestro ✓" : "Hacer maestro") + '</button></li>'; }).join("");
-  }).catch(function () {});
+  var nom = el("cl-nom"), pal = el("cl-pal"), rg = el("cl-n"), ev = el("cl-ev");
+  nom.oninput = function () { D.cfg.nombre = nom.value; };
+  pal.oninput = function () { D.cfg.texto = pal.value; resumen(); };
+  rg.oninput = function () { D.cfg.n = +rg.value; el("cl-nv").textContent = rg.value; resumen(); };
+  ev.onchange = function () { D.cfg.evitar = ev.checked; resumen(); };
+  resumen();
+ }
+ function resumen() {
+  var s = el("cl-res"); if (!s || !D) return; var p = poolActual(), disp = p.nuevas.length >= 5 ? p.nuevas.length : p.todas.length;
+  var n = Math.min(D.cfg.n, disp);
+  var t = "Palabras disponibles: <b>" + p.todas.length + "</b>" + (D.cfg.evitar && p.todas.length ? " (nuevas: <b>" + p.nuevas.length + "</b>)" : "") + " · Duelos: <b>" + n + "</b>";
+  if (p.todas.length < 5) t += "<br><span style='color:#FFD76A'>Elige al menos un tema o escribe 5 palabras o más.</span>";
+  else if (n < D.cfg.n) t += "<br><span style='color:#FFD76A'>Solo hay palabras para " + n + " duelos. Agrega más temas para llegar a " + D.cfg.n + ".</span>";
+  s.innerHTML = t;
+ }
+ function crearSala() {
+  var R = repo(); if (!R || !window.EvoBatalla) { D.err = "No se pudo conectar con el servidor."; pintarSetup(); return; }
+  var p = poolActual();
+  var fuente = p.nuevas.length >= Math.min(5, D.cfg.n) ? p.nuevas : p.todas;
+  if (fuente.length < 5) { D.err = "Elige al menos un tema o escribe 5 palabras o más."; pintarSetup(); return; }
+  var n = Math.min(D.cfg.n, fuente.length);
+  var banco = EvoBatalla.armar(fuente, n, D.cfg.dir);
+  var nombre = (D.cfg.nombre || "").trim() || ("Clase " + hoyTxt());
+  D.ocupado = true; D.err = ""; pintarSetup();
+  api().crear("MIX", banco, D.cfg.tiempo, nombre).then(function (st) {
+   if (!D) return; D.ocupado = false;
+   if (!st) { D.err = "No se pudo crear la sala. Revisa tu internet e inténtalo otra vez."; pintarSetup(); return; }
+   var k = llave(), usadas = lsGet("evoClaseUsadas:" + k, []);
+   banco.forEach(function (q) { var en = String(q.why || "").split(" = ")[0]; if (en && usadas.indexOf(en) < 0) usadas.push(en); });
+   lsSet("evoClaseUsadas:" + k, usadas.slice(-500));
+   var hist = lsGet("evoClaseHist:" + k, []).filter(function (h) { return h.nombre !== nombre; });
+   hist.unshift({ nombre: nombre, fecha: hoyTxt(), temas: D.cfg.temas, texto: D.cfg.texto, dir: D.cfg.dir, n: D.cfg.n, tiempo: D.cfg.tiempo });
+   lsSet("evoClaseHist:" + k, hist.slice(0, 10));
+   D.id = st.id; D.st = st; D.base = Date.now(); D.sig = "";
+   D.poll = setInterval(pollD, POLL); D.tick = setInterval(tickD, 200);
+   pintarD();
+  }).catch(function () { if (D) { D.ocupado = false; D.err = "No se pudo crear la sala."; pintarSetup(); } });
  }
  function cerrarDoc() {
   if (D) { clearInterval(D.poll); clearInterval(D.tick); }
   var o = el("cl-doc"); if (o) o.remove(); D = null;
  }
  function raizD() { return el("cl-doc"); }
- function pintarSetup() {
-  var r = raizD(); if (!r) return;
-  function chips(arr, cur, a) { return arr.map(function (v) { return '<button type="button" class="cl-chip' + (String(v) === String(cur) ? " on" : "") + '" data-a="' + a + '" data-v="' + v + '">' + v + (a === "t" ? " s" : "") + '</button>'; }).join(""); }
-  r.innerHTML = '<div class="cl-wrap"><div class="cl-top"><h2>⚔️ Batalla de clase</h2>' + (D.modo === "a" ? '<button type="button" class="cl-btn sec" data-a="maes">👩‍🏫 Maestros</button>' : '') + '<button type="button" class="cl-btn sec" data-a="x">Cerrar</button></div>' +
-   '<div class="cl-card"><div class="cl-lab">Nivel de las palabras</div><div class="cl-op">' + chips(["A1", "A2", "B1", "B2", "C1"], D.nivel, "nv") + '</div>' +
-   '<div class="cl-lab" style="margin-top:14px">Número de preguntas</div><div class="cl-op">' + chips([10, 15, 20], D.n, "n") + '</div>' +
-   '<div class="cl-lab" style="margin-top:14px">Tiempo por pregunta</div><div class="cl-op">' + chips([10, 12, 20], D.tiempo, "t") + '</div>' +
-   (D.err ? '<p class="cl-rec" style="margin-top:14px">' + esc(D.err) + '</p>' : '') +
-   '<p class="cl-msg" style="margin-top:14px">Los alumnos entran con un código desde su celular. Las palabras salen de los vocabularios de EVO según el nivel que elijas.</p>' +
-   '<div style="text-align:center;margin-top:8px"><button type="button" class="cl-btn" data-a="crear"' + (D.ocupado ? " disabled" : "") + '>' + (D.ocupado ? "Creando…" : "Crear sala") + '</button></div></div></div>';
-  r.onclick = function (e) {
-   var b = e.target.closest("[data-a]"); if (!b || !D) return; var a = b.getAttribute("data-a"), v = b.getAttribute("data-v");
-   if (a === "x") cerrarDoc(); else if (a === "maes") pintarMaestros(); else if (a === "nv") { D.nivel = v; pintarSetup(); } else if (a === "n") { D.n = +v; pintarSetup(); } else if (a === "t") { D.tiempo = +v; pintarSetup(); } else if (a === "crear") crearSala();
-  };
- }
- function crearSala() {
-  var R = repo(); if (!R || !R.salaCrear || !window.EvoBatalla) { D.err = "No se pudo conectar con el servidor."; pintarSetup(); return; }
-  var banco = EvoBatalla.bancoNivel(D.nivel, D.n);
-  if (banco.length < 5) { D.err = "No hay suficientes palabras para ese nivel."; pintarSetup(); return; }
-  D.ocupado = true; D.err = ""; pintarSetup();
-  api().crear(D.nivel, banco, D.tiempo).then(function (st) {
-   if (!D) return; D.ocupado = false;
-   if (!st) { D.err = "No se pudo crear la sala. Revisa tu internet y tu permiso de maestro."; pintarSetup(); return; }
-   D.id = st.id; D.st = st; D.base = Date.now(); D.sig = "";
-   try { var jj = JSON.parse(localStorage.getItem("evoSalaDoc") || "null"); } catch (_) {}
-   try { localStorage.setItem("evoSalaDoc", JSON.stringify({ id: st.id, t: Date.now() })); } catch (_) {}
-   D.poll = setInterval(pollD, POLL); D.tick = setInterval(tickD, 200);
-   pintarD();
-  }).catch(function () { if (D) { D.ocupado = false; D.err = "No se pudo crear la sala."; pintarSetup(); } });
- }
  function pollD() {
   if (!D || !D.id) return;
   api().estado(D.id).then(function (st) {
@@ -153,7 +194,7 @@
  }
  function pintarD() {
   var r = raizD(), st = D && D.st; if (!r || !st) return;
-  var cab = '<div class="cl-top"><h2>⚔️ Batalla de clase · Nivel ' + esc(st.nivel || "") + ' · código <b style="color:#FFD76A">' + esc(st.codigo) + '</b></h2><span class="cl-pill">👥 ' + st.jugadores + '</span></div>';
+  var cab = '<div class="cl-top"><h2>⚔️ ' + esc(st.titulo || "Batalla de clase") + ' · código <b style="color:#FFD76A">' + esc(st.codigo) + '</b></h2><span class="cl-pill">👥 ' + st.jugadores + '</span></div>';
   var html = "";
   if (st.estado === "lobby") {
    var enlace = location.origin + location.pathname + "#/clase/" + st.codigo;
@@ -186,7 +227,7 @@
   r.onclick = function (e) {
    var b = e.target.closest("[data-a]"); if (!b || !D) return; var a = b.getAttribute("data-a");
    if (a === "x") cerrarDoc();
-   else if (a === "otra") { clearInterval(D.poll); clearInterval(D.tick); var nv = D.nivel, nn = D.n, tt = D.tiempo; D = { modo: D.modo, nivel: nv, n: nn, tiempo: tt, id: null, st: null, base: 0, sig: "", ocupado: false, err: "" }; pintarSetup(); }
+   else if (a === "otra") { clearInterval(D.poll); clearInterval(D.tick); var cf = D.cfg, md = D.modo; D = { modo: md, cfg: cf, id: null, st: null, base: 0, sig: "", poll: null, tick: null, ocupado: false, err: "" }; pintarSetup(); }
    else if (a === "copiar") { try { navigator.clipboard.writeText(location.origin + location.pathname + "#/clase/" + D.st.codigo); b.textContent = "¡Copiado!"; } catch (_) { b.textContent = "Copia el enlace de arriba"; } }
    else if (a === "ini") control("iniciar"); else if (a === "pau") control("pausar"); else if (a === "rea") control("reanudar");
    else if (a === "fin") { if (D.st.estado === "lobby" || confirmarFin(b)) control("terminar"); }
@@ -219,7 +260,15 @@
     if (!A) return;
     if (st && st.estado !== "terminada") { entrar(st); } else { guardar(null); pantallaCodigo(""); }
    }).catch(function () { if (A) pantallaCodigo(""); });
-  } else pantallaCodigo(codigo || "");
+  } else if (codigo) pantallaCodigo(codigo); else pantallaMenu();
+ }
+ function pantallaMenu() {
+  var r = raizA(); if (!r) return;
+  r.innerHTML = marco('<div class="cl-card" style="text-align:center"><h2 style="font:800 26px \'Space Grotesk\',Arial,sans-serif">👥 Nueva clase</h2><p class="cl-msg">¿Qué quieres hacer?</p>' +
+   '<button type="button" class="bt-play" data-a="crearc" style="margin:14px auto 0"><span>➕ Crear una clase</span></button>' +
+   '<button type="button" class="bt-play" data-a="entrarc" style="margin:14px auto 0;background:linear-gradient(180deg,#3B82F6,#1D4ED8);box-shadow:0 6px 0 #1E3A8A,0 14px 30px rgba(59,130,246,.45)"><span>🔑 Entrar con un código</span></button>' +
+   '<p class="cl-msg" style="margin-top:14px;font-size:14px">Crear: tú eliges los temas y las palabras, y tus compañeros entran con el código que te sale.</p></div>');
+  ligarA();
  }
  function cerrarAlu() { if (A) { clearInterval(A.poll); clearInterval(A.tick); } var o = el("cl-alu"); if (o) o.remove(); A = null; if (/^#\/clase/.test(location.hash)) { try { location.hash = "#/batalla"; } catch (_) {} } }
  function raizA() { return el("cl-alu"); }
@@ -229,7 +278,7 @@
   var r = raizA(); if (!r) return;
   r.innerHTML = marco('<div class="cl-card" style="text-align:center"><h2 style="font:800 26px \'Space Grotesk\',Arial,sans-serif">👥 Entrar a una clase</h2><p class="cl-msg">Escribe el código que está en el pizarrón o en la pantalla de tu maestro.</p>' +
    '<input class="cl-in" id="cl-cod" maxlength="5" placeholder="CÓDIGO" autocomplete="off" autocapitalize="characters" value="' + esc(cod) + '" aria-label="Código de la sala">' +
-   (error ? '<p class="cl-rec">' + esc(error) + '</p>' : '') + '<button type="button" class="bt-play" data-a="ir" style="margin:12px auto 0"><span>Entrar</span></button></div>');
+   (error ? '<p class="cl-rec">' + esc(error) + '</p>' : '') + '<button type="button" class="bt-play" data-a="ir" style="margin:12px auto 0"><span>Entrar</span></button><button type="button" class="bt-prac" data-a="menu">‹ Atrás</button></div>');
   ligarA(); var i = el("cl-cod"); if (i) { i.focus(); i.onkeydown = function (e) { if (e.key === "Enter") unirse(); }; }
   if (cod && cod.length === 5) unirse();
  }
@@ -247,7 +296,7 @@
   var r = raizA(); if (!r) return;
   r.onclick = function (e) {
    var b = e.target.closest("[data-a]"); if (!b) return; var a = b.getAttribute("data-a");
-   if (a === "salir") cerrarAlu(); else if (a === "ir") unirse(); else if (a === "op") elegir(+b.getAttribute("data-k")); else if (a === "lobby") { cerrarAlu(); }
+   if (a === "salir") cerrarAlu(); else if (a === "crearc") { cerrarAlu(); docente(); } else if (a === "entrarc") pantallaCodigo(""); else if (a === "menu") pantallaMenu(); else if (a === "ir") unirse(); else if (a === "op") elegir(+b.getAttribute("data-k")); else if (a === "lobby") { cerrarAlu(); }
   };
  }
  function entrar(st) {
@@ -294,7 +343,7 @@
   A.key = st.estado + "|" + st.fase + "|" + st.idx; A.enviando = false;
   var html = "", yo = st.yo || {};
   if (st.estado === "lobby") {
-   html = '<div class="cl-card" style="text-align:center"><h2 style="font:800 26px \'Space Grotesk\',Arial,sans-serif">¡Estás dentro! 🎉</h2><p class="cl-msg">Sala <b style="color:#FFD76A;letter-spacing:.15em">' + esc(st.codigo) + '</b> · <b id="cl-cuantos">' + st.jugadores + '</b> conectados</p><p class="cl-msg">Espera a que tu maestro inicie la partida.</p><div class="cl-lista" id="cl-lista">' + (st.lista || []).map(function (j) { return '<span class="cl-pill">' + esc(j.nombre) + '</span>'; }).join("") + '</div></div>';
+   html = '<div class="cl-card" style="text-align:center"><h2 style="font:800 26px \'Space Grotesk\',Arial,sans-serif">¡Estás dentro! 🎉</h2>' + (st.titulo ? '<p class="cl-msg"><b>' + esc(st.titulo) + '</b></p>' : '') + '<p class="cl-msg">Sala <b style="color:#FFD76A;letter-spacing:.15em">' + esc(st.codigo) + '</b> · <b id="cl-cuantos">' + st.jugadores + '</b> conectados</p><p class="cl-msg">Espera a que tu maestro inicie la partida.</p><div class="cl-lista" id="cl-lista">' + (st.lista || []).map(function (j) { return '<span class="cl-pill">' + esc(j.nombre) + '</span>'; }).join("") + '</div></div>';
   } else if (st.fase === "cuenta") {
    html = '<div class="cl-card" style="text-align:center"><h2 class="cl-big">¡Prepárate!</h2><div class="bt-cuenta" id="cl-an">' + Math.ceil(restoA()) + '</div></div>'; tono([523, 659], 0.12, 0.06);
   } else if (st.fase === "pausa") {

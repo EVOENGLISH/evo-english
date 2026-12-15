@@ -62,6 +62,38 @@
   if (k > 0) { var prev = mezclar(de(k - 1)).slice(0, Math.max(6, Math.ceil(base.length * 0.3))); base = base.concat(prev); }
   return base.length >= 12 ? base : base.concat(reserva());
  }
+ /* ---------- temas y armado de preguntas para clases (maestro elige temas / palabras propias) ---------- */
+ function itemPalabra(it) {
+  var en = String(it[0] || "").trim().toLowerCase(), es = limpiaEs(it[1]).toLowerCase();
+  if (!en || !es || /[?!,.:\d]/.test(en + es) || en.split(/\s+/).length > 2 || es.length > 22 || /^(quarter|half|it|a table|to go)/.test(en)) return null;
+  return { en: en, es: es };
+ }
+ function temasDisponibles() {
+  var out = [];
+  try {
+   (window.VOCAB || []).forEach(function (c) {
+    var ws = [], v = {};
+    (c.items || []).forEach(function (it) { var w = itemPalabra(it); if (w && !v[w.en]) { v[w.en] = 1; ws.push(w); } });
+    if (ws.length >= 4) out.push({ id: "v:" + c.id, nombre: c.name, icono: (/[^\x00-\x7F]/.test(c.icon || "") ? c.icon : "📘"), nivel: "A1", palabras: ws });
+   });
+  } catch (_) {}
+  ["A2", "B1", "B2", "C1"].forEach(function (L) { out.push({ id: "n:" + L, nombre: "Nivel " + L, icono: "📚", nivel: L, palabras: parsear(LISTAS[L] || "") }); });
+  return out;
+ }
+ function armarBanco(palabras, total, dir) {
+  var vistos = {}, uni = [];
+  (palabras || []).forEach(function (w) { var k = String(w.en).toLowerCase(); if (w.en && w.es && !vistos[k]) { vistos[k] = 1; uni.push(w); } });
+  var relleno = uni.length < 12 ? palabrasA1().concat(parsear(LISTAS.A2 || "")) : [];
+  var distr = uni.concat(relleno.filter(function (w) { return !vistos[String(w.en).toLowerCase()]; }));
+  return mezclar(uni).slice(0, total).map(function (w) {
+   var haciaEs = dir === "en-es" ? true : dir === "es-en" ? false : Math.random() < 0.5;
+   var buenas = haciaEs ? w.es : w.en, ops = [buenas];
+   mezclar(distr.filter(function (x) { return x !== w; }).map(function (x) { return haciaEs ? x.es : x.en; })).forEach(function (o) { if (ops.length < 4 && ops.indexOf(o) < 0 && String(o).toLowerCase() !== String(buenas).toLowerCase()) ops.push(o); });
+   ops = mezclar(ops);
+   return { tipo: "txt", q: haciaEs ? w.en : w.es, sub: haciaEs ? "¿Qué significa?" : "¿Cómo se dice en inglés?", lang: haciaEs ? "en" : "es", ops: ops, ok: ops.indexOf(buenas), why: w.en + " = " + w.es };
+  });
+ }
+
  function bancoPalabras(lvFijo, total) {
   var pool = poolNivel(lvFijo), vistos = {}, uni = [];
   pool.forEach(function (w) { if (!vistos[w.en.toLowerCase()]) { vistos[w.en.toLowerCase()] = 1; uni.push(w); } });
@@ -241,7 +273,7 @@
    '<section class="bt-heroN"><div class="bt-mas"><img src="' + rv.img + '" alt="' + rv.nombre + '"></div>' +
    '<div class="bt-txt"><h1>¿Listo para <em>jugar</em>?</h1><p>Demuestra lo que sabes de inglés</p>' +
    '<button type="button" class="bt-play" id="bt-vivo"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5"/><line x1="13" x2="19" y1="19" y2="13"/><line x1="16" x2="20" y1="16" y2="20"/><line x1="19" x2="21" y1="21" y2="19"/><polyline points="14.5 6.5 18 3 21 3 21 6 17.5 9.5"/><line x1="5" x2="9" y1="14" y2="18"/><line x1="7" x2="4" y1="17" y2="20"/><line x1="3" x2="5" y1="19" y2="21"/></svg><span>JUGAR AHORA</span><b aria-hidden="true">›</b></button>' +
-   '<button type="button" class="bt-prac" id="bt-bot">Practicar contra ' + rv.nombre + '</button> <button type="button" class="bt-prac" id="bt-clase">👥 Entrar a una clase</button> <button type="button" class="bt-prac" id="bt-maestro" hidden>👩‍🏫 Soy maestro: crear clase</button>' +
+   '<button type="button" class="bt-prac" id="bt-bot">Practicar contra ' + rv.nombre + '</button> <button type="button" class="bt-prac" id="bt-clase">👥 Nueva clase</button>' +
    '<small class="bt-auto">✨ Tu nivel se ajusta automáticamente</small></div></section>' +
    '<section class="bt-stats" aria-label="Tus estadísticas"><div><span>🏆</span><b id="bt-s-t">' + (b.trofeos || 0) + '</b><small>Trofeos</small></div><div><span>⭐</span><b id="bt-s-g">' + (b.gan || 0) + '</b><small>Victorias</small></div><div><span>⚔️</span><b id="bt-s-j">' + (b.jug || 0) + '</b><small>Batallas</small></div>' +
    '<div class="bt-rk"><span class="bt-esc" style="--rc:' + (rg ? rg.c : "#8B5CF6") + '">' + (rg ? rg.em : "🛡️") + '</span><div><small>' + (rg ? (rg.top ? "Rango máximo: " + rg.n : "Hacia " + rg.prox) : "Tu rango") + '</small><div class="bt-barra" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + (rg ? rg.pct : 0) + '"><i style="width:' + (rg ? rg.pct : 0) + '%"></i></div>' + (rg ? '<em>' + rg.n + (rg.div ? " " + rg.div : "") + '</em>' : '') + '</div></div></section>' +
@@ -269,10 +301,8 @@
    if (e.target.closest("#bt-vivo")) buscar(sel);
    else if (e.target.closest("#bt-bot")) empezarBot(sel);
    else if (e.target.closest("#bt-clase")) { if (window.EvoClase) EvoClase.alumno(); }
-   else if (e.target.closest("#bt-maestro")) { if (window.EvoClase) EvoClase.docente(); }
   });
   cargarArena();
-  try { var u0 = usr(), R0 = repo(); if (u0 && R0 && R0.soyMaestro) R0.soyMaestro(u0).then(function (si) { var bm = el("bt-maestro"); if (bm && si) bm.hidden = false; }).catch(function () {}); } catch (_) {}
  }
  function nuevaB(modo, pvp, banco) {
   var rv = rivalInfo();
@@ -494,7 +524,7 @@
   return lobby("txt");
  }
  window.addEventListener("hashchange", function () { if (!/^#\/batalla/.test(location.hash)) document.body.classList.remove("bt-en-mundo"); });
- window.EvoBatalla = { vista: vista, buscar: buscar, empezar: empezarBot, _banco: bancoPalabras, bancoNivel: function (lv, n) { return bancoPalabras(lv, n); }, estilos: function () { css(); css2(); css3(); css4(); }, rango: rangoActual };
+ window.EvoBatalla = { vista: vista, buscar: buscar, empezar: empezarBot, _banco: bancoPalabras, bancoNivel: function (lv, n) { return bancoPalabras(lv, n); }, temas: temasDisponibles, armar: armarBanco, estilos: function () { css(); css2(); css3(); css4(); }, rango: rangoActual };
  if (window.VIEWS) window.VIEWS.batalla = vista;
 
  /* tarjeta de entrada en Práctica (sin tocar el código de esa pantalla); se engancha cuando ya cargó todo */
