@@ -313,6 +313,9 @@
    ".cb-arena.cb-shake{animation:cbShake .5s}@keyframes cbShake{0%,100%{transform:translate(0)}20%{transform:translate(-6px,3px)}40%{transform:translate(5px,-3px)}60%{transform:translate(-4px,2px)}80%{transform:translate(3px,-2px)}}",
    "@media (max-height:760px){.cb-field{height:150px}.cb-spr img{max-height:120px;width:auto}.cb-spr .tz-sk{transform:scale(.78);transform-origin:bottom center}.cb-bola{bottom:60px}.cb-num{bottom:100px}}",
    "@media (prefers-reduced-motion:reduce){.cb-f.cb-hit,.cb-arena.cb-shake{animation:none}.cb-bar i{transition:none}}",
+ ".bt-juegos{margin:14px 0 4px}.bt-juegos h3{margin:0 0 8px;font:800 16px 'DM Sans',system-ui,sans-serif;color:#fff}.bt-jg{display:grid;grid-template-columns:1fr 1fr;gap:10px}",
+   ".bt-jgc{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;border:2px solid #FBBF24;border-radius:18px;padding:12px;color:#fff;cursor:pointer;font-family:'DM Sans',system-ui,sans-serif;min-height:128px;overflow:hidden;box-shadow:0 5px 0 rgba(0,0,0,.35)}.bt-jgc.esc{background:linear-gradient(145deg,#5B21B6,#9A3412)}.bt-jgc.def{background:linear-gradient(145deg,#1E3A8A,#6D28D9)}",
+   ".bt-jgc .ic{font-size:34px;line-height:1}.bt-jgc b{font-size:16px}.bt-jgc small{font-size:12px;opacity:.9;line-height:1.25}.bt-jgc em{margin-top:auto;font-style:normal;font-weight:800;font-size:12px;background:rgba(0,0,0,.35);border-radius:99px;padding:3px 9px}.bt-jgc:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.35)}",
    ".bt-modo.cb-dest{grid-column:1/-1;background:linear-gradient(135deg,rgba(220,38,38,.55),rgba(124,58,237,.55))}"
   ].join("");
   document.head.appendChild(st);
@@ -338,6 +341,9 @@
    '<button type="button" class="bt-prac" id="bt-bot">Practicar contra ' + rv.nombre + '</button> <button type="button" class="bt-prac" id="bt-clase">👥 Nueva clase</button> <button type="button" class="bt-prac" id="bt-tesoro">🎁 Tesoro</button>' +
    '<small class="bt-auto">✨ Tu nivel se ajusta automáticamente</small>' +
    '<div class="bt-modos" role="radiogroup" aria-label="Modo de juego">' + MODOS.map(function (md) { return '<button type="button" role="radio" aria-checked="' + (md[0] === m) + '" class="bt-modo' + (md[0] === m ? ' on' : '') + (md[0] === 'combate' ? ' cb-dest' : '') + '" data-modo="' + md[0] + '"><span aria-hidden="true">' + md[1] + '</span><b>' + md[2] + '</b><small>' + md[3] + '</small></button>'; }).join('') + '</div></div></section>' +
+   '<section class="bt-juegos" aria-label="Aventuras"><h3>🎮 Aventuras</h3><div class="bt-jg">' +
+   '<button type="button" class="bt-jgc esc" data-juego="escape"><span class="ic" aria-hidden="true">🏃</span><b>Escape mortal</b><small>Corre, salta y elige la puerta correcta</small><em>Récord: ' + (window.EvoReino ? EvoReino.resumen().escape : 0) + ' m</em></button>' +
+   '<button type="button" class="bt-jgc def" data-juego="defensa"><span class="ic" aria-hidden="true">🏰</span><b>Defensa del reino</b><small>Lanza hechizos con tu inglés</small><em>Récord: ' + (window.EvoReino ? EvoReino.resumen().defensa : 0) + ' oleadas</em></button></div></section>' +
    '<section class="bt-stats" aria-label="Tus estadísticas"><div><span>🏆</span><b id="bt-s-t">' + (b.trofeos || 0) + '</b><small>Trofeos</small></div><div><span>⭐</span><b id="bt-s-g">' + (b.gan || 0) + '</b><small>Victorias</small></div><div><span>⚔️</span><b id="bt-s-j">' + (b.jug || 0) + '</b><small>Batallas</small></div>' +
    '<div class="bt-rk"><span class="bt-esc" style="--rc:' + (rg ? rg.c : "#8B5CF6") + '">' + (rg ? rg.em : "🛡️") + '</span><div><small>' + (rg ? (rg.top ? "Rango máximo: " + rg.n : "Hacia " + rg.prox) : "Tu rango") + '</small><div class="bt-barra" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + (rg ? rg.pct : 0) + '"><i style="width:' + (rg ? rg.pct : 0) + '%"></i></div>' + (rg ? '<em>' + rg.n + (rg.div ? " " + rg.div : "") + '</em>' : '') + '</div></div></section>' +
    '<section class="bt-clas" id="bt-arena"><div class="bt-clh"><h3>📊 Clasificación</h3><a href="#/clasificacion">Ver ranking ›</a></div><p class="es2">Cargando…</p></section>' +
@@ -364,6 +370,7 @@
    var mb = e.target.closest("[data-modo]");
    if (mb) { r.setAttribute("data-sel", mb.getAttribute("data-modo")); [].forEach.call(r.querySelectorAll("[data-modo]"), function (x) { var on = x === mb; x.classList.toggle("on", on); x.setAttribute("aria-checked", on ? "true" : "false"); }); tono([660, 880], 0.08, 0.05); return; }
    if (e.target.closest("#bt-vivo")) buscar(sel);
+   else if (e.target.closest("[data-juego]")) { if (window.EvoReino) EvoReino.abrir(e.target.closest("[data-juego]").getAttribute("data-juego")); }
    else if (e.target.closest("#bt-bot")) empezarBot(sel);
    else if (e.target.closest("#bt-clase")) { if (window.EvoClase) EvoClase.alumno(); }
    else if (e.target.closest("#bt-tesoro") || e.target.closest("#bt-tz")) { if (window.EvoTesoro) EvoTesoro.abrir(); }

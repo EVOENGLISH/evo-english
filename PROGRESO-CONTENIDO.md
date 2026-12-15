@@ -73,3 +73,8 @@
 ## Actualización 94 — Modo COMBATE (principal)
 - Nuevo modo 🥊 Combate (ahora el modo por defecto del lobby, en vivo y contra el tutor): arena con los dos personajes frente a frente (tu skin equipada de cuerpo completo o la mascota), barras de vida, proyectil ⚡/🔥 en cada acierto, súper ataque 💥 con racha de 3, daño flotante, golpe/temblor y vibración, 8 s por pregunta. La vida se calcula con los mismos puntos que valida el servidor (sin KO anticipado; gana quien tiene más puntos, igual que siempre). El rival en vivo ataca al llegar su marcador (consulta cada 1 s). Respeta "reducir movimiento".
 - Migración: evo_batalla_modo_combate (modo 'combate' permitido). tesoro.js expone cuerpoMio/cuerpoDe.
+
+## Actualización 95 — Aventuras: Escape mortal y Defensa del reino
+- Archivo nuevo `reino.js` con dos videojuegos de canvas: **Escape mortal** (corredor con salto/deslizar, trampas, monedas, 3 puertas con respuestas en inglés, 3 vidas, meta 1500 m) y **Defensa del reino** (oleadas, hechizos con retos de inglés: Fuego/traducir, Rayo/ordenar, Hielo/completar, Sanar/oración, Meteoro/racha; tienda entre oleadas; jefes en oleada 5 y 10).
+- Imágenes del usuario empaquetadas en `reino.webp` (un solo atlas: corredores LEVO/LEVA, obstáculos, fondos, suelos, castillo 3 estados, monstruos, jefes, efectos, íconos). Si no carga, los juegos se dibujan con código.
+- Tarjetas "🎮 Aventuras" en el lobby de batalla (`batalla.js`). Récords y monedas por `juego_fin_s` (Supabase, ya aplicado). `sw.js` v140.
