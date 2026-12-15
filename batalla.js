@@ -12,6 +12,8 @@
  var TOTAL = 10, TIEMPO = 12, XP_GANA = 25, XP_PIERDE = 10, MAX_XP_DIA = 5;
  var FORMAS = ["▲", "●", "■", "◆"], COLS = ["b", "g", "o", "p"];
  var B = null, SES = 0;
+ function TI() { return (B && B.modo === "carrera") ? 6 : TIEMPO; }
+ var MODOS = [["txt", "⚔️", "Clásico", "10 preguntas"], ["carrera", "🏎️", "Carrera", "6 s por palabra"], ["orto", "🔤", "Ortografía", "¿Cuál está bien escrita?"], ["ultimo", "💀", "Último en pie", "3 vidas, ¡sobrevive!"]];
  function repo() { return window.StudentRepository; }
  function usr() { var u = window.USUARIO_ACTUAL; return (u && u.rol === "alumno" && u.usuario) ? u.usuario : null; }
  function vigente(s) { return B && B.sesion === s && B.vivo && !!el("bt-root"); }
@@ -104,6 +106,34 @@
    return { tipo: "txt", q: haciaEs ? w.en : w.es, sub: haciaEs ? "¿Qué significa?" : "¿Cómo se dice en inglés?", lang: haciaEs ? "en" : "es", ops: ops, ok: ops.indexOf(buenas), why: w.en + " = " + w.es };
   });
  }
+
+ /* ---------- modos nuevos (se juegan contra el tutor; preguntas de 4 opciones) ---------- */
+ function malEscrita(w) {
+  var a = w.split(""), v = "aeiou", r = [];
+  for (var i = 1; i < a.length - 1; i++) { var b = a.slice(); var t = b[i]; b[i] = b[i + 1]; b[i + 1] = t; r.push(b.join("")); }                 // letras cambiadas
+  for (i = 1; i < a.length; i++) { b = a.slice(); b.splice(i, 1); r.push(b.join("")); }                                                        // letra de menos
+  for (i = 1; i < a.length; i++) { b = a.slice(); b.splice(i, 0, a[i]); r.push(b.join("")); }                                                  // letra de más
+  for (i = 1; i < a.length; i++) { if (v.indexOf(a[i]) > -1) { var o = v.split("").filter(function (x) { return x !== a[i]; }); b = a.slice(); b[i] = o[Math.floor(Math.random() * o.length)]; r.push(b.join("")); } } // vocal cambiada
+  return mezclar(r).filter(function (x) { return x !== w; });
+ }
+ function bancoOrto(total) {
+  var pool = poolNivel(), vistos = {}, uni = [];
+  pool.forEach(function (w) { var e = String(w.en || "").toLowerCase(); if (/^[a-z]{4,10}$/.test(e) && !vistos[e]) { vistos[e] = 1; uni.push(w); } });
+  return mezclar(uni).slice(0, total || TOTAL).map(function (w) {
+   var bien = w.en.toLowerCase(), ops = [bien];
+   malEscrita(bien).forEach(function (m) { if (ops.length < 4 && ops.indexOf(m) < 0) ops.push(m); });
+   if (ops.length < 4) return null;
+   ops = mezclar(ops);
+   return { tipo: "txt", q: w.es, sub: "¿Cuál está bien escrita en inglés?", lang: "es", ops: ops, ok: ops.indexOf(bien), why: bien + " = " + w.es };
+  }).filter(Boolean);
+ }
+ function bancoModo(modo, vivo) {
+  if (modo === "carrera") return bancoPalabras(null, 10);
+  if (modo === "orto") { var b = bancoOrto(10); return b.length >= (vivo ? 10 : 6) ? b : bancoPalabras(); }
+  if (modo === "ultimo") return bancoPalabras(null, vivo ? 10 : 20);
+  return bancoPalabras();
+ }
+ function vidasHTML() { var n = B.vidas == null ? 0 : B.vidas, h = ""; for (var k = 0; k < 3; k++) h += k < n ? "❤️" : "🖤"; return h; }
 
  /* ---------- estilos (autocontenidos: se ven bien en claro y oscuro) ---------- */
  function css() {
@@ -256,6 +286,13 @@
  }
 
  /* ---------- pantallas ---------- */
+ function css5() {
+  if (el("bt-css5")) return;
+  var st = document.createElement("style"); st.id = "bt-css5";
+  st.textContent = ".bt-modos{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:14px;max-width:420px}.bt-modo{display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:left;background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.18);color:#fff;border-radius:16px;padding:10px 12px;font-family:'DM Sans',system-ui,sans-serif;cursor:pointer;min-height:64px}.bt-modo span{font-size:22px;line-height:1}.bt-modo b{font-size:15px}.bt-modo small{font-size:12px;opacity:.8}.bt-modo.on{background:rgba(124,58,237,.55);border-color:#FBBF24;box-shadow:0 0 0 2px rgba(251,191,36,.35)}@media (max-width:430px){.bt-modos{gap:6px}.bt-modo{padding:8px 10px}.bt-modo small{font-size:11px}}@media (prefers-reduced-motion:no-preference){.bt-modo{transition:transform .12s}.bt-modo:active{transform:scale(.97)}}";
+  document.head.appendChild(st);
+ }
+
  function rangoActual() {
   try { if (typeof rangoDe === "function" && window.PROG) { evoTick && evoTick(); return rangoDe(PROG.rp || 0); } } catch (_) {}
   return null;
@@ -274,7 +311,8 @@
    '<div class="bt-txt"><h1>¿Listo para <em>jugar</em>?</h1><p>Demuestra lo que sabes de inglés</p>' +
    '<button type="button" class="bt-play" id="bt-vivo"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5"/><line x1="13" x2="19" y1="19" y2="13"/><line x1="16" x2="20" y1="16" y2="20"/><line x1="19" x2="21" y1="21" y2="19"/><polyline points="14.5 6.5 18 3 21 3 21 6 17.5 9.5"/><line x1="5" x2="9" y1="14" y2="18"/><line x1="7" x2="4" y1="17" y2="20"/><line x1="3" x2="5" y1="19" y2="21"/></svg><span>JUGAR AHORA</span><b aria-hidden="true">›</b></button>' +
    '<button type="button" class="bt-prac" id="bt-bot">Practicar contra ' + rv.nombre + '</button> <button type="button" class="bt-prac" id="bt-clase">👥 Nueva clase</button> <button type="button" class="bt-prac" id="bt-tesoro">🎁 Tesoro</button>' +
-   '<small class="bt-auto">✨ Tu nivel se ajusta automáticamente</small></div></section>' +
+   '<small class="bt-auto">✨ Tu nivel se ajusta automáticamente</small>' +
+   '<div class="bt-modos" role="radiogroup" aria-label="Modo de juego">' + MODOS.map(function (md) { return '<button type="button" role="radio" aria-checked="' + (md[0] === m) + '" class="bt-modo' + (md[0] === m ? ' on' : '') + '" data-modo="' + md[0] + '"><span aria-hidden="true">' + md[1] + '</span><b>' + md[2] + '</b><small>' + md[3] + '</small></button>'; }).join('') + '</div></div></section>' +
    '<section class="bt-stats" aria-label="Tus estadísticas"><div><span>🏆</span><b id="bt-s-t">' + (b.trofeos || 0) + '</b><small>Trofeos</small></div><div><span>⭐</span><b id="bt-s-g">' + (b.gan || 0) + '</b><small>Victorias</small></div><div><span>⚔️</span><b id="bt-s-j">' + (b.jug || 0) + '</b><small>Batallas</small></div>' +
    '<div class="bt-rk"><span class="bt-esc" style="--rc:' + (rg ? rg.c : "#8B5CF6") + '">' + (rg ? rg.em : "🛡️") + '</span><div><small>' + (rg ? (rg.top ? "Rango máximo: " + rg.n : "Hacia " + rg.prox) : "Tu rango") + '</small><div class="bt-barra" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + (rg ? rg.pct : 0) + '"><i style="width:' + (rg ? rg.pct : 0) + '%"></i></div>' + (rg ? '<em>' + rg.n + (rg.div ? " " + rg.div : "") + '</em>' : '') + '</div></div></section>' +
    '<section class="bt-clas" id="bt-arena"><div class="bt-clh"><h3>📊 Clasificación</h3><a href="#/clasificacion">Ver ranking ›</a></div><p class="es2">Cargando…</p></section>' +
@@ -298,6 +336,8 @@
   var r = el("bt-root"); if (!r) return;
   r.addEventListener("click", function (e) {
    var sel = r.getAttribute("data-sel") || "txt";
+   var mb = e.target.closest("[data-modo]");
+   if (mb) { r.setAttribute("data-sel", mb.getAttribute("data-modo")); [].forEach.call(r.querySelectorAll("[data-modo]"), function (x) { var on = x === mb; x.classList.toggle("on", on); x.setAttribute("aria-checked", on ? "true" : "false"); }); tono([660, 880], 0.08, 0.05); return; }
    if (e.target.closest("#bt-vivo")) buscar(sel);
    else if (e.target.closest("#bt-bot")) empezarBot(sel);
    else if (e.target.closest("#bt-clase")) { if (window.EvoClase) EvoClase.alumno(); }
@@ -310,13 +350,14 @@
  function nuevaB(modo, pvp, banco) {
   var rv = rivalInfo();
   B = { modo: modo, pvp: !!pvp, banco: banco, i: 0, yo: 0, rv: 0, combo: 0, ok: 0, res: [], rival: rv, p: (window.activeLevel && ["A1", "A2"].indexOf(activeLevel()) > -1) ? 0.62 : 0.74, t0: 0, vivo: true, resp: false, sesion: ++SES, rvResp: 0, id: null };
+  if (modo === "ultimo") { B.vidas = 3; B.fallos = 0; }
   return B;
  }
  function empezarBot(modo, aviso, bancoListo) {
-  var banco = bancoListo || bancoPalabras();
+  var banco = bancoListo || bancoModo(modo);
   if (banco.length < 4) { if (typeof window.toast === "function") window.toast("No hay suficientes palabras todavía."); return; }
   if (B) { B.vivo = false; clearInterval(B.tm); clearInterval(B.poll); }
-  nuevaB(modo, false, banco);
+  nuevaB(modo, false, banco); if (modo === "ultimo") { B.vidas = 3; B.fallos = 0; }
   if (aviso && typeof window.toast === "function") window.toast(aviso);
   var s0 = B.sesion; salaVS(s0, Date.now() + 3300, pregunta);
  }
@@ -352,7 +393,7 @@
  function pantalla(html) { var r = el("bt-root"); if (r) r.innerHTML = '<div class="bt-juego">' + html + '</div>'; }
  function buscar(modo) {
   var u = usr(), R = repo();
-  var banco = bancoPalabras();
+  var banco = bancoModo(modo, true);
   if (!u || !R || !R.batallaBuscar || banco.length < TOTAL) { empezarBot(modo, !u || !R ? "Sin conexión: practicas contra " + rivalInfo().nombre : "", banco.length >= 4 ? banco : null); return; }
   if (B) { B.vivo = false; clearInterval(B.tm); clearInterval(B.poll); }
   nuevaB(modo, true, null); var s = B.sesion, rv = rivalInfo();
@@ -423,8 +464,8 @@
   var largo = q.ops.some(function (o) { return o.length > 34; });
   raiz.innerHTML = '<div class="bt-juego"><div class="bt-stage">' + cabecera() +
    '<div class="bt-preg" lang="' + (q.lang || "es") + '"><div>' + (q.sub ? '<small class="bt-sub">' + esc(q.sub) + '</small>' : '') + '<span class="bt-pal">' + esc(q.q) + '</span></div></div>' +
-   '<div class="bt-tiempo" role="progressbar" aria-label="Tiempo" aria-valuemin="0" aria-valuemax="' + TIEMPO + '"><i id="bt-barra"></i></div>' +
-   '<div class="bt-seg2"><span>Pregunta ' + (B.i + 1) + ' de ' + B.banco.length + '</span><span id="bt-seg">' + TIEMPO + ' s</span></div>' +
+   '<div class="bt-tiempo" role="progressbar" aria-label="Tiempo" aria-valuemin="0" aria-valuemax="' + TI() + '"><i id="bt-barra"></i></div>' +
+   '<div class="bt-seg2"><span>' + (B.modo === "ultimo" ? 'Vidas ' + vidasHTML() + ' · ' + B.ok + ' aciertos' : 'Pregunta ' + (B.i + 1) + ' de ' + B.banco.length) + '</span><span id="bt-seg">' + TI() + ' s</span></div>' +
    '<div class="bt-ops' + (largo ? " una" : q.ops.length === 3 ? " tres" : "") + '" id="bt-ops">' + ops + '</div><div class="bt-fb" id="bt-fb" aria-live="polite"></div>' +
    (B.pvp ? '<div style="text-align:center;margin-top:6px"><span class="bt-chip" id="bt-rvp">' + esc(B.rival.nombre) + ': ' + (B.rvResp || 0) + '/' + B.banco.length + '</span></div>' : '') + '</div></div>';
   var idx = B.i;
@@ -432,23 +473,23 @@
   clearInterval(B.tm);
   B.tm = setInterval(function () {
    if (!el("bt-barra") || !B.vivo || B.i !== idx) { clearInterval(B.tm); return; }
-   var t = (Date.now() - B.t0) / 1000, rest = Math.max(0, TIEMPO - t);
-   el("bt-barra").style.transform = "scaleX(" + (rest / TIEMPO) + ")"; var sg = el("bt-seg"); if (sg) sg.textContent = Math.ceil(rest) + " s";
+   var t = (Date.now() - B.t0) / 1000, rest = Math.max(0, TI() - t);
+   el("bt-barra").style.transform = "scaleX(" + (rest / TI()) + ")"; var sg = el("bt-seg"); if (sg) sg.textContent = Math.ceil(rest) + " s";
    if (rest <= 0 && !B.resp) { clearInterval(B.tm); responder(-1, idx); }
   }, 100);
  }
  function responder(k, idx) {
   if (B.resp || idx !== B.i) return; B.resp = true; clearInterval(B.tm);
   var q = B.banco[B.i], seg = (Date.now() - B.t0) / 1000, bien = k === q.ok, pts = 0, s = B.sesion;
-  if (bien) { B.combo++; B.ok++; pts = 100 + Math.round(100 * Math.max(0, TIEMPO - seg) / TIEMPO) + Math.min(100, 20 * (B.combo - 1)); B.yo += pts; tono([880, 1320], 0.16, 0.08); }
+  if (bien) { B.combo++; B.ok++; pts = 100 + Math.round(100 * Math.max(0, TI() - seg) / TI()) + Math.min(100, 20 * (B.combo - 1)); B.yo += pts; tono([880, 1320], 0.16, 0.08); }
   else { B.combo = 0; tono([233, 196], 0.25, 0.07); }
   B.res[B.i] = bien ? 1 : 0; (B.hist = B.hist || [])[B.i] = { q: q.q, sub: q.sub, ans: q.ops[q.ok], pick: k >= 0 ? q.ops[k] : null, bien: bien, seg: seg, why: q.why }; if (B.combo > (B.maxC || 0)) B.maxC = B.combo;
   if (B.pvp) {
    var u = usr(), R = repo();
    try { R.batallaResponder(u, B.id, B.i, bien, pts).then(function (st) { if (vigente(s)) actualizarRival(st); }).catch(function () {}); } catch (_) {}
   } else {
-   var rvOk = Math.random() < B.p, rvSeg = 2 + Math.random() * 7;
-   if (rvOk) B.rv += 100 + Math.round(100 * Math.max(0, TIEMPO - rvSeg) / TIEMPO) + Math.min(60, 12 * Math.floor(Math.random() * 4));
+   var rvOk = Math.random() < B.p, rvSeg = B.modo === "carrera" ? 1.2 + Math.random() * 3.3 : 2 + Math.random() * 7;
+   if (rvOk) B.rv += 100 + Math.round(100 * Math.max(0, TI() - rvSeg) / TI()) + Math.min(60, 12 * Math.floor(Math.random() * 4));
   }
   var ops = el("bt-ops").querySelectorAll(".bt-op");
   [].forEach.call(ops, function (b, n) { b.disabled = true; if (n === q.ok) b.classList.add("bien"); else if (n === k) b.classList.add("mal"); else b.classList.add("fade"); });
@@ -457,13 +498,22 @@
   var fb = el("bt-fb");
   if (fb) fb.innerHTML = bien ? '<b>¡Bien! +' + pts + '</b>' + (B.combo > 1 ? ' · racha x' + B.combo : '') : (k < 0 ? '<b>Se acabó el tiempo</b>' : '<b>Casi…</b>') + (q.why ? '<br>' + esc(q.why) : '');
   var sg = el("bt-seg"); if (sg) sg.textContent = "";
-  setTimeout(function () { if (!vigente(s)) return; B.i++; B.i >= B.banco.length ? fin() : pregunta(); }, bien ? 1100 : 2300);
+  if (B.modo === "ultimo" && !bien) { B.vidas = Math.max(0, B.vidas - 1); B.fallos++; }
+  setTimeout(function () {
+   if (!vigente(s)) return; B.i++;
+   var eliminado = B.modo === "ultimo" && B.vidas <= 0;
+   if (eliminado && B.pvp) { var u2 = usr(), R2 = repo(); for (var j = B.i; j < B.banco.length; j++) { try { R2.batallaResponder(u2, B.id, j, false, 0).catch(function () {}); } catch (_) {} } }
+   (B.i >= B.banco.length || eliminado) ? fin() : pregunta();
+  }, bien ? 1100 : 2300);
  }
 
  /* ---------- final ---------- */
  function fin() {
   clearInterval(B.tm);
-  if (!B.pvp) { mostrarFin(B.yo > B.rv, B.yo === B.rv, 0); return; }
+  if (!B.pvp) {
+   if (B.modo === "ultimo") { var gU = B.ok >= 10; if (gU && B.rv >= B.yo) B.rv = Math.max(0, B.yo - 60); if (!gU && B.rv <= B.yo) B.rv = B.yo + 60; mostrarFin(gU, false, 0); return; }
+   mostrarFin(B.yo > B.rv, B.yo === B.rv, 0); return;
+  }
   /* en vivo: esperar a que el rival termine (el servidor decide el resultado) */
   var s = B.sesion, u = usr(), R = repo(), t0 = Date.now();
   pantalla('<div class="bt-stage bt-buscar"><span class="bt-beta">BETA</span><div class="bt-radar" aria-hidden="true">⏳</div><h2>¡Terminaste!</h2><p id="bt-esp">Esperando a que ' + esc(B.rival.nombre) + ' termine…</p><p style="margin-top:8px"><b>' + B.yo + '</b> puntos</p></div>');
@@ -499,8 +549,8 @@
   try { var r1 = rangoActual(); if (r0 && r1 && r1.nivel > r0.nivel) subio = r1; } catch (_) {}
   if (gana) { try { if (window.EvoVictoria) EvoVictoria.fin(); if (window.EvoJuice) EvoJuice.confetti(); } catch (_) {} }
   else if (!empate) tono([392, 330], 0.3, 0.06);
-  var hist = (B.hist || []).filter(Boolean), fallos = hist.filter(function (h) { return !h.bien; }), tot = B.banco.length;
-  var prom = hist.length ? (hist.reduce(function (a, h) { return a + Math.min(TIEMPO, h.seg || 0); }, 0) / hist.length) : 0;
+  var hist = (B.hist || []).filter(Boolean), fallos = hist.filter(function (h) { return !h.bien; }), tot = B.modo === "ultimo" ? Math.max(1, hist.length) : B.banco.length;
+  var prom = hist.length ? (hist.reduce(function (a, h) { return a + Math.min(TI(), h.seg || 0); }, 0) / hist.length) : 0;
   var rapidas = hist.filter(function (h) { return h.bien && h.seg < 2; }).length;
   var cYo = window.EvoTesoro ? EvoTesoro.headMio(68) : "", cRv = pvp && window.EvoTesoro ? EvoTesoro.headDe(rv.skin, 68) : "";
   var yoAv = cYo || '<img src="assets/mascot/evo_success.png" alt="">';
@@ -531,13 +581,13 @@
  }
 
  function vista() {
-  css(); css2(); css3(); css4(); if (B) { B.vivo = false; clearInterval(B.tm); clearInterval(B.poll); }
+  css(); css2(); css3(); css4(); css5(); if (B) { B.vivo = false; clearInterval(B.tm); clearInterval(B.poll); }
   setTimeout(ligar, 0);
   document.body.classList.add("bt-en-mundo");
   return lobby("txt");
  }
  window.addEventListener("hashchange", function () { if (!/^#\/batalla/.test(location.hash)) document.body.classList.remove("bt-en-mundo"); });
- window.EvoBatalla = { vista: vista, buscar: buscar, empezar: empezarBot, _banco: bancoPalabras, bancoNivel: function (lv, n) { return bancoPalabras(lv, n); }, temas: temasDisponibles, armar: armarBanco, estilos: function () { css(); css2(); css3(); css4(); }, rango: rangoActual };
+ window.EvoBatalla = { vista: vista, buscar: buscar, empezar: empezarBot, _banco: bancoPalabras, bancoNivel: function (lv, n) { return bancoPalabras(lv, n); }, temas: temasDisponibles, armar: armarBanco, estilos: function () { css(); css2(); css3(); css4(); css5(); }, rango: rangoActual };
  if (window.VIEWS) window.VIEWS.batalla = vista;
 
  /* tarjeta de entrada en Práctica (sin tocar el código de esa pantalla); se engancha cuando ya cargó todo */

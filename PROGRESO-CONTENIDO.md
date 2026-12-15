@@ -65,3 +65,7 @@
 - `api/checkout-premium.js` (nuevo): valida sesión y precio en la base, crea pago único en MXN en Stripe Checkout. `api/stripe-webhook.js`: nueva rama para `metadata.tipo=premium` (checkout.session.completed pagado y async_payment_succeeded) → `sistema_premium_entregar` (idempotente, verifica monto contra el catálogo).
 - Base: `evo_compras_premium`, `sistema_premium_preparar` (tope mensual $300 menores/sin edad, $1000 adultos), `sistema_premium_entregar` (solo service_role).
 - Tienda: botón "Comprar por $X MXN" con casilla de autorización de adulto; regreso `?premium=ok` espera la activación. Los códigos de canje siguen como opción secundaria. Términos: apartado 4-bis.
+
+## Actualización 93 — Fase 6: modos de batalla nuevos
+- Selector de modo en el lobby: ⚔️ Clásico, 🏎️ Carrera (12 palabras, 6 s cada una, el tutor responde más rápido), 🔤 Ortografía (elige la palabra bien escrita; opciones con errores generados) y 💀 Último en pie (3 vidas, hasta 20 preguntas; gana quien llega a 10 aciertos).
+- Los cuatro modos se juegan EN VIVO contra otro alumno (10 preguntas iguales para los dos; el servidor decide). Si nadie llega en 25 s, se juega contra el tutor. En 'Último en pie' el eliminado manda el resto como falladas. Migración: evo_batalla_modos_nuevos_en_vivo (modos 'carrera','orto','ultimo' permitidos). Premios y topes del Tesoro sin cambios.
