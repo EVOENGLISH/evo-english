@@ -2685,7 +2685,7 @@ function unitView(lv,n){var us=UNITS[lv]||UNITS.A1,u=us[n-1];if(!u)return unitsV
 <script src="guiadas.js"></script>
 <script src="conversar.js"></script>
 <script src="legal.js"></script>
-<script src="telemetria.js"></script><script src="iconos.js"></script><script src="videos-evo.js"></script><script src="certificado.js"></script><script src="mundial.js"></script>
+<script src="telemetria.js"></script><script src="iconos.js"></script><script src="videos-evo.js"></script><script src="certificado.js"></script><script src="mundial.js"></script><script src="batalla.js"></script>
 <script src="pack-engine.js"></script>
 <script src="pack-A1.js"></script><script src="pack-A2.js"></script><script src="pack-B1.js"></script><script src="pack-B2.js"></script><script src="pack-C1.js"></script>
 <script src="juice.js"></script>
@@ -4323,6 +4323,7 @@ insignias:function(){var niveles=Object.keys(LEVELS);
  +'<div class="insignias-grid">'+niveles.map(function(lv){var conseguida=(PROG.insignias||[]).indexOf(lv)>-1;
   return '<div class="insignia-card'+(conseguida?" conseguida":" bloqueada")+'"><div class="insignia-ico">'+(conseguida?ic("trophy",28):ic("lock",28))+'</div><b>Nivel '+esc(lv)+'</b><small>'+esc((LEVELS[lv]&&LEVELS[lv].name)||"")+' completado</small>'
    +(conseguida?'<span class="pill" style="margin-top:8px">Conseguida</span><button class="btn" type="button" data-a="cert" data-lv="'+esc(lv)+'" style="margin-top:10px;padding:8px 14px;font-size:14px">Ver certificado</button>':'<span class="pill" style="margin-top:8px;opacity:.55">Termina '+esc(lv)+' para desbloquear</span>')+'</div>'}).join("")+'</div>'+insigniasExtraHTML()},
+batalla:function(){return window.EvoBatalla?window.EvoBatalla.vista():"<div class=\"card\"><p class=\"es2\">Cargando…</p></div>"},
 clasificacion:function(){if(window.EvoMundial)return window.EvoMundial.vista();setTimeout(cargarClasificacionAsync,0);
  return crumbs([["Progreso","#/progreso"],["Clasificación"]])+'<div class="hero"><div><h1>Clasificación EVO</h1></div></div><div id="clasif-list" class="card"><p class="es2">Cargando…</p></div>'},
 perfil:function(){var lv=activeLevel(),u=cur();

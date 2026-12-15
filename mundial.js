@@ -152,7 +152,7 @@
    '<div class="mun-hero"><span class="mun-globo">' + eIco("mundo", 96, "🌍") + '</span><h1>Clasificación mundial</h1><p>Compite con alumnos de todo el planeta. ¡Sube de rango y representa a tu país!</p></div>' +
    '<div id="mun-root"><div id="mun-ctrl">' + controles() + '</div><div id="mun-me"></div><div class="card" id="mun-body" style="padding:8px 12px"><p class="es2">Cargando clasificación…</p></div>' +
    '<div id="mun-paises"></div>' +
-   '<div class="mun-batalla"><b>' + eIco("batalla", 30, "⚔️") + ' Batallas de preguntas</b><p style="margin:6px 0 0;font-size:14px">Muy pronto: enfréntate a alumnos de tu mismo rango en duelos de preguntas, estilo Clash Royale. Gana trofeos y sube de liga.</p><button type="button" class="btn ghost" disabled>Próximamente</button></div>' +
+   '<div class="mun-batalla"><b>' + eIco("batalla", 30, "⚔️") + ' Batallas de preguntas <span style="background:#FFD60A;color:#3B2A00;font:800 11px Arial;border-radius:99px;padding:3px 9px;margin-left:6px">BETA</span></b><p style="margin:6px 0 0;font-size:14px">Duelo de 10 preguntas contra tu tutor. Muy pronto: retos contra otros alumnos y trofeos.</p><a class="btn" href="#/batalla" style="display:inline-block;margin-top:10px;text-decoration:none;opacity:1">¡Jugar ahora!</a></div>' +
    '<p style="text-align:center;margin-top:16px"><span class="mun-live"><i></i> En vivo · se actualiza sola</span></p>' +
    '<button type="button" class="btn ghost" id="mun-editar" style="width:100%;margin-top:8px">✏️ Mi perfil mundial (apodo, país, privacidad)</button></div>';
  }
