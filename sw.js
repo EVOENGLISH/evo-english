@@ -10,7 +10,7 @@
 /* Sube este número cuando cambie el contenido cacheado (index.html,
    íconos, manifest) para forzar a los dispositivos a bajar la versión
    nueva en el siguiente arranque. */
-var CACHE_VERSION = "evo-english-v115";
+var CACHE_VERSION = "evo-english-v116";
 var APP_SHELL = [
  "./",
  "./index.html",
@@ -44,6 +44,7 @@ var APP_SHELL = [
  "./fx-bolt-off.webp",
  "./fx-bolt-on.webp",
  "./tema.js",
+ "./accesibilidad.js",
  "./supabaseRepo.js",
  "./retosRepo.js",
  "./icons/icon-192.png",
@@ -110,7 +111,8 @@ var APP_SHELL = [
 self.addEventListener("install", function (ev) {
  ev.waitUntil(
   caches.open(CACHE_VERSION).then(function (cache) {
-   return cache.addAll(APP_SHELL);
+   /* cada archivo por separado: si uno falta (aún no subido), los demás se guardan igual */
+   return Promise.all(APP_SHELL.map(function (u) { return cache.add(u).catch(function () {}); }));
   }).then(function () { return self.skipWaiting(); })
  );
 });
