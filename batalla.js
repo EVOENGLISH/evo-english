@@ -341,7 +341,7 @@
   return '<section class="bt-modos2" aria-label="Modos de juego"><h2>Elige cómo jugar</h2>' + tarjeta("txt", "⚔️", "Clásico", "10 preguntas de inglés contra otro alumno. ¡Gana el que sepa más!", { grande: true }) +
    '<div class="bt-mgrid">' + tarjeta("combate", "🥊", "Combate", "LEVO y LEVA cara a cara: tus aciertos son ataques") + tarjeta("carrera", "⏱️", "Contrarreloj", "El reloj corre rápido: 6 segundos por palabra") +
    tarjeta("orto", "🔤", "Ortografía", "¿Cuál palabra está bien escrita?") + tarjeta("ultimo", "❤️", "Último en pie", "3 vidas. Si fallas tres veces, caes") + '</div>' +
-   '<h2 class="bt-h2b">🎮 Aventuras</h2><div class="bt-mgrid">' + tarjeta("escape", "🏃", "Escape mortal", "Corre, salta y elige la puerta correcta", { juego: 1, extra: "Récord: " + rs.escape + " m" }) +
+   '<h2 class="bt-h2b">🎮 Aventuras</h2><div class="bt-mgrid av">' + tarjeta("escape", "🏃", "Escape mortal", "Corre, salta y elige la puerta correcta", { juego: 1, extra: "Récord: " + rs.escape + " m" }) +
    tarjeta("defensa", "🏰", "Defensa del reino", "Lanza hechizos con tu inglés", { juego: 1, extra: "Récord: " + rs.defensa + " oleadas" }) + '</div></section>';
  }
  function css7() {
@@ -349,7 +349,7 @@
   var st = document.createElement("style"); st.id = "bt-css7";
   st.textContent = [
    ".bt-modos2{margin:14px 0 6px}.bt-modos2 h2{margin:0 0 10px;font:800 18px 'Space Grotesk',Arial,sans-serif;color:#fff}.bt-modos2 .bt-h2b{margin-top:18px}",
-   ".bt-mgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media (min-width:900px){.bt-mgrid{grid-template-columns:repeat(3,1fr)}}",
+   ".bt-mgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media (min-width:900px){.bt-mgrid{grid-template-columns:repeat(4,1fr)}.bt-mgrid.av{grid-template-columns:repeat(2,1fr)}}",
    ".bt-mc{display:flex;flex-direction:column;border-radius:20px;overflow:hidden;background:rgba(30,12,70,.75);border:2px solid rgba(167,139,250,.55);box-shadow:0 6px 18px rgba(0,0,0,.35)}",
    ".bt-mc.grande{margin-bottom:12px;border-color:#FBBF24;box-shadow:0 0 0 2px rgba(251,191,36,.25),0 10px 26px rgba(124,58,237,.5)}",
    ".bt-mc-img{position:relative;aspect-ratio:3/2;background:linear-gradient(135deg,#5B21B6,#1E1B4B);display:flex;align-items:center;justify-content:center;overflow:hidden}.bt-mc.grande .bt-mc-img{aspect-ratio:16/9}",
@@ -358,6 +358,8 @@
    ".bt-mc-b p{margin:0;font:500 12.5px/1.3 'DM Sans',system-ui,sans-serif;color:rgba(255,255,255,.85)}.bt-mc.grande .bt-mc-b p{font-size:14px}.bt-mc-b em{font-style:normal;font-weight:800;font-size:12px;color:#FDE68A}",
    ".bt-mc-play{margin-top:auto;border:0;border-radius:99px;padding:11px 14px;font:800 14px 'Space Grotesk',Arial,sans-serif;color:#fff;cursor:pointer;background:linear-gradient(180deg,#A855F7,#7C3AED);box-shadow:0 4px 0 #5B1FA8;min-height:44px}.bt-mc-play:active{transform:translateY(3px);box-shadow:0 1px 0 #5B1FA8}",
    ".bt-mc.grande .bt-mc-play{font-size:20px;padding:15px 18px;background:linear-gradient(180deg,#FBBF24,#F59E0B);color:#3B0764;box-shadow:0 5px 0 #B45309}",
+   ".bt-modos2{max-width:1100px}",
+   "@media (min-width:900px){.bt-mc.grande{flex-direction:row;align-items:stretch}.bt-mc.grande .bt-mc-img{flex:0 0 58%;aspect-ratio:3/2;max-height:380px}.bt-mc.grande .bt-mc-b{justify-content:center;padding:18px 24px}.bt-mc.grande .bt-mc-b h3{font-size:30px}.bt-mc.grande .bt-mc-b p{font-size:16px}.bt-mc.grande .bt-mc-play{margin-top:10px;max-width:340px}}",
    ".bt-mc-prac{border:0;background:transparent;color:rgba(255,255,255,.75);font:600 12px 'DM Sans',system-ui,sans-serif;text-decoration:underline;cursor:pointer;padding:4px;min-height:32px}"
   ].join("");
   document.head.appendChild(st);
