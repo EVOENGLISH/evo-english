@@ -66,7 +66,7 @@
 
  ["pointerdown", "keydown", "touchstart"].forEach(function (ev) { window.addEventListener(ev, function () { toque = Date.now(); }, { passive: true }); });
  setInterval(function () { try { if (document.visibilityState === "visible" && Date.now() - toque < 90000 && usuario()) { pend.seg += 15; } if (document.visibilityState === "visible" && usuario()) { pend.con += 15; } } catch (_) {} }, 15000);
- setInterval(function () { cargar(); api.flush(); }, 60000);
+ setInterval(function () { cargar(); api.flush(); }, 30000);
  setTimeout(function () { cargar(); api.flush(); }, 8000);
  document.addEventListener("visibilitychange", function () { if (document.visibilityState === "hidden") api.flush(); });
  window.addEventListener("pagehide", function () { api.flush(); });

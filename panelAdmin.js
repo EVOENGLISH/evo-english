@@ -93,7 +93,8 @@ var PanelAdmin = (function () {
   * leyendo o escuchando). "Activo" = minutos en que tocaron la pantalla.
   * Primera/última = hora (México) en que se vio al alumno ese día.
   * --------------------------------------------------------------------- */
- var TIEMPO_ULT = null;
+ var TIEMPO_ULT = null, TIEMPO_T = null;
+ function TIEMPO_HOY(dia) { return dia === new Date().toLocaleDateString('en-CA', { timeZone: 'America/Mexico_City' }); }
  function seccionTiempo() {
   return '<section class="pa-card" id="pa-tiempo-sec"><h2>⏱️ Tiempo en la app (clase virtual)</h2>'
    + '<div class="pa-tfil"><label>Día <input type="date" id="pa-t-dia"></label> <label>Meta (min) <input type="number" id="pa-t-meta" min="1" max="600" value="120"></label> '
@@ -107,17 +108,22 @@ var PanelAdmin = (function () {
   TIEMPO_ULT = d;
   var meta = Math.max(1, parseInt((document.getElementById("pa-t-meta") || {}).value, 10) || 120) * 60;
   var L = d.alumnos, cumplen = L.filter(function (a) { return a.conectado >= meta; }).length, vinieron = L.filter(function (a) { return a.conectado > 0; }).length;
-  var h = '<p class="pa-hint"><b>' + cumplen + '</b> de ' + L.length + ' alumnos completaron la meta · <b>' + vinieron + '</b> entraron a la app ese día.</p>';
+  var hoyMx = TIEMPO_HOY(d.dia), enl = L.filter(function (a) { return a.en_linea; }).length;
+  var h = (hoyMx ? '<p class="pa-live"><span class="pa-dot on"></span><b>' + enl + '</b> en línea ahora · <span class="pa-dot off"></span><b>' + L.filter(function (a) { return !a.en_linea && a.conectado > 0; }).length + '</b> desconectados · <span class="pa-dot nada"></span><b>' + L.filter(function (a) { return a.conectado === 0; }).length + '</b> sin entrar <small>(se actualiza solo cada 20 s · ' + esc(d.ahora || "") + ')</small></p>' : '') + '<p class="pa-hint"><b>' + cumplen + '</b> de ' + L.length + ' alumnos completaron la meta · <b>' + vinieron + '</b> entraron a la app ese día.</p>';
   h += L.map(function (a) {
    var pct = Math.min(100, Math.round(100 * a.conectado / meta)), ok = a.conectado >= meta, nada = a.conectado === 0;
-   return '<div class="pa-rec"><div><b>' + esc(a.nombre) + '</b><small>@' + esc(a.usuario) + ' · ' + (nada ? 'No entró' : 'de ' + esc(a.primera || "?") + ' a ' + esc(a.ultima || "?") + ' · activo ' + hm(a.activo) + ' · ' + a.lecciones + ' lecciones · ' + a.preguntas + ' preguntas') + '</small>'
+   var est = !hoyMx ? '' : (a.en_linea ? '<span class="pa-est on">🟢 En línea</span>' : (nada ? '<span class="pa-est nada">⚪ No ha entrado</span>' : '<span class="pa-est off">🔴 Desconectado' + (a.hace_seg != null ? ' (hace ' + (a.hace_seg >= 3600 ? Math.floor(a.hace_seg / 3600) + ' h ' + Math.floor((a.hace_seg % 3600) / 60) + ' min' : Math.max(1, Math.round(a.hace_seg / 60)) + ' min') + ')' : '') + '</span>'));
+   return '<div class="pa-rec"><div><b>' + esc(a.nombre) + '</b> ' + est + '<small>@' + esc(a.usuario) + ' · ' + (nada ? 'No entró' : 'de ' + esc(a.primera || "?") + ' a ' + esc(a.ultima || "?") + ' · activo ' + hm(a.activo) + ' · ' + a.lecciones + ' lecciones · ' + a.preguntas + ' preguntas') + '</small>'
     + pctBar(pct, ok ? '#16A34A' : (nada ? '#E5484D' : '#F59E0B')) + '</div><b>' + (ok ? '✅ ' : '') + hm(a.conectado) + '</b></div>';
   }).join("");
   el.innerHTML = h;
  }
+ async function cargarTiempoSolo() { var i = document.getElementById("pa-t-dia"); try { pintarTiempo(await LoginOnboarding.usuarios.tiempoDia(i ? i.value : null)); } catch (e) {} }
  async function cargarTiempo() {
   var inp = document.getElementById("pa-t-dia"); if (inp && !inp.value) { var n = new Date(); inp.value = new Date(n.getTime() - n.getTimezoneOffset() * 60000).toISOString().slice(0, 10); }
   try { pintarTiempo(await LoginOnboarding.usuarios.tiempoDia(inp ? inp.value : null)); } catch (e) { pintarTiempo(null); }
+  if (TIEMPO_T) clearInterval(TIEMPO_T);
+  TIEMPO_T = setInterval(function () { if (!document.getElementById("pa-tiempo")) { clearInterval(TIEMPO_T); TIEMPO_T = null; return; } if (document.visibilityState === "visible") cargarTiempoSolo(); }, 20000);
   var r = document.getElementById("pa-t-ref"), c = document.getElementById("pa-t-csv"), m = document.getElementById("pa-t-meta");
   if (r && !r._ok) { r._ok = 1; r.addEventListener("click", cargarTiempo); if (inp) inp.addEventListener("change", cargarTiempo); if (m) m.addEventListener("input", function () { if (TIEMPO_ULT) pintarTiempo(TIEMPO_ULT); }); }
   if (c && !c._ok) { c._ok = 1; c.addEventListener("click", function () {

@@ -100,3 +100,6 @@
 ## Actualización 100 — Tiempo en la app para clases virtuales
 - Nueva sección «⏱️ Tiempo en la app» en el panel del maestro: por alumno y por día, minutos conectado (app abierta y a la vista), minutos activo, primera y última hora (México), lecciones y preguntas; barra de meta (120 min por defecto, editable), selector de día y descarga CSV.
 - BD: columnas seg_conectado/primera/ultima en evo_actividad_dia; funciones evo_latido_s y admin_tiempo_dia. telemetria.js manda el latido cada ~60 s. sw.js v150.
+
+## Actualización 101 — En línea / Desconectado
+- El panel muestra 🟢 En línea (latido en los últimos 100 s), 🔴 Desconectado (hace X min) o ⚪ No ha entrado por alumno, con contadores arriba; se actualiza solo cada 20 s. La app manda el latido cada 30 s. Precio mostrado en landing: $2,350/mes. sw.js v152.
