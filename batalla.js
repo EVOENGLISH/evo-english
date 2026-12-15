@@ -360,6 +360,12 @@
    ".bt-mc.grande .bt-mc-play{font-size:20px;padding:15px 18px;background:linear-gradient(180deg,#FBBF24,#F59E0B);color:#3B0764;box-shadow:0 5px 0 #B45309}",
    ".bt-modos2{max-width:1100px}",
    "@media (min-width:900px){.bt-mc.grande{flex-direction:row;align-items:stretch}.bt-mc.grande .bt-mc-img{flex:0 0 58%;aspect-ratio:3/2;max-height:380px}.bt-mc.grande .bt-mc-b{justify-content:center;padding:18px 24px}.bt-mc.grande .bt-mc-b h3{font-size:30px}.bt-mc.grande .bt-mc-b p{font-size:16px}.bt-mc.grande .bt-mc-play{margin-top:10px;max-width:340px}}",
+   ".bt-sheet{position:fixed;inset:0;z-index:2147483000;background:rgba(12,4,32,.88);overflow-y:auto;-webkit-overflow-scrolling:touch;padding:58px 12px 90px}.bt-sheet[hidden]{display:none!important}",
+   ".bt-sheet-in{position:relative;max-width:760px;margin:0 auto}.bt-sheet-x{position:sticky;top:0;float:right;z-index:2;width:40px;height:40px;border-radius:50%;border:2px solid rgba(255,255,255,.5);background:#4C1D95;color:#fff;font-size:18px;cursor:pointer}",
+   ".bt-modos2{max-width:760px;margin:0}.bt-modos2 h2{font-size:16px;margin-bottom:8px}.bt-mgrid{gap:8px}.bt-mc{border-radius:14px;border-width:1.5px}.bt-mc-img,.bt-mc.grande .bt-mc-img{aspect-ratio:16/9}.bt-mc.grande .bt-mc-img{aspect-ratio:21/9}.bt-mc-img span{font-size:38px}",
+   ".bt-mc-b{padding:7px 9px 9px;gap:4px}.bt-mc-b h3{font-size:14px}.bt-mc.grande .bt-mc-b h3{font-size:17px}.bt-mc-b p{font-size:11px}.bt-mc.grande .bt-mc-b p{font-size:12px}.bt-mc.grande{margin-bottom:8px}",
+   ".bt-mc-play,.bt-mc.grande .bt-mc-play{font-size:12.5px;padding:8px 10px;min-height:38px;box-shadow:0 3px 0 #5B1FA8}.bt-mc.grande .bt-mc-play{font-size:15px;box-shadow:0 3px 0 #B45309}.bt-mc-prac{font-size:11px;min-height:28px}",
+   "@media (min-width:900px){.bt-mgrid{grid-template-columns:repeat(4,1fr)}.bt-mc.grande{flex-direction:row}.bt-mc.grande .bt-mc-img{flex:0 0 50%;aspect-ratio:3/2;max-height:210px}.bt-mc.grande .bt-mc-b h3{font-size:20px}.bt-mc.grande .bt-mc-play{max-width:260px}.bt-mgrid.av{grid-template-columns:repeat(2,1fr)}}",
    ".bt-mc-prac{border:0;background:transparent;color:rgba(255,255,255,.75);font:600 12px 'DM Sans',system-ui,sans-serif;text-decoration:underline;cursor:pointer;padding:4px;min-height:32px}"
   ].join("");
   document.head.appendChild(st);
@@ -373,9 +379,10 @@
    '<main class="bt-main"><header class="bt-bar"><a class="bt-x" href="#/inicio" aria-label="Salir de las batallas">✕</a><span class="bt-beta">BETA</span><span class="bt-troph" id="bt-troph" aria-label="Trofeos">🏆 <b>' + (b.trofeos || 0) + '</b></span>' + (window.EvoTesoro ? EvoTesoro.chipsHTML() : '') + '<span class="bt-me" aria-hidden="true"><img src="' + rv.img + '" alt=""><i></i></span></header>' +
    '<section class="bt-heroN"><div class="bt-mas"><img src="' + rv.img + '" alt="' + rv.nombre + '"></div>' +
    '<div class="bt-txt"><h1>¿Listo para <em>jugar</em>?</h1><p>Demuestra lo que sabes de inglés</p>' +
+   '<button type="button" class="bt-play" id="bt-abrir" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5"/><line x1="13" x2="19" y1="19" y2="13"/><line x1="16" x2="20" y1="16" y2="20"/><line x1="19" x2="21" y1="21" y2="19"/><polyline points="14.5 6.5 18 3 21 3 21 6 17.5 9.5"/><line x1="5" x2="9" y1="14" y2="18"/><line x1="7" x2="4" y1="17" y2="20"/><line x1="3" x2="5" y1="19" y2="21"/></svg><span>JUGAR AHORA</span><b aria-hidden="true">›</b></button>' +
    '<button type="button" class="bt-prac" id="bt-clase">👥 Nueva clase</button> <button type="button" class="bt-prac" id="bt-tesoro">🎁 Tesoro</button>' +
    '<small class="bt-auto">✨ Tu nivel se ajusta automáticamente</small>' +
-   '</div></section>' + tarjetasModos() +
+   '</div></section>' + '<div class="bt-sheet" id="bt-sheet" hidden role="dialog" aria-modal="true" aria-label="Elige cómo jugar"><div class="bt-sheet-in"><button type="button" class="bt-sheet-x" id="bt-sheet-x" aria-label="Cerrar">✕</button>' + tarjetasModos() + '</div></div>' +
    '<section class="bt-stats" aria-label="Tus estadísticas"><div><span>🏆</span><b id="bt-s-t">' + (b.trofeos || 0) + '</b><small>Trofeos</small></div><div><span>⭐</span><b id="bt-s-g">' + (b.gan || 0) + '</b><small>Victorias</small></div><div><span>⚔️</span><b id="bt-s-j">' + (b.jug || 0) + '</b><small>Batallas</small></div>' +
    '<div class="bt-rk"><span class="bt-esc" style="--rc:' + (rg ? rg.c : "#8B5CF6") + '">' + (rg ? rg.em : "🛡️") + '</span><div><small>' + (rg ? (rg.top ? "Rango máximo: " + rg.n : "Hacia " + rg.prox) : "Tu rango") + '</small><div class="bt-barra" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + (rg ? rg.pct : 0) + '"><i style="width:' + (rg ? rg.pct : 0) + '%"></i></div>' + (rg ? '<em>' + rg.n + (rg.div ? " " + rg.div : "") + '</em>' : '') + '</div></div></section>' +
    '<section class="bt-clas" id="bt-arena"><div class="bt-clh"><h3>📊 Clasificación</h3><a href="#/clasificacion">Ver ranking ›</a></div><p class="es2">Cargando…</p></section>' +
@@ -401,6 +408,9 @@
    var sel = r.getAttribute("data-sel") || "txt";
    var mb = e.target.closest("[data-modo]");
    if (mb) { r.setAttribute("data-sel", mb.getAttribute("data-modo")); [].forEach.call(r.querySelectorAll("[data-modo]"), function (x) { var on = x === mb; x.classList.toggle("on", on); x.setAttribute("aria-checked", on ? "true" : "false"); }); tono([660, 880], 0.08, 0.05); return; }
+   var sh = el("bt-sheet");
+   if (e.target.closest("#bt-abrir")) { if (sh) { sh.hidden = false; document.body.style.overflow = "hidden"; var xb = el("bt-sheet-x"); if (xb) xb.focus(); } tono([660, 880], 0.08, 0.05); return; }
+   if (sh && !sh.hidden && (e.target.closest("#bt-sheet-x") || e.target === sh)) { sh.hidden = true; document.body.style.overflow = ""; return; }
    var jb = e.target.closest("[data-jugar]"), pb = e.target.closest("[data-prac]");
    if (jb) { tono([660, 880], 0.08, 0.05); buscar(jb.getAttribute("data-jugar")); return; }
    if (pb) { empezarBot(pb.getAttribute("data-prac")); return; }
