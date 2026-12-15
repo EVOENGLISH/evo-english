@@ -86,7 +86,7 @@
   ".av-run .rw-wolf::before,.av-run .rw-wolf::after,.av-run::before,.av-run::after{display:none!important;background:none!important}",
   "html:not([data-tema=\"dark\"]) .av-run,html:not([data-tema=\"dark\"]) .av-run h2,html:not([data-tema=\"dark\"]) .av-run .rx,html:not([data-tema=\"dark\"]) .av-frase b{color:#0B1B33!important}",
   "html:not([data-tema=\"dark\"]) .av-run .es2{color:#5B6B85!important}",
-  "html:not([data-tema=\"dark\"]) .av-run .rw-bubble,html:not([data-tema=\"dark\"]) .av-run .av-frase{background:#fff!important;color:#0B1B33!important;border:2px solid #D3E0F4!important;box-shadow:0 4px 0 #D3E0F4}",
+  "html:not([data-tema=\"dark\"]) .av-run .av-frase{background:#fff!important;color:#0B1B33!important;border:2px solid #D3E0F4!important;box-shadow:0 4px 0 #D3E0F4}",
 
   /* PRONUNCIACION POR PALABRA */
   ".pw{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px;font-size:18px;font-weight:800}",
