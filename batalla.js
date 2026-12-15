@@ -331,7 +331,7 @@
  }
  function tarjeta(id, em, t, d, o) {
   o = o || {};
-  return '<article class="bt-mc' + (o.grande ? ' grande' : '') + '"><div class="bt-mc-img"><span aria-hidden="true">' + em + '</span><img src="assets/modos/' + id + '.webp" alt="" loading="lazy" onerror="this.remove()"></div>' +
+  return '<article class="bt-mc' + (o.grande ? ' grande' : '') + '"><div class="bt-mc-img"><span aria-hidden="true">' + em + '</span><img src="modo_' + id + '.webp" alt="" loading="lazy" onerror="this.remove()"></div>' +
    '<div class="bt-mc-b"><h3>' + t + '</h3><p>' + d + '</p>' + (o.extra ? '<em>' + o.extra + '</em>' : '') +
    '<button type="button" class="bt-mc-play" ' + (o.juego ? 'data-juego="' + id + '"' : 'data-jugar="' + id + '"') + '>JUGAR AHORA <b aria-hidden="true">›</b></button>' +
    (o.juego ? '' : '<button type="button" class="bt-mc-prac" data-prac="' + id + '">Practicar contra el robot</button>') + '</div></article>';
