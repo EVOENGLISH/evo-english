@@ -184,6 +184,44 @@
   document.head.appendChild(s);
  }
 
+ function css4() {
+  if (el("bt-css4")) return;
+  var s = document.createElement("style"); s.id = "bt-css4";
+  s.textContent = [
+   ".bt-sala{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding:6px 0 10px;position:relative;min-height:calc(100vh - 110px);justify-content:center}",
+   ".bt-vs-side{display:flex;flex-direction:column;align-items:center;gap:4px;animation:btIn .6s cubic-bezier(.2,.9,.3,1.2) both}.bt-vs-side.me{--dx:-110px}.bt-vs-side.rv{--dx:110px;animation-delay:.25s}",
+   "@keyframes btIn{from{opacity:0;transform:translateX(var(--dx))}to{opacity:1;transform:none}}",
+   ".bt-vs-av{width:118px;height:118px;flex:none;border-radius:50%;background:linear-gradient(145deg,#C026D3,#6D28D9);padding:4px;display:block;overflow:hidden;box-sizing:border-box;box-shadow:0 0 28px rgba(192,38,211,.55);animation:btIdle 3s ease-in-out infinite}.bt-vs-av img{width:100%;height:100%;display:block;border-radius:50%;object-fit:cover;object-position:top;background:#2A1370}",
+   ".bt-vs-av.pv{background:linear-gradient(145deg,#2563EB,#7C3AED);box-shadow:0 0 28px rgba(79,70,229,.6)}.bt-vs-av.pv{display:flex;align-items:center;justify-content:center}.bt-vs-av.pv span{font:800 48px 'Space Grotesk',Arial,sans-serif}",
+   ".bt-vs-side b{font:800 20px 'Space Grotesk',Arial,sans-serif;max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-shadow:0 2px 8px rgba(0,0,0,.6)}.bt-vs-side small{opacity:.9;font-weight:700}",
+   ".bt-rkb{display:inline-block;background:rgba(10,4,40,.6);border:1.5px solid var(--rc,#A78BFA);border-radius:99px;padding:3px 12px;font:800 13px 'Space Grotesk',Arial,sans-serif}",
+   ".bt-vs-x{font:italic 800 54px 'Space Grotesk',Arial,sans-serif;color:#FFD76A;text-shadow:0 0 22px rgba(255,200,60,.8),0 4px 0 #8A5A00;animation:btVs .7s .5s cubic-bezier(.2,1.6,.4,1) both}",
+   "@keyframes btVs{from{opacity:0;transform:scale(3) rotate(-12deg)}to{opacity:1;transform:none}}",
+   ".bt-cuenta{text-shadow:0 4px 18px rgba(0,0,0,.6)}.bt-cuenta.pop{animation:btPop .45s ease-out}.bt-cuenta.ya{color:#4ADE80}",
+   "@keyframes btPop{0%{transform:scale(2.2);opacity:0}60%{transform:scale(.92);opacity:1}100%{transform:scale(1)}}",
+   ".bt-ya{margin:0;font-weight:700;color:#E9DDFF}",
+   ".bt-stage.okf{animation:btOk .4s}.bt-stage.malf{animation:btMal .35s}@keyframes btOk{40%{box-shadow:0 0 0 4px rgba(74,222,128,.7),0 0 34px rgba(74,222,128,.5)}}@keyframes btMal{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}",
+   ".bt-jug span.sube{animation:btSube .5s}@keyframes btSube{40%{transform:scale(1.35);color:#FFD76A}}",
+   ".bt-res{display:flex;flex-direction:column;gap:12px;text-align:center}",
+   ".bt-subio{background:linear-gradient(90deg,#7C3AED,#C026D3);border-radius:16px;padding:12px;font:700 17px 'Space Grotesk',Arial,sans-serif;animation:btIn .6s both;--dx:0px;box-shadow:0 0 26px rgba(192,38,211,.6)}",
+   ".bt-rt{display:block!important;text-align:center;width:100%;margin:2px 0 0;font:800 42px 'Space Grotesk',Arial,sans-serif;color:#fff;text-shadow:0 3px 14px rgba(0,0,0,.6);animation:btVs .6s both}.bt-rt.gana{color:#FFD76A;text-shadow:0 0 24px rgba(255,200,60,.7),0 3px 0 #8A5A00}",
+   ".bt-rs{margin:0;color:#EADFFF;font-weight:600;text-shadow:0 2px 8px rgba(0,0,0,.7)}",
+   ".bt-podio{display:flex;justify-content:center;align-items:flex-end;gap:14px;margin:8px 0 2px}",
+   ".bt-pod{width:42%;max-width:180px;display:flex;flex-direction:column;align-items:center;gap:3px}.bt-pod b{font:800 15px 'Space Grotesk',Arial,sans-serif;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-shadow:0 2px 6px rgba(0,0,0,.7)}.bt-pod .pp{font-weight:700;color:#FFD76A;font-size:14px}",
+   ".bt-pod-av{position:relative;width:74px;height:74px;flex:none;border-radius:50%;background:linear-gradient(145deg,#C026D3,#6D28D9);padding:3px;display:flex;align-items:center;justify-content:center;box-sizing:border-box}.bt-pod-av img{max-width:100%;max-height:100%}.bt-pod-av img{width:100%;height:100%;border-radius:50%;object-fit:cover;object-position:top;background:#2A1370}.bt-pod-av span{font:800 30px 'Space Grotesk',Arial,sans-serif}.bt-pod-av .cr{position:absolute;top:-22px;font-size:26px;font-style:normal;animation:btIdle 2s ease-in-out infinite}",
+   ".bt-pod-b{width:100%;border-radius:14px 14px 0 0;display:grid;place-items:start center;padding-top:8px;transform-origin:bottom;animation:btRise .7s .2s cubic-bezier(.2,.9,.3,1.1) both}.bt-pod-b em{font:800 28px 'Space Grotesk',Arial,sans-serif;font-style:normal}",
+   ".bt-pod.p1 .bt-pod-b{height:96px;background:linear-gradient(180deg,#FFD76A,#C98A00);color:#3B2A00}.bt-pod.p2 .bt-pod-b{height:62px;background:linear-gradient(180deg,#D5DBF5,#8E9AD6);color:#1E1B4B}",
+   "@keyframes btRise{from{transform:scaleY(0)}to{transform:scaleY(1)}}",
+   ".bt-rgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.bt-rgrid>div{background:rgba(20,8,70,.72);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:10px 4px}.bt-rgrid span{display:block;font:800 21px 'Space Grotesk',Arial,sans-serif}.bt-rgrid small{font-size:12px;opacity:.85}.bt-rgrid .pos{color:#4ADE80}.bt-rgrid .neg{color:#FB7185}",
+   ".bt-rep{background:rgba(20,8,70,.72);border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:12px;text-align:left}.bt-rep h3{margin:0 0 6px;font:800 16px 'Space Grotesk',Arial,sans-serif}.bt-rep ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;max-height:260px;overflow-y:auto}",
+   ".bt-rep li{display:flex;gap:10px;align-items:flex-start;border-radius:12px;padding:8px 10px;background:rgba(255,255,255,.06)}.bt-rep li.no{background:rgba(251,113,133,.18)}.bt-rep .mk{font-weight:800;width:20px;flex:none}.bt-rep li.ok .mk{color:#4ADE80}.bt-rep li.no .mk{color:#FB7185}.bt-rep .tx b{display:block;font-size:15px}.bt-rep .tx small{opacity:.8}",
+   ".bt-rev{margin:4px auto 0;max-width:none}.bt-lob{align-self:center}",
+   "@media (min-width:860px){.bt-sala{flex-direction:row;flex-wrap:wrap;justify-content:center;gap:40px;min-height:calc(100vh - 140px)}.bt-sala .bt-cuenta,.bt-sala .bt-ya{flex-basis:100%}.bt-sala .bt-beta{position:absolute;top:0;left:0}}",
+   "@media (prefers-reduced-motion:reduce){.bt-vs-side,.bt-vs-x,.bt-vs-av,.bt-cuenta.pop,.bt-stage.okf,.bt-stage.malf,.bt-jug span.sube,.bt-pod-b,.bt-rt,.bt-subio,.bt-pod-av .cr{animation:none!important}}"
+  ].join("\n");
+  document.head.appendChild(s);
+ }
+
  /* ---------- pantallas ---------- */
  function rangoActual() {
   try { if (typeof rangoDe === "function" && window.PROG) { evoTick && evoTick(); return rangoDe(PROG.rp || 0); } } catch (_) {}
@@ -243,7 +281,33 @@
   if (B) { B.vivo = false; clearInterval(B.tm); clearInterval(B.poll); }
   nuevaB(modo, false, banco);
   if (aviso && typeof window.toast === "function") window.toast(aviso);
-  pregunta();
+  var s0 = B.sesion; salaVS(s0, Date.now() + 3300, pregunta);
+ }
+
+ /* ---------- PANTALLA 2: sala VS ---------- */
+ function chapa(rg) { return rg ? '<span class="bt-rkb" style="--rc:' + rg.c + '">' + rg.em + ' ' + esc(rg.n) + (rg.div ? " " + rg.div : "") + '</span>' : ""; }
+ function salaVS(s, arranca, listo) {
+  var yo = rangoActual(), rv = B.rival, bt = (window.PROG && PROG.batalla) || {};
+  var avRv = B.pvp ? '<div class="bt-vs-av pv">' + (banderaHTML(rv.pais, 44) || '<span>' + esc((rv.nombre || "?").charAt(0).toUpperCase()) + '</span>') + '</div>' : '<div class="bt-vs-av"><img src="' + rv.img + '" alt=""></div>';
+  pantalla('<div class="bt-sala" role="status" aria-live="polite"><span class="bt-beta">BETA</span>' +
+   '<div class="bt-vs-side me"><div class="bt-vs-av"><img src="assets/mascot/evo_success.png" alt=""></div><b>' + esc(nombreAlumno() || "Tú") + '</b>' + chapa(yo) + '<small>🏆 ' + (bt.trofeos || 0) + '</small></div>' +
+   '<div class="bt-vs-x" aria-hidden="true">VS</div>' +
+   '<div class="bt-vs-side rv">' + avRv + '<b>' + esc(rv.nombre) + '</b>' + (B.pvp ? '' : chapa(yo)) + '<small>' + (B.pvp ? '🏆 ' + (rv.trofeos || 0) : 'Tu entrenador') + '</small></div>' +
+   '<div class="bt-cuenta" id="bt-n" aria-live="assertive">3</div><p class="bt-ya" id="bt-ya">¡Prepárate!</p></div>');
+  tono([523, 659], 0.12, 0.06);
+  var ult = 0, tm = setInterval(function () {
+   if (!vigente(s)) { clearInterval(tm); return; }
+   var falta = (arranca - Date.now()) / 1000, n = el("bt-n");
+   if (falta <= 0) {
+    clearInterval(tm);
+    if (n) { n.textContent = "¡YA!"; n.classList.remove("pop"); void n.offsetWidth; n.classList.add("pop", "ya"); }
+    tono([988, 1319], 0.18, 0.08);
+    setTimeout(function () { if (vigente(s)) listo(); }, 450);
+    return;
+   }
+   var c = Math.ceil(falta);
+   if (n && c !== ult) { ult = c; n.textContent = c; n.classList.remove("pop"); void n.offsetWidth; n.classList.add("pop"); tono([440 + (3 - c) * 120], 0.08, 0.05); }
+  }, 100);
  }
 
  /* ---------- batalla en vivo contra otro alumno ---------- */
@@ -284,13 +348,7 @@
   var rv = st.rival || { apodo: "Rival", pais: null, trofeos: 0 };
   B.rival = { nombre: rv.apodo, pais: rv.pais, trofeos: rv.trofeos, img: null };
   var arranca = Date.now() + Math.max(0, (st.empieza_en || 3)) * 1000;
-  pantalla('<div class="bt-stage bt-buscar"><span class="bt-beta">BETA</span><h2>¡Rival encontrado!</h2><p style="font-size:20px;margin-top:6px"><b>' + esc(nombreAlumno() || "Tú") + '</b> vs <b>' + banderaHTML(rv.pais, 24) + ' ' + esc(rv.apodo) + '</b></p><p>🏆 ' + (rv.trofeos || 0) + '</p><div class="bt-cuenta" id="bt-n" aria-live="assertive">3</div><p>¡Prepárate!</p></div>');
-  var tm = setInterval(function () {
-   if (!vigente(s)) { clearInterval(tm); return; }
-   var falta = (arranca - Date.now()) / 1000, n = el("bt-n");
-   if (falta <= 0) { clearInterval(tm); iniciarVivo(s); return; }
-   if (n) n.textContent = Math.ceil(falta);
-  }, 200);
+  salaVS(s, arranca, function () { iniciarVivo(s); });
  }
  function iniciarVivo(s) {
   if (!vigente(s)) return;
@@ -346,7 +404,7 @@
   var q = B.banco[B.i], seg = (Date.now() - B.t0) / 1000, bien = k === q.ok, pts = 0, s = B.sesion;
   if (bien) { B.combo++; B.ok++; pts = 100 + Math.round(100 * Math.max(0, TIEMPO - seg) / TIEMPO) + Math.min(100, 20 * (B.combo - 1)); B.yo += pts; tono([880, 1320], 0.16, 0.08); }
   else { B.combo = 0; tono([233, 196], 0.25, 0.07); }
-  B.res[B.i] = bien ? 1 : 0;
+  B.res[B.i] = bien ? 1 : 0; (B.hist = B.hist || [])[B.i] = { q: q.q, sub: q.sub, ans: q.ops[q.ok], pick: k >= 0 ? q.ops[k] : null, bien: bien, seg: seg, why: q.why }; if (B.combo > (B.maxC || 0)) B.maxC = B.combo;
   if (B.pvp) {
    var u = usr(), R = repo();
    try { R.batallaResponder(u, B.id, B.i, bien, pts).then(function (st) { if (vigente(s)) actualizarRival(st); }).catch(function () {}); } catch (_) {}
@@ -356,7 +414,8 @@
   }
   var ops = el("bt-ops").querySelectorAll(".bt-op");
   [].forEach.call(ops, function (b, n) { b.disabled = true; if (n === q.ok) b.classList.add("bien"); else if (n === k) b.classList.add("mal"); else b.classList.add("fade"); });
-  var y = el("bt-yo"), r = el("bt-rv"); if (y) y.textContent = B.yo; if (r) r.textContent = B.rv;
+  var y = el("bt-yo"), r = el("bt-rv"); if (y) { y.textContent = B.yo; y.classList.remove("sube"); void y.offsetWidth; if (bien) y.classList.add("sube"); } if (r) r.textContent = B.rv;
+  var stg = document.querySelector(".bt-stage"); if (stg) { stg.classList.remove("okf", "malf"); void stg.offsetWidth; stg.classList.add(bien ? "okf" : "malf"); }
   var fb = el("bt-fb");
   if (fb) fb.innerHTML = bien ? '<b>¡Bien! +' + pts + '</b>' + (B.combo > 1 ? ' · racha x' + B.combo : '') : (k < 0 ? '<b>Se acabó el tiempo</b>' : '<b>Casi…</b>') + (q.why ? '<br>' + esc(q.why) : '');
   var sg = el("bt-seg"); if (sg) sg.textContent = "";
@@ -388,8 +447,9 @@
    }).catch(function () { if (Date.now() - t0 > 60000) cerrar(null); });
   }, 1200);
  }
+ /* ---------- PANTALLA 4: resultados ---------- */
  function mostrarFin(gana, empate, trofeos) {
-  var raiz = el("bt-root") || el("app"), rv = B.rival, pvp = B.pvp, modo = B.modo, xp = 0;
+  var raiz = el("bt-root") || el("app"), rv = B.rival, pvp = B.pvp, modo = B.modo, xp = 0, r0 = rangoActual(), subio = null;
   try {
    var hoy = typeof todayStr === "function" ? todayStr() : "";
    var bt = PROG.batalla = PROG.batalla || { jug: 0, gan: 0, mejor: 0, dia: "", hoy: 0 };
@@ -398,22 +458,33 @@
    if (bt.hoy < MAX_XP_DIA) { bt.hoy++; xp = gana ? XP_GANA : XP_PIERDE; }
    if (xp && typeof addXP === "function") addXP(xp); else if (typeof savep === "function") savep();
   } catch (_) {}
+  try { var r1 = rangoActual(); if (r0 && r1 && r1.nivel > r0.nivel) subio = r1; } catch (_) {}
   if (gana) { try { if (window.EvoVictoria) EvoVictoria.fin(); if (window.EvoJuice) EvoJuice.confetti(); } catch (_) {} }
-  var img = gana ? "assets/mascot/evo_success.png" : (rv.img || "assets/mascot/evo_welcome.png");
-  raiz.innerHTML = '<div class="bt-juego"><div class="bt-stage bt-fin"><span class="bt-beta">VERSIÓN BETA</span><br>' +
-   '<img src="' + img + '" alt="" width="120" style="display:block;margin:10px auto 0;max-height:160px;object-fit:contain">' +
-   '<h2>' + (gana ? "¡Le ganaste a " + esc(rv.nombre) + "!" : empate ? "¡Empate!" : esc(rv.nombre) + " ganó esta vez") + '</h2>' +
-   '<p style="margin:0;opacity:.9">' + (gana ? "Qué rápido. ¿Otra para subir tu récord?" : "Casi. La revancha es tuya.") + '</p>' +
-   '<div class="gr"><div class="c"><span>' + B.yo + '</span><small>Tus puntos</small></div><div class="c"><span>' + B.rv + '</span><small>Puntos de ' + esc(rv.nombre) + '</small></div>' +
-   '<div class="c"><span>' + B.ok + '/' + B.banco.length + '</span><small>Aciertos</small></div><div class="c"><span>' + (xp ? "+" + xp : "0") + '</span><small>XP' + (xp ? "" : " (ya llegaste al tope de hoy)") + '</small></div>' +
-   (pvp ? '<div class="c" style="grid-column:1/-1"><span>' + (trofeos > 0 ? "+" : "") + trofeos + ' 🏆</span><small>Trofeos</small></div>' : '') + '</div>' +
-   '<button type="button" class="bt-btn" id="bt-otra">' + (pvp ? "Buscar otro rival" : "Otra batalla") + '</button><button type="button" class="bt-btn sec" id="bt-menu">Volver a la Arena</button></div></div>';
+  else if (!empate) tono([392, 330], 0.3, 0.06);
+  var hist = (B.hist || []).filter(Boolean), fallos = hist.filter(function (h) { return !h.bien; }), tot = B.banco.length;
+  var prom = hist.length ? (hist.reduce(function (a, h) { return a + Math.min(TIEMPO, h.seg || 0); }, 0) / hist.length) : 0;
+  var yoAv = '<img src="assets/mascot/evo_success.png" alt="">';
+  var rvAv = pvp ? (banderaHTML(rv.pais, 40) || '<span>' + esc((rv.nombre || "?").charAt(0).toUpperCase()) + '</span>') : '<img src="' + rv.img + '" alt="">';
+  var altoYo = gana || empate ? 1 : 2, altoRv = (!gana || empate) ? 1 : 2;
+  function bloque(av, nombre, pts, pos, clase) { return '<div class="bt-pod ' + clase + ' p' + pos + '"><div class="bt-pod-av">' + (pos === 1 ? '<i class="cr" aria-hidden="true">👑</i>' : '') + av + '</div><b>' + esc(nombre) + '</b><span class="pp">' + pts + ' pts</span><div class="bt-pod-b"><em>' + pos + '</em></div></div>'; }
+  var repaso = fallos.concat(hist.filter(function (h) { return h.bien; })).map(function (h) {
+   return '<li class="' + (h.bien ? "ok" : "no") + '"><span class="mk" aria-hidden="true">' + (h.bien ? "✓" : "✗") + '</span><span class="tx"><b>' + esc(h.why || (h.q + " = " + h.ans)) + '</b>' + (h.bien ? '' : '<small>' + (h.pick ? 'Elegiste: ' + esc(h.pick) : 'Se acabó el tiempo') + '</small>') + '</span></li>';
+  }).join("");
+  raiz.innerHTML = '<div class="bt-juego"><div class="bt-res">' +
+   (subio ? '<div class="bt-subio" role="status">⬆️ ¡Subiste a <b>' + esc(subio.n) + (subio.div ? " " + subio.div : "") + '</b>! ' + subio.em + '</div>' : '') +
+   '<h2 style="text-align:center!important;margin:2px auto 0" class="bt-rt ' + (gana ? "gana" : "") + '">' + (gana ? "¡Victoria!" : empate ? "¡Empate!" : "Derrota") + '</h2>' +
+   '<p class="bt-rs">' + (gana ? "Le ganaste a " + esc(rv.nombre) + ". ¡Qué rápido!" : empate ? "Misma puntuación que " + esc(rv.nombre) + "." : esc(rv.nombre) + " ganó esta vez. La revancha es tuya.") + '</p>' +
+   '<div class="bt-podio">' + bloque(yoAv, nombreAlumno() || "Tú", B.yo, altoYo, "yo") + bloque(rvAv, rv.nombre, B.rv, altoRv, "rv") + '</div>' +
+   '<div class="bt-rgrid"><div><span>' + B.ok + '/' + tot + '</span><small>✓ Correctas</small></div><div><span>' + (tot - B.ok) + '</span><small>✗ Incorrectas</small></div><div><span>' + prom.toFixed(1) + ' s</span><small>⏱ Tiempo promedio</small></div><div><span>x' + (B.maxC || 0) + '</span><small>🔥 Mejor racha</small></div>' +
+   '<div><span>' + (xp ? "+" + xp : "0") + '</span><small>XP' + (xp ? "" : " (tope de hoy)") + '</small></div>' + (pvp ? '<div><span class="' + (trofeos < 0 ? "neg" : "pos") + '">' + (trofeos > 0 ? "+" : "") + trofeos + ' 🏆</span><small>Trofeos</small></div>' : '<div><span>—</span><small>Práctica: sin trofeos</small></div>') + '</div>' +
+   '<div class="bt-rep"><h3>📘 Para repasar</h3><ul>' + repaso + '</ul></div>' +
+   '<button type="button" class="bt-play bt-rev" id="bt-otra"><span>⚔️ ' + (pvp ? "Revancha (buscar rival)" : "Revancha") + '</span></button><button type="button" class="bt-prac bt-lob" id="bt-menu">Volver al lobby</button></div></div>';
   el("bt-otra").onclick = function () { pvp ? buscar(modo) : empezarBot(modo); };
   el("bt-menu").onclick = function () { B.vivo = false; var r0 = el("bt-root"); if (r0) { r0.outerHTML = lobby(modo); ligar(); } };
  }
 
  function vista() {
-  css(); css2(); css3(); if (B) { B.vivo = false; clearInterval(B.tm); clearInterval(B.poll); }
+  css(); css2(); css3(); css4(); if (B) { B.vivo = false; clearInterval(B.tm); clearInterval(B.poll); }
   setTimeout(ligar, 0);
   document.body.classList.add("bt-en-mundo");
   return lobby("txt");
