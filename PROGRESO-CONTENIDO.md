@@ -94,5 +94,5 @@
 ## Actualización 99 — Lobby de batalla con portadas
 - Se quitaron los botones selectores de modo. Ahora cada modo es una tarjeta con portada y su propio botón «JUGAR AHORA» (busca rival en vivo) y «Practicar contra el robot».
 - Clásico va primero y más grande (botón dorado); luego Combate, Contrarreloj (antes Carrera), Ortografía, Último en pie; al final las Aventuras (Escape mortal y Defensa del reino).
-- Las portadas se cargan de `assets/modos/<id>.webp` (txt, combate, carrera, orto, ultimo, escape, defensa). Si falta la imagen se ve un degradado con emoji.
+- Las portadas se cargan de `assets/modos/<id>.webp` (txt, combate, carrera, orto, ultimo, escape, defensa) — ya incluidas. Si falta la imagen se ve un degradado con emoji.
 - sw.js v145.
