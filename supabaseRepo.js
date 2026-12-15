@@ -355,6 +355,28 @@ var StudentRepository = (function () {
   return r.ok ? (r.data || null) : null; // null = sin conexión
  }
 
+ // ===== Batallas entre alumnos (emparejar, marcador en vivo, trofeos) =====
+ async function batallaBuscar(usuario, modo, preguntas) {
+  var r = await rpc("batalla_buscar_s", { p_token: tokenDe(usuario), p_modo: modo, p_preguntas: preguntas });
+  return r.ok && r.data && r.data.ok ? r.data : null;
+ }
+ async function batallaEstado(usuario, id) {
+  var r = await rpc("batalla_estado_s", { p_token: tokenDe(usuario), p_id: id });
+  return r.ok && r.data && r.data.ok ? r.data : null;
+ }
+ async function batallaResponder(usuario, id, i, ok, pts) {
+  var r = await rpc("batalla_responder_s", { p_token: tokenDe(usuario), p_id: id, p_i: i, p_ok: !!ok, p_pts: pts | 0 });
+  return r.ok && r.data && r.data.ok ? r.data : null;
+ }
+ async function batallaCancelar(usuario, id) {
+  var r = await rpc("batalla_cancelar_s", { p_token: tokenDe(usuario), p_id: id });
+  return !!(r.ok && r.data === true);
+ }
+ async function batallaTop(usuario, limite) {
+  var r = await rpc("batalla_top_s", { p_token: tokenDe(usuario), p_limite: limite || 10 });
+  return r.ok ? (r.data || null) : null;
+ }
+
  // Perfil de gamificación (récord de racha + insignias) de UN alumno --
  // se llama justo después de iniciar sesión, para traer lo que ya tenía
  // guardado en la nube sin tener que tocar login_alumno.
@@ -455,6 +477,11 @@ var StudentRepository = (function () {
   updateProgress: updateProgress,
   obtenerPerfilGamificacion: obtenerPerfilGamificacion,
   progresoGuardar: progresoGuardar,
+  batallaBuscar: batallaBuscar,
+  batallaEstado: batallaEstado,
+  batallaResponder: batallaResponder,
+  batallaCancelar: batallaCancelar,
+  batallaTop: batallaTop,
   progresoLeer: progresoLeer,
   obtenerClasificacion: obtenerClasificacion,
   perfilMundial: perfilMundial,
