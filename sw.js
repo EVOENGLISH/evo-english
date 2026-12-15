@@ -10,7 +10,7 @@
 /* Sube este número cuando cambie el contenido cacheado (index.html,
    íconos, manifest) para forzar a los dispositivos a bajar la versión
    nueva en el siguiente arranque. */
-var CACHE_VERSION = "evo-english-v141";
+var CACHE_VERSION = "evo-english-v143";
 var APP_SHELL = [
  "./",
  "./index.html",
@@ -29,6 +29,11 @@ var APP_SHELL = [
   "./reino.js",
   "./reino.webp",
   "./levo_run.webp",
+  "./levo_jump.webp",
+  "./levo_slide.webp",
+  "./leva_run.webp",
+  "./leva_jump.webp",
+  "./leva_slide.webp",
   "./tesoro.webp",
   "./tesoro-premium.webp",
   "./skins.webp",

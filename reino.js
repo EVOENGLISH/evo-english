@@ -261,17 +261,25 @@
   for (var i = 0; i * iw - o < W; i++) { var xx = i * iw - o; if (xx + iw <= 0) continue; if (i % 2) { cx.save(); cx.translate(xx + iw + 1, 0); cx.scale(-1, 1); cx.drawImage(a, r[0], r[1], r[2], r[3], 0, gyp - 6 * S, iw + 1, th); cx.restore(); } else cx.drawImage(a, r[0], r[1], r[2], r[3], xx, gyp - 6 * S, iw + 1, th); }
   cx.restore(); return true;
  }
- function corredorOk() { if (!atOk()) return false; var sk = null; try { sk = EvoTesoro.estado().equipado.skin; } catch (_) {} return !(sk && /^skin_[1-8]$/.test(sk)); }
- /* LEVO con video propio (50 cuadros en levo_run.webp, 10 columnas de 270x218) */
- function levoVideo(cx, S, pose, t) {
-  if (nombreGuia() === "leva") return false;
-  var a = img("levo_run.webp"); if (!(a.complete && a.naturalWidth > 0)) return false;
-  var i = pose === "run" ? Math.floor(t * 14) % 50 : (pose === "jump" ? 14 : -1); if (i < 0) return false;
-  var h = 134 * S, w = h * 270 / 218, c = i % 10, r = (i / 10) | 0;
-  cx.save(); cx.imageSmoothingEnabled = true; cx.imageSmoothingQuality = "high"; cx.drawImage(a, c * 270, r * 218, 270, 218, -w * 0.5, -h, w, h); cx.restore(); return true;
+ function corredorOk() { return atOk(); } /* en Escape todos corren animados (LEVO/LEVA) mientras no haya video por skin */
+ /* LEVO y LEVA con video propio: tiras de cuadros (alto 218 px) por guía y pose */
+ var VID = {
+  levo: { run: ["levo_run.webp", 10, 50, 270, 0, 14], jump: ["levo_jump.webp", 6, 16, 270, 14, 0], slide: ["levo_slide.webp", 5, 14, 340, 12, 0, 1.55] },
+  leva: { run: ["leva_run.webp", 10, 30, 270, 0, 18], jump: ["leva_jump.webp", 6, 12, 270, 12, 0], slide: ["leva_slide.webp", 5, 15, 340, 12, 0, 1.55] }
+ };
+ function precargaVideos() { ["levo", "leva"].forEach(function (g) { ["run", "jump", "slide"].forEach(function (p) { img(VID[g][p][0]); }); }); }
+ function levoVideo(cx, S, pose, t, vy, desl) {
+  var cf = VID[nombreGuia() === "leva" ? "leva" : "levo"][pose]; if (!cf) return false;
+  var a = img(cf[0]); if (!(a.complete && a.naturalWidth > 0)) return false;
+  var n = cf[2], i;
+  if (pose === "run") i = Math.floor(t * cf[5]) % n;
+  else if (pose === "jump") i = Math.min(n - 1, Math.floor(Math.max(0, Math.min(0.999, (640 - (vy || 0)) / 1280)) * n));
+  else i = Math.min(n - 1, Math.floor(Math.max(0, Math.min(0.999, 1 - (desl || 0) / 0.7)) * n));
+  var h = 134 * S * (cf[6] || 1), w = h * cf[3] / 218, c = i % cf[1], r = (i / cf[1]) | 0, dy = cf[4] / 218 * h;
+  cx.save(); cx.imageSmoothingEnabled = true; cx.imageSmoothingQuality = "high"; cx.drawImage(a, c * cf[3], r * 218, cf[3], 218, -w * 0.5 + (pose === "slide" ? w * 0.14 : 0), -h + dy, w, h); cx.restore(); return true;
  }
- function dibujaCorredor(cx, k, pose, t) {
-  if (levoVideo(cx, k * 146 / 124 * 0.93, pose, t)) return true;
+ function dibujaCorredor(cx, k, pose, t, vy, desl) {
+  if (levoVideo(cx, k * 146 / 124 * 0.93, pose, t, vy, desl)) return true;
   var g = nombreGuia() === "leva" ? "leva_" : "levo_", n = pose === "run" ? g + "run" + (1 + (Math.floor(t * 12) % 4)) : g + pose, r = AT_R[n]; if (!r) return false;
   return spr(cx, n, 0, 0, r[3] * k);
  }
@@ -329,6 +337,7 @@
   return c;
  }
  Juegos.escape = function () {
+  precargaVideos();
   var wrap = overlay("Escape mortal");
   wrap.innerHTML = '<canvas class="rk-cv" id="rk-cv" aria-label="Escape mortal"></canvas>' +
    '<div class="rk-hud"><span class="chip" id="rk-v">❤️❤️❤️</span><span class="chip" id="rk-d">0 m</span><span class="chip" id="rk-c">🪙 0</span><span class="esp"></span><button type="button" id="rk-p" aria-label="Pausa">⏸</button><button type="button" id="rk-x" aria-label="Salir">✕</button></div>' +
@@ -484,7 +493,7 @@
     else { cx.translate(0, -Math.abs(Math.sin(ph)) * 9 * S); cx.rotate(0.1 + Math.sin(ph) * 0.05); cx.scale(1 + Math.sin(ph * 2) * 0.025, 1 - Math.sin(ph * 2) * 0.035); }
    }
    if (e.inv > 0 && Math.floor(e.t * 20) % 2) cx.globalAlpha = 0.4;
-   if (!(sprH && dibujaCorredor(cx, 124 * S / 146, pose, e.t))) dibujaHeroe(cx, 0, 0, 124 * S); cx.globalAlpha = 1;
+   if (!(sprH && dibujaCorredor(cx, 124 * S / 146, pose, e.t, e.vy, e.desl))) dibujaHeroe(cx, 0, 0, 124 * S); cx.globalAlpha = 1;
    if (e.escudo > 0 && spr(cx, "aura", 0, -52 * S, 0, { w: 110 * S, cen: true })) { } else if (e.escudo > 0) { cx.strokeStyle = "rgba(125,211,252,.85)"; cx.lineWidth = 3 * S; cx.fillStyle = "rgba(125,211,252,.18)"; cx.beginPath(); cx.arc(0, -52 * S, 58 * S, 0, 6.3); cx.fill(); cx.stroke(); }
    cx.restore();
    /* partículas */

@@ -81,3 +81,7 @@
 
 ## Actualización 96 — LEVO corre con su propio video
 - `levo_run.webp`: 50 cuadros de la animación de carrera de LEVO (video del usuario, sin marca de agua y sin fondo). Escape mortal la usa cuando la guía es LEVO y no hay skin premium; el salto usa un cuadro fijo de esa carrera. LEVA y el deslizamiento siguen con la hoja anterior. `sw.js` v141.
+- (96b) `levo_jump.webp`: 16 cuadros del video de salto, con tamaño normalizado; el cuadro se elige según la velocidad vertical del brinco. En Escape mortal ya no se dibuja la skin premium (se ve quieta): todos corren con LEVO/LEVA animados hasta que haya video por skin. `sw.js` v142.
+
+## Actualización 97 — LEVO y LEVA completos con video (Escape mortal)
+- Tiras de cuadros (webp) hechas con los videos del usuario, sin fondo ni marca de agua: `levo_run`, `levo_jump`, `levo_slide`, `leva_run`, `leva_jump`, `leva_slide`. Escape mortal usa la tira de la guía elegida (LEVO o LEVA) para correr, saltar y deslizarse; el cuadro del salto y del deslizón sigue la física del juego. Si una tira no carga, se usan las imágenes de la hoja anterior. `sw.js` v143.
