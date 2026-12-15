@@ -426,6 +426,18 @@ var StudentRepository = (function () {
   return r.ok ? (r.data || null) : null;
  }
 
+ /* ---------- Tesoro (Fase 4): monedas, gemas, cofres, logros, tienda, rankings ---------- */
+ async function tesoroLlamar(nombre, args) {
+  var r = await rpc(nombre, args);
+  return r.ok && r.data && typeof r.data === "object" ? r.data : null;
+ }
+ async function tesoroEstado(usuario) { return tesoroLlamar("tesoro_estado_s", { p_token: tokenDe(usuario) }); }
+ async function tesoroEvento(usuario, tipo, clave, datos) { return tesoroLlamar("tesoro_evento_s", { p_token: tokenDe(usuario), p_tipo: tipo, p_clave: String(clave), p_datos: datos || {} }); }
+ async function tesoroAbrir(usuario, tipo) { return tesoroLlamar("tesoro_abrir_s", { p_token: tokenDe(usuario), p_tipo: tipo }); }
+ async function tesoroComprar(usuario, item) { return tesoroLlamar("tesoro_comprar_s", { p_token: tokenDe(usuario), p_item: item }); }
+ async function tesoroEquipar(usuario, slot, item) { return tesoroLlamar("tesoro_equipar_s", { p_token: tokenDe(usuario), p_slot: slot, p_item: item || "" }); }
+ async function tesoroRanking(usuario, tipo, limite) { return tesoroLlamar("tesoro_ranking_s", { p_token: tokenDe(usuario), p_tipo: tipo, p_limite: limite || 10 }); }
+
  // Perfil de gamificación (récord de racha + insignias) de UN alumno --
  // se llama justo después de iniciar sesión, para traer lo que ya tenía
  // guardado en la nube sin tener que tocar login_alumno.
@@ -533,6 +545,7 @@ var StudentRepository = (function () {
   batallaResponder: batallaResponder,
   batallaCancelar: batallaCancelar,
   batallaTop: batallaTop,
+  tesoroEstado: tesoroEstado, tesoroEvento: tesoroEvento, tesoroAbrir: tesoroAbrir, tesoroComprar: tesoroComprar, tesoroEquipar: tesoroEquipar, tesoroRanking: tesoroRanking,
   progresoLeer: progresoLeer,
   obtenerClasificacion: obtenerClasificacion,
   perfilMundial: perfilMundial,

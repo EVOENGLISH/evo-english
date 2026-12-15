@@ -377,6 +377,12 @@
     if (dado.indexOf(st.id) < 0 && yo.nombre) { xp = pos > 0 && pos <= 3 ? 25 : 10; dado.push(st.id); if (dado.length > 30) dado.shift(); if (typeof addXP === "function") addXP(xp); else if (typeof savep === "function") savep(); }
    } catch (_) {}
    if (pos > 0 && pos <= 3) { try { if (window.EvoVictoria) EvoVictoria.fin(); if (window.EvoJuice) EvoJuice.confetti(); } catch (_) {} }
+   try {
+    if (window.EvoTesoro && st.id) {
+     var rap = mis.filter(function (m) { return m.ok && m.ms < 2000; }).length;
+     EvoTesoro.evento("sala", st.id, { rapido: rap }).then(function (d) { A.tzp = d ? EvoTesoro.premioHTML(d) : ""; var p = document.getElementById("tz-prem"); if (p) p.innerHTML = A.tzp; }).catch(function () {});
+    }
+   } catch (_) {}
   }
   var rep = [];
   mis.forEach(function (m) { if (!m.ok) { var q = A.cache[m.i]; rep.push('<li class="no"><span class="mk">✗</span><span class="tx"><b>' + esc(q ? (q.why || q.q) : "Pregunta " + (m.i + 1)) + '</b></span></li>'); } });
@@ -384,6 +390,7 @@
   return '<div class="bt-res"><h2 class="bt-rt ' + (pos > 0 && pos <= 3 ? "gana" : "") + '" style="display:block!important;text-align:center!important">' + (pos > 0 && pos <= 3 ? "¡Podio!" : "¡Terminó la clase!") + '</h2><p class="bt-rs">' + (pos ? "Quedaste en el lugar " + pos + " de " + st.jugadores : "Gracias por participar") + '</p>' +
    '<div class="cl-card">' + podioHTML(rank) + '</div>' +
    '<div class="bt-rgrid"><div><span>' + (yo.puntos || 0) + '</span><small>Puntos</small></div><div><span>' + ok + '/' + st.n + '</span><small>✓ Correctas</small></div><div><span>' + ms.toFixed(1) + ' s</span><small>⏱ Tiempo promedio</small></div><div><span>x' + (yo.mejor_racha || 0) + '</span><small>🔥 Mejor racha</small></div><div><span>' + (xp ? "+" + xp : "0") + '</span><small>XP</small></div><div><span>' + posTxt(pos || 0) + '</span><small>Tu lugar</small></div></div>' +
+   '<div id="tz-prem">' + (A.tzp || "") + '</div>' +
    '<div class="cl-card"><h3>Clasificación</h3>' + lugares(rank.slice(0, 20), false) + '</div>' +
    (rep.length ? '<div class="bt-rep"><h3>📘 Para repasar</h3><ul>' + rep.join("") + '</ul></div>' : '<div class="cl-card"><p class="cl-msg">🎉 ¡Respondiste todo bien!</p></div>') +
    '<button type="button" class="bt-prac bt-lob" data-a="lobby">Volver a Batalla</button></div>';

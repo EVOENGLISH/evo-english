@@ -269,11 +269,11 @@
   var perdidas = Math.max(0, (b.jug || 0) - (b.gan || 0));
   return '<div id="bt-root" class="bt-mundo" data-arena="' + (rg ? rg.idx + 1 : 8) + '" data-sel="' + m + '"><div class="bt-lobby">' +
    '<div class="bt-side" role="complementary" aria-label="Menú"><div class="bt-logo" aria-label="EVO English"><b>EVO</b><i>ENGLISH</i></div><div class="bt-nav" role="navigation"><a href="#/batalla" class="on" aria-current="page"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5"/><line x1="13" x2="19" y1="19" y2="13"/><line x1="16" x2="20" y1="16" y2="20"/><line x1="19" x2="21" y1="21" y2="19"/><polyline points="14.5 6.5 18 3 21 3 21 6 17.5 9.5"/><line x1="5" x2="9" y1="14" y2="18"/><line x1="7" x2="4" y1="17" y2="20"/><line x1="3" x2="5" y1="19" y2="21"/></svg><span>Batalla</span></a>' + navHTML() + '</div></div>' +
-   '<main class="bt-main"><header class="bt-bar"><a class="bt-x" href="#/inicio" aria-label="Salir de las batallas">✕</a><span class="bt-beta">BETA</span><span class="bt-troph" id="bt-troph" aria-label="Trofeos">🏆 <b>' + (b.trofeos || 0) + '</b></span><span class="bt-me" aria-hidden="true"><img src="' + rv.img + '" alt=""><i></i></span></header>' +
+   '<main class="bt-main"><header class="bt-bar"><a class="bt-x" href="#/inicio" aria-label="Salir de las batallas">✕</a><span class="bt-beta">BETA</span><span class="bt-troph" id="bt-troph" aria-label="Trofeos">🏆 <b>' + (b.trofeos || 0) + '</b></span>' + (window.EvoTesoro ? EvoTesoro.chipsHTML() : '') + '<span class="bt-me" aria-hidden="true"><img src="' + rv.img + '" alt=""><i></i></span></header>' +
    '<section class="bt-heroN"><div class="bt-mas"><img src="' + rv.img + '" alt="' + rv.nombre + '"></div>' +
    '<div class="bt-txt"><h1>¿Listo para <em>jugar</em>?</h1><p>Demuestra lo que sabes de inglés</p>' +
    '<button type="button" class="bt-play" id="bt-vivo"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5"/><line x1="13" x2="19" y1="19" y2="13"/><line x1="16" x2="20" y1="16" y2="20"/><line x1="19" x2="21" y1="21" y2="19"/><polyline points="14.5 6.5 18 3 21 3 21 6 17.5 9.5"/><line x1="5" x2="9" y1="14" y2="18"/><line x1="7" x2="4" y1="17" y2="20"/><line x1="3" x2="5" y1="19" y2="21"/></svg><span>JUGAR AHORA</span><b aria-hidden="true">›</b></button>' +
-   '<button type="button" class="bt-prac" id="bt-bot">Practicar contra ' + rv.nombre + '</button> <button type="button" class="bt-prac" id="bt-clase">👥 Nueva clase</button>' +
+   '<button type="button" class="bt-prac" id="bt-bot">Practicar contra ' + rv.nombre + '</button> <button type="button" class="bt-prac" id="bt-clase">👥 Nueva clase</button> <button type="button" class="bt-prac" id="bt-tesoro">🎁 Tesoro</button>' +
    '<small class="bt-auto">✨ Tu nivel se ajusta automáticamente</small></div></section>' +
    '<section class="bt-stats" aria-label="Tus estadísticas"><div><span>🏆</span><b id="bt-s-t">' + (b.trofeos || 0) + '</b><small>Trofeos</small></div><div><span>⭐</span><b id="bt-s-g">' + (b.gan || 0) + '</b><small>Victorias</small></div><div><span>⚔️</span><b id="bt-s-j">' + (b.jug || 0) + '</b><small>Batallas</small></div>' +
    '<div class="bt-rk"><span class="bt-esc" style="--rc:' + (rg ? rg.c : "#8B5CF6") + '">' + (rg ? rg.em : "🛡️") + '</span><div><small>' + (rg ? (rg.top ? "Rango máximo: " + rg.n : "Hacia " + rg.prox) : "Tu rango") + '</small><div class="bt-barra" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + (rg ? rg.pct : 0) + '"><i style="width:' + (rg ? rg.pct : 0) + '%"></i></div>' + (rg ? '<em>' + rg.n + (rg.div ? " " + rg.div : "") + '</em>' : '') + '</div></div></section>' +
@@ -301,8 +301,10 @@
    if (e.target.closest("#bt-vivo")) buscar(sel);
    else if (e.target.closest("#bt-bot")) empezarBot(sel);
    else if (e.target.closest("#bt-clase")) { if (window.EvoClase) EvoClase.alumno(); }
+   else if (e.target.closest("#bt-tesoro") || e.target.closest("#bt-tz")) { if (window.EvoTesoro) EvoTesoro.abrir(); }
   });
   cargarArena();
+  if (window.EvoTesoro) { EvoTesoro.decorar(); EvoTesoro.refrescar(); }
  }
  function nuevaB(modo, pvp, banco) {
   var rv = rivalInfo();
@@ -497,6 +499,7 @@
   else if (!empate) tono([392, 330], 0.3, 0.06);
   var hist = (B.hist || []).filter(Boolean), fallos = hist.filter(function (h) { return !h.bien; }), tot = B.banco.length;
   var prom = hist.length ? (hist.reduce(function (a, h) { return a + Math.min(TIEMPO, h.seg || 0); }, 0) / hist.length) : 0;
+  var rapidas = hist.filter(function (h) { return h.bien && h.seg < 2; }).length;
   var yoAv = '<img src="assets/mascot/evo_success.png" alt="">';
   var rvAv = pvp ? (banderaHTML(rv.pais, 40) || '<span>' + esc((rv.nombre || "?").charAt(0).toUpperCase()) + '</span>') : '<img src="' + rv.img + '" alt="">';
   var altoYo = gana || empate ? 1 : 2, altoRv = (!gana || empate) ? 1 : 2;
@@ -511,8 +514,15 @@
    '<div class="bt-podio">' + bloque(yoAv, nombreAlumno() || "Tú", B.yo, altoYo, "yo") + bloque(rvAv, rv.nombre, B.rv, altoRv, "rv") + '</div>' +
    '<div class="bt-rgrid"><div><span>' + B.ok + '/' + tot + '</span><small>✓ Correctas</small></div><div><span>' + (tot - B.ok) + '</span><small>✗ Incorrectas</small></div><div><span>' + prom.toFixed(1) + ' s</span><small>⏱ Tiempo promedio</small></div><div><span>x' + (B.maxC || 0) + '</span><small>🔥 Mejor racha</small></div>' +
    '<div><span>' + (xp ? "+" + xp : "0") + '</span><small>XP' + (xp ? "" : " (tope de hoy)") + '</small></div>' + (pvp ? '<div><span class="' + (trofeos < 0 ? "neg" : "pos") + '">' + (trofeos > 0 ? "+" : "") + trofeos + ' 🏆</span><small>Trofeos</small></div>' : '<div><span>—</span><small>Práctica: sin trofeos</small></div>') + '</div>' +
+   '<div id="tz-prem" aria-live="polite"></div>' +
    '<div class="bt-rep"><h3>📘 Para repasar</h3><ul>' + repaso + '</ul></div>' +
    '<button type="button" class="bt-play bt-rev" id="bt-otra"><span>⚔️ ' + (pvp ? "Revancha (buscar rival)" : "Revancha") + '</span></button><button type="button" class="bt-prac bt-lob" id="bt-menu">Volver al lobby</button></div></div>';
+  try {
+   if (window.EvoTesoro) {
+    var claveT = pvp ? B.id : "bot-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+    EvoTesoro.evento(pvp ? "pvp" : "bot", claveT, pvp ? { rapido: rapidas } : { gano: !!gana, aciertos: B.ok, total: tot, rapido: rapidas }).then(function (d) { var p = el("tz-prem"); if (p && d) p.innerHTML = EvoTesoro.premioHTML(d); }).catch(function () {});
+   }
+  } catch (_) {}
   el("bt-otra").onclick = function () { pvp ? buscar(modo) : empezarBot(modo); };
   el("bt-menu").onclick = function () { B.vivo = false; var r0 = el("bt-root"); if (r0) { r0.outerHTML = lobby(modo); ligar(); } };
  }
