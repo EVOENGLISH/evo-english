@@ -51,6 +51,7 @@ var PanelAdmin = (function () {
    + '<button type="button" class="pa-btn pa-btn-ghost" data-a="pa-logout">' + ic("lock", 16) + ' Cerrar sesión</button>'
    + '</div></header>'
    + '<main class="pa-main">'
+   + seccionTiempo()
    + seccionAnalitica()
    + seccionNuevos()
    + seccionRegistro()
@@ -64,6 +65,7 @@ var PanelAdmin = (function () {
   cargarTablaInicial();
   cargarNuevos();
   cargarAnalitica();
+  cargarTiempo();
  }
 
  /* ---------------------------------------------------------------------
@@ -85,6 +87,45 @@ var PanelAdmin = (function () {
   * actividad se empiezan a juntar desde que los alumnos usan la versión
   * nueva de la app, por eso al principio habrá pocos números.
   * --------------------------------------------------------------------- */
+ /* ---------------------------------------------------------------------
+  * SECCIÓN — Tiempo en la app (para clases virtuales)
+  * "Conectado" = minutos con la app abierta y a la vista (aunque estén
+  * leyendo o escuchando). "Activo" = minutos en que tocaron la pantalla.
+  * Primera/última = hora (México) en que se vio al alumno ese día.
+  * --------------------------------------------------------------------- */
+ var TIEMPO_ULT = null;
+ function seccionTiempo() {
+  return '<section class="pa-card" id="pa-tiempo-sec"><h2>⏱️ Tiempo en la app (clase virtual)</h2>'
+   + '<div class="pa-tfil"><label>Día <input type="date" id="pa-t-dia"></label> <label>Meta (min) <input type="number" id="pa-t-meta" min="1" max="600" value="120"></label> '
+   + '<button type="button" class="pa-btn pa-btn-ghost" id="pa-t-ref">🔄 Actualizar</button> <button type="button" class="pa-btn pa-btn-ghost" id="pa-t-csv">⬇️ Descargar Excel (CSV)</button></div>'
+   + '<div id="pa-tiempo"><p class="pa-hint">Cargando…</p></div></section>';
+ }
+ function hm(seg) { var m = Math.round((seg || 0) / 60); return m >= 60 ? Math.floor(m / 60) + " h " + (m % 60) + " min" : m + " min"; }
+ function pintarTiempo(d) {
+  var el = document.getElementById("pa-tiempo"); if (!el) return;
+  if (!d || !d.alumnos) { el.innerHTML = '<p class="pa-hint">No se pudo cargar (sin conexión con la nube).</p>'; return; }
+  TIEMPO_ULT = d;
+  var meta = Math.max(1, parseInt((document.getElementById("pa-t-meta") || {}).value, 10) || 120) * 60;
+  var L = d.alumnos, cumplen = L.filter(function (a) { return a.conectado >= meta; }).length, vinieron = L.filter(function (a) { return a.conectado > 0; }).length;
+  var h = '<p class="pa-hint"><b>' + cumplen + '</b> de ' + L.length + ' alumnos completaron la meta · <b>' + vinieron + '</b> entraron a la app ese día.</p>';
+  h += L.map(function (a) {
+   var pct = Math.min(100, Math.round(100 * a.conectado / meta)), ok = a.conectado >= meta, nada = a.conectado === 0;
+   return '<div class="pa-rec"><div><b>' + esc(a.nombre) + '</b><small>@' + esc(a.usuario) + ' · ' + (nada ? 'No entró' : 'de ' + esc(a.primera || "?") + ' a ' + esc(a.ultima || "?") + ' · activo ' + hm(a.activo) + ' · ' + a.lecciones + ' lecciones · ' + a.preguntas + ' preguntas') + '</small>'
+    + pctBar(pct, ok ? '#16A34A' : (nada ? '#E5484D' : '#F59E0B')) + '</div><b>' + (ok ? '✅ ' : '') + hm(a.conectado) + '</b></div>';
+  }).join("");
+  el.innerHTML = h;
+ }
+ async function cargarTiempo() {
+  var inp = document.getElementById("pa-t-dia"); if (inp && !inp.value) { var n = new Date(); inp.value = new Date(n.getTime() - n.getTimezoneOffset() * 60000).toISOString().slice(0, 10); }
+  try { pintarTiempo(await LoginOnboarding.usuarios.tiempoDia(inp ? inp.value : null)); } catch (e) { pintarTiempo(null); }
+  var r = document.getElementById("pa-t-ref"), c = document.getElementById("pa-t-csv"), m = document.getElementById("pa-t-meta");
+  if (r && !r._ok) { r._ok = 1; r.addEventListener("click", cargarTiempo); if (inp) inp.addEventListener("change", cargarTiempo); if (m) m.addEventListener("input", function () { if (TIEMPO_ULT) pintarTiempo(TIEMPO_ULT); }); }
+  if (c && !c._ok) { c._ok = 1; c.addEventListener("click", function () {
+   if (!TIEMPO_ULT) return;
+   var filas = TIEMPO_ULT.alumnos.map(function (a) { return { Nombre: a.nombre, Usuario: a.usuario, Dia: TIEMPO_ULT.dia, Minutos_conectado: Math.round(a.conectado / 60), Minutos_activo: Math.round(a.activo / 60), Primera_vez: a.primera || "", Ultima_vez: a.ultima || "", Lecciones: a.lecciones, Preguntas: a.preguntas }; });
+   bajarArchivo("tiempo-" + TIEMPO_ULT.dia + ".csv", aCSV(filas, ["Nombre", "Usuario", "Dia", "Minutos_conectado", "Minutos_activo", "Primera_vez", "Ultima_vez", "Lecciones", "Preguntas"]), "text/csv;charset=utf-8");
+  }); }
+ }
  function seccionAnalitica() {
   return '<section class="pa-card" id="pa-analitica-sec">'
    + '<h2>' + ic("chart", 20) + ' Analítica del maestro</h2>'

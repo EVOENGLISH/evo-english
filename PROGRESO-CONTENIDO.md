@@ -96,3 +96,7 @@
 - Clásico va primero y más grande (botón dorado); luego Combate, Contrarreloj (antes Carrera), Ortografía, Último en pie; al final las Aventuras (Escape mortal y Defensa del reino).
 - Las portadas se cargan de `modo_<id>.webp` (sueltas en la raíz) (txt, combate, carrera, orto, ultimo, escape, defensa) — ya incluidas. Si falta la imagen se ve un degradado con emoji.
 - sw.js v149. Un solo botón JUGAR AHORA arriba; al tocarlo se abre el panel con los modos (más chicos).
+
+## Actualización 100 — Tiempo en la app para clases virtuales
+- Nueva sección «⏱️ Tiempo en la app» en el panel del maestro: por alumno y por día, minutos conectado (app abierta y a la vista), minutos activo, primera y última hora (México), lecciones y preguntas; barra de meta (120 min por defecto, editable), selector de día y descarga CSV.
+- BD: columnas seg_conectado/primera/ultima en evo_actividad_dia; funciones evo_latido_s y admin_tiempo_dia. telemetria.js manda el latido cada ~60 s. sw.js v150.

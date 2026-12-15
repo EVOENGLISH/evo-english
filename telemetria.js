@@ -8,7 +8,7 @@
    ========================================================================== */
 (function () {
  var VERSION = "v108", MAXERR = 6;
- var pend = { xp: 0, lec: 0, preg: 0, acc: 0, seg: 0 }, fallos = {}, errs = [], vistos = {}, nErr = 0, toque = Date.now();
+ var pend = { xp: 0, lec: 0, preg: 0, acc: 0, seg: 0, con: 0 }, fallos = {}, errs = [], vistos = {}, nErr = 0, toque = Date.now();
  function usuario() { var u = window.USUARIO_ACTUAL; return (u && u.rol == "alumno" && u.usuario) ? u.usuario : null; }
  function repo() { return (typeof StudentRepository !== "undefined") ? StudentRepository : null; }
  function clave(u) { return "evo_tel_" + u; }
@@ -40,9 +40,13 @@
   flush: function () {
    try {
     var r = repo(), u = usuario(); if (!r) return;
+    if (u && r.reportarLatido && pend.con >= 15) {
+     var dc = pend.con; pend.con = 0;
+     r.reportarLatido(u, dc).then(function (ok) { if (!ok) { pend.con += dc; guardar(); } }).catch(function () { pend.con += dc; });
+    }
     if (u && r.reportarActividad && (pend.xp || pend.lec || pend.preg || pend.seg >= 15)) {
      var d = { xp: pend.xp, lec: pend.lec, preg: pend.preg, acc: pend.acc, seg: pend.seg };
-     pend = { xp: 0, lec: 0, preg: 0, acc: 0, seg: 0 };
+     pend.xp = 0; pend.lec = 0; pend.preg = 0; pend.acc = 0; pend.seg = 0;
      r.reportarActividad(u, d).then(function (ok) { if (!ok) { for (var k in d) pend[k] += d[k]; guardar(); } }).catch(function () { for (var k in d) pend[k] += d[k]; });
     }
     var ks = Object.keys(fallos);
@@ -61,7 +65,7 @@
  window.EvoTel = api;
 
  ["pointerdown", "keydown", "touchstart"].forEach(function (ev) { window.addEventListener(ev, function () { toque = Date.now(); }, { passive: true }); });
- setInterval(function () { try { if (document.visibilityState === "visible" && Date.now() - toque < 90000 && usuario()) { pend.seg += 15; } } catch (_) {} }, 15000);
+ setInterval(function () { try { if (document.visibilityState === "visible" && Date.now() - toque < 90000 && usuario()) { pend.seg += 15; } if (document.visibilityState === "visible" && usuario()) { pend.con += 15; } } catch (_) {} }, 15000);
  setInterval(function () { cargar(); api.flush(); }, 60000);
  setTimeout(function () { cargar(); api.flush(); }, 8000);
  document.addEventListener("visibilitychange", function () { if (document.visibilityState === "hidden") api.flush(); });

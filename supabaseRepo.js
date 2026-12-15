@@ -499,6 +499,14 @@ async function tesoroRanking(usuario, tipo, limite) { return tesoroLlamar("tesor
   var r = await rpc("evo_reportar_actividad_s", { p_token: tokenDe(usuario), p_xp: d.xp | 0, p_lecciones: d.lec | 0, p_preguntas: d.preg | 0, p_aciertos: d.acc | 0, p_segundos: d.seg | 0 });
   return !!(r.ok && r.data && r.data.ok);
  }
+ async function reportarLatido(usuario, seg) {
+  var r = await rpc("evo_latido_s", { p_token: tokenDe(usuario), p_segundos: seg | 0 });
+  return !!(r.ok && r.data && r.data.ok);
+ }
+ async function adminTiempoDia(adminPassword, dia) {
+  var r = await rpc("admin_tiempo_dia", { p_admin_password: adminPassword, p_dia: dia || null });
+  return r.ok ? (r.data || null) : null;
+ }
  async function reportarFallos(usuario, items) {
   var r = await rpc("evo_reportar_fallos_s", { p_token: tokenDe(usuario), p_items: items });
   return !!(r.ok && r.data && r.data.ok);
@@ -562,6 +570,8 @@ async function tesoroRanking(usuario, tipo, limite) { return tesoroLlamar("tesor
   obtenerClasificacion: obtenerClasificacion,
   perfilMundial: perfilMundial,
   reportarActividad: reportarActividad,
+  reportarLatido: reportarLatido,
+  adminTiempoDia: adminTiempoDia,
   reportarFallos: reportarFallos,
   reportarError: reportarError,
   adminAnalitica: adminAnalitica,
