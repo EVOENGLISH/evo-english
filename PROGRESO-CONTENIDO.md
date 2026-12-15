@@ -85,3 +85,7 @@
 
 ## Actualización 97 — LEVO y LEVA completos con video (Escape mortal)
 - Tiras de cuadros (webp) hechas con los videos del usuario, sin fondo ni marca de agua: `levo_run`, `levo_jump`, `levo_slide`, `leva_run`, `leva_jump`, `leva_slide`. Escape mortal usa la tira de la guía elegida (LEVO o LEVA) para correr, saltar y deslizarse; el cuadro del salto y del deslizón sigue la física del juego. Si una tira no carga, se usan las imágenes de la hoja anterior. `sw.js` v143.
+
+## Actualización 98 — LEVO y LEVA magos animados (Defensa del reino)
+- `mago_levo.webp` y `mago_leva.webp`: tiras de cuadros hechas con los 16 videos del usuario (armadura dorada, de frente, sin fondo). Poses: esperar (bucle), cargar hechizo (mientras hay un reto abierto), lanzar (al acertar), herido (al fallar) y celebrar (victoria). Se usa la guía elegida; si no cargan, se dibuja la skin equipada como antes. `sw.js` v144.
+- No se usaron: tomas extra de LEVA (6, 5, 4, 2) y las dos con humo (8, 9).

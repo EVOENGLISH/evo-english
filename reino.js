@@ -268,6 +268,16 @@
   leva: { run: ["leva_run.webp", 10, 30, 270, 0, 18], jump: ["leva_jump.webp", 6, 12, 270, 12, 0], slide: ["leva_slide.webp", 5, 15, 340, 12, 0, 1.55] }
  };
  function precargaVideos() { ["levo", "leva"].forEach(function (g) { ["run", "jump", "slide"].forEach(function (p) { img(VID[g][p][0]); }); }); }
+ /* Magos animados (LEVO/LEVA): mago_<guía>.webp, 12 columnas de 140x246 */
+ var MAGO = {"levo":{"idle":[0,20,10],"charge":[20,20,16],"cast":[40,19,16],"hurt":[59,15,14],"celebrate":[74,22,14]},"leva":{"idle":[0,20,10],"charge":[20,21,16],"cast":[41,19,16],"hurt":[60,17,14],"celebrate":[77,15,14]}};
+ function precargaMagos() { img("mago_levo.webp"); img("mago_leva.webp"); }
+ function magoDur(n) { var m = MAGO[nombreGuia() === "leva" ? "leva" : "levo"][n]; return m ? m[1] / m[2] : 1; }
+ function dibujaMago(cx, x, y, h, pz) {
+  var g = nombreGuia() === "leva" ? "leva" : "levo", m = MAGO[g][pz.n]; if (!m) return false;
+  var a = img("mago_" + g + ".webp"); if (!(a.complete && a.naturalWidth > 0)) return false;
+  var f = m[2] * pz.t, i = pz.n === "idle" ? Math.floor(f) % m[1] : Math.min(m[1] - 1, Math.floor(f)), k = m[0] + i, w = h * 140 / 246;
+  cx.save(); cx.imageSmoothingEnabled = true; cx.imageSmoothingQuality = "high"; cx.drawImage(a, (k % 12) * 140, ((k / 12) | 0) * 246, 140, 246, x - w / 2, y - h, w, h); cx.restore(); return true;
+ }
  function levoVideo(cx, S, pose, t, vy, desl) {
   var cf = VID[nombreGuia() === "leva" ? "leva" : "levo"][pose]; if (!cf) return false;
   var a = img(cf[0]); if (!(a.complete && a.naturalWidth > 0)) return false;
@@ -586,6 +596,7 @@
   meteoro: { ic: "☄️", n: "Meteoro", cd: 0, tipo: "ord", des: 8, carga: 5 }
  };
  Juegos.defensa = function () {
+  precargaMagos();
   var wrap = overlay("Defensa del reino");
   wrap.innerHTML = '<canvas class="rk-cv" id="rk-cv" aria-label="Defensa del reino"></canvas>' +
    '<div class="rk-hud"><span class="chip" id="rk-h">🏰 100</span><span class="chip" id="rk-o">🌊 1</span><span class="chip" id="rk-g">🪙 0</span><span class="esp"></span><button type="button" id="rk-p" aria-label="Pausa">⏸</button><button type="button" id="rk-x" aria-label="Salir">✕</button></div>' +
@@ -595,7 +606,7 @@
   function medir() { var dpr = Math.min(2, window.devicePixelRatio || 1), w = cv.clientWidth, h = cv.clientHeight; cv.width = Math.max(200, Math.round(w * dpr)); cv.height = Math.max(160, Math.round(h * dpr)); S = cv.width / EW; Hh = cv.height / S; gy = Hh * 0.84; bg = {}; }
   function capasDe(z) { if (!bg[z]) bg[z] = { far: capa(z, "far", cv.width, cv.height, gy * S, S), mid: capa(z, "mid", cv.width, cv.height, gy * S, S) }; return bg[z]; }
   function nuevo() {
-   return { t: 0, seg: 0, ola: 1, hechas: 0, fase: "intro", faseT: 0, muroMax: 100, muro: 100, oro: 0, en: [], cola: [], spawnT: 0, part: [], fx: [], nums: [], cd: { fuego: 0, rayo: 0, hielo: 0, cura: 0 }, carga: 0, aci: 0, err: 0, up: { arq: 1, muro: 0, poder: 0, rec: 0 }, arqT: 0, surge: 0, cong: 0, tsm: 1, reto: null, shake: 0, cast: 0, gano: false, fin: false, intro: 0 };
+   return { t: 0, seg: 0, ola: 1, hechas: 0, fase: "intro", faseT: 0, muroMax: 100, muro: 100, oro: 0, en: [], cola: [], spawnT: 0, part: [], fx: [], nums: [], cd: { fuego: 0, rayo: 0, hielo: 0, cura: 0 }, carga: 0, aci: 0, err: 0, up: { arq: 1, muro: 0, poder: 0, rec: 0 }, arqT: 0, surge: 0, cong: 0, tsm: 1, reto: null, shake: 0, cast: 0, pz: { n: "idle", t: 0 }, gano: false, fin: false, intro: 0 };
   }
   function hud() { var d = D; el("rk-h").textContent = "🏰 " + Math.max(0, Math.round(d.muro)) + "/" + d.muroMax; el("rk-o").textContent = "🌊 Oleada " + d.ola; el("rk-g").textContent = "🪙 " + d.oro; }
   function cdDe(k) { return HECHIZOS[k].cd * (1 - 0.12 * D.up.rec); }
@@ -625,10 +636,10 @@
    var d = D, s = HECHIZOS[k]; if (d.fase !== "lucha" || d.reto || !libre(k)) return;
    if (k === "meteoro" ? d.carga < s.carga : d.cd[k] > 0) { tono([200], 0.08, 0.04); return; }
    var tipo = s.tipo === "pal" ? azar(["pal", "ver"]) : s.tipo, ej = motor.nuevo(tipo, s.nOps || 4);
-   d.reto = { k: k, ej: ej }; d.panelModo = "reto";
+   d.reto = { k: k, ej: ej }; d.panelModo = "reto"; d.pz = { n: "charge", t: 0 };
    panel.innerHTML = '<div id="rk-retoc"></div><div style="text-align:center;margin-top:8px"><button type="button" class="rk-btn sec" id="rk-canc" style="padding:8px 18px;min-height:40px;font-size:14px">Cancelar</button></div>';
    var cont = el("rk-retoc"); pintaEj(cont, ej, function (bien) { resolverReto(bien, ej); });
-   el("rk-canc").onclick = function () { d.reto = null; panelHechizos(); };
+   el("rk-canc").onclick = function () { d.reto = null; d.pz = { n: "idle", t: 0 }; panelHechizos(); };
   }
   function resolverReto(bien, ej) {
    var d = D, k = d.reto && d.reto.k; d.reto = null; if (!k || d.fin) return;
@@ -636,7 +647,7 @@
     d.aci++; d.carga = Math.min(5, d.carga + 1); if (k !== "meteoro") d.cd[k] = cdDe(k); else d.carga = 0;
     lanzar(k); panelHechizos("¡" + HECHIZOS[k].n + "! ✓");
    } else {
-    d.err++; d.carga = 0; d.surge = 4; d.muro -= 6; d.shake = 0.35; d.en.forEach(function (e) { e.x = Math.max(WALLX + e.def.tam / 2, e.x - 26); }); tono([200, 140], 0.3, 0.08); vibra([70, 40, 70]);
+    d.err++; d.pz = { n: "hurt", t: 0 }; d.carga = 0; d.surge = 4; d.muro -= 6; d.shake = 0.35; d.en.forEach(function (e) { e.x = Math.max(WALLX + e.def.tam / 2, e.x - 26); }); tono([200, 140], 0.3, 0.08); vibra([70, 40, 70]);
     panelHechizos(""); el("rk-pm").innerHTML = '✗ Los enemigos avanzan<small>' + esc(textoRespuesta(ej)) + '</small>'; hud();
     if (d.muro <= 0) terminar(false);
    }
@@ -645,8 +656,8 @@
   function pega(e, dm) { e.hp -= dm; e.flash = 0.14; D.nums.push({ x: e.x, y: e.def.vuela ? gy - 90 : gy - e.def.tam, t: 0.8, txt: "-" + Math.round(dm), c: "#fde047" }); if (e.hp <= 0 && !e.muerto) { e.muerto = true; D.oro += e.def.oro; chispas(e.x, gy - e.def.tam / 2, e.def.jefe ? "#fbbf24" : "#e9d5ff", e.def.jefe ? 30 : 10); tono(e.def.jefe ? [196, 147, 98] : [440, 330], e.def.jefe ? 0.4 : 0.1, 0.06); hud(); } }
   function chispas(x, y, col, n) { if (REDUCIDO) n = Math.min(n, 4); for (var i = 0; i < n; i++) D.part.push({ x: x, y: y, vx: rnd(-110, 110), vy: rnd(-170, 30), l: rnd(0.4, 0.9), c: col, r: rnd(1.6, 3.6) }); }
   function lanzar(k) {
-   var d = D, po = d.up.poder; d.cast = 0.5; tono([523, 784], 0.16, 0.07);
-   if (k === "fuego") { var f = frente(); if (f) d.fx.push({ t: "bola", t0: 0, dur: 0.38, x0: 76, y0: gy - 80, x1: f.x, y1: gy - f.def.tam / 2, obj: f, dmg: 4 + po }); }
+   var d = D, po = d.up.poder; d.cast = 0.5; d.pz = { n: "cast", t: 0 }; tono([523, 784], 0.16, 0.07);
+   if (k === "fuego") { var f = frente(); if (f) d.fx.push({ t: "bola", t0: 0, dur: 0.38, x0: 84, y0: gy - 100, x1: f.x, y1: gy - f.def.tam / 2, obj: f, dmg: 4 + po }); }
    else if (k === "rayo") { d.en.slice().forEach(function (e) { d.fx.push({ t: "rayo", t0: 0, dur: 0.4, x1: e.x, y1: gy - e.def.tam / 2 }); pega(e, 3 + po); }); d.fx.push({ t: "flash", t0: 0, dur: 0.25 }); d.shake = 0.2; tono([1200, 300], 0.25, 0.08); }
    else if (k === "hielo") { d.cong = 5 + po * 0.5; d.fx.push({ t: "aro", t0: 0, dur: 0.7, x1: 70, y1: gy - 80, c: "#7dd3fc" }); tono([880, 1320], 0.3, 0.06); }
    else if (k === "cura") { var cu = Math.round(d.muroMax * 0.25); d.muro = Math.min(d.muroMax, d.muro + cu); for (var i = 0; i < 18; i++) d.part.push({ x: rnd(10, 100), y: gy - rnd(0, 140), vx: rnd(-10, 10), vy: rnd(-70, -20), l: rnd(0.8, 1.4), c: i % 2 ? "#fde68a" : "#f9a8d4", r: rnd(2, 4) }); d.nums.push({ x: 60, y: gy - 190, t: 1, txt: "+" + cu, c: "#86efac" }); d.fx.push({ t: "cura", t0: 0, dur: 1 }); tono([660, 880, 1100], 0.3, 0.06); hud(); }
@@ -684,7 +695,8 @@
   });
   /* ---------- simulación ---------- */
   function paso(dt) {
-   var d = D; d.seg += dt; d.t += dt;
+   var d = D; d.seg += dt; d.t += dt; d.pz.t += dt;
+   if ((d.pz.n === "cast" || d.pz.n === "hurt") && d.pz.t > magoDur(d.pz.n)) d.pz = { n: "idle", t: 0 };
    d.tsm += ((d.reto ? 0.3 : 1) - d.tsm) * Math.min(1, dt * 8);
    var s = dt * d.tsm; d.shake = Math.max(0, d.shake - dt); d.cast = Math.max(0, d.cast - dt); d.surge = Math.max(0, d.surge - s); d.cong = Math.max(0, d.cong - s);
    Object.keys(d.cd).forEach(function (k) { if (d.cd[k] > 0) d.cd[k] = Math.max(0, d.cd[k] - s); });
@@ -762,8 +774,8 @@
    var d = D, hp = d.muro / d.muroMax, ww = 100 * S;
    if (atOk()) {
     spr(cx, hp > 0.66 ? "castillo1" : hp > 0.33 ? "castillo2" : "castillo3", 36 * S, gyp + 6 * S, 214 * S);
-    var bob0 = d.cast > 0 ? -Math.sin(d.cast * 12) * 4 : Math.sin(d.t * 3) * 2; dibujaHeroe(cx, 52 * S, gyp + 12 * S + bob0 * S, 96 * S);
-    if (d.cast > 0) { cx.fillStyle = "rgba(251,191,36," + d.cast + ")"; cx.beginPath(); cx.arc(82 * S, gyp - 70 * S, 12 * S * d.cast * 2, 0, 6.3); cx.fill(); }
+    var bob0 = d.cast > 0 ? -Math.sin(d.cast * 12) * 4 : Math.sin(d.t * 3) * 2; var conMago = dibujaMago(cx, 60 * S, gyp + 14 * S, 142 * S, d.pz); if (!conMago) dibujaHeroe(cx, 52 * S, gyp + 12 * S + bob0 * S, 96 * S);
+    if (d.cast > 0 && !conMago) { cx.fillStyle = "rgba(251,191,36," + d.cast + ")"; cx.beginPath(); cx.arc(82 * S, gyp - 70 * S, 12 * S * d.cast * 2, 0, 6.3); cx.fill(); }
     if (d.cong > 0) { cx.fillStyle = "rgba(125,211,252,.12)"; cx.fillRect(0, 0, cv.width, cv.height); }
     return;
    }
@@ -782,9 +794,9 @@
    if (d.cong > 0) { cx.fillStyle = "rgba(125,211,252,.12)"; cx.fillRect(0, 0, cv.width, cv.height); }
   }
   /* ---------- ciclo y fin ---------- */
-  function ciclo(ts) { if (!corriendo) return; raf = requestAnimationFrame(ciclo); var dt = Math.min(0.05, (ts - ultimo) / 1000 || 0); ultimo = ts; if (!pausado && !D.fin) paso(dt); dibuja(); }
+  function ciclo(ts) { if (!corriendo) return; raf = requestAnimationFrame(ciclo); var dt = Math.min(0.05, (ts - ultimo) / 1000 || 0); ultimo = ts; if (!pausado && !D.fin) paso(dt); else if (D.pz) D.pz.t += dt; dibuja(); }
   function victoria() {
-   pausado = true; var c = document.createElement("div"); c.className = "rk-card"; c.id = "rk-vic";
+   pausado = true; D.pz = { n: "celebrate", t: 0 }; var c = document.createElement("div"); c.className = "rk-card"; c.id = "rk-vic";
    c.innerHTML = '<h2>🏆 ¡Defendiste el reino!</h2><p>Superaste las 10 oleadas y derrotaste al dragón. ¿Sigues defendiendo para batir tu récord?</p><button type="button" class="rk-btn" id="rk-seguir">Seguir defendiendo</button><button type="button" class="rk-btn sec" id="rk-term">Terminar y cobrar</button>';
    wrap.appendChild(c); tono([523, 659, 784, 1046], 0.4, 0.08);
    el("rk-seguir").onclick = function () { c.parentNode.removeChild(c); pausado = false; ultimo = performance.now(); D.fase = "tienda"; panelTienda(); };
