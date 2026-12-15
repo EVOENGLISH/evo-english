@@ -89,3 +89,10 @@
 ## Actualización 98 — LEVO y LEVA magos animados (Defensa del reino)
 - `mago_levo.webp` y `mago_leva.webp`: tiras de cuadros hechas con los 16 videos del usuario (armadura dorada, de frente, sin fondo). Poses: esperar (bucle), cargar hechizo (mientras hay un reto abierto), lanzar (al acertar), herido (al fallar) y celebrar (victoria). Se usa la guía elegida; si no cargan, se dibuja la skin equipada como antes. `sw.js` v144.
 - No se usaron: tomas extra de LEVA (6, 5, 4, 2) y las dos con humo (8, 9).
+
+
+## Actualización 99 — Lobby de batalla con portadas
+- Se quitaron los botones selectores de modo. Ahora cada modo es una tarjeta con portada y su propio botón «JUGAR AHORA» (busca rival en vivo) y «Practicar contra el robot».
+- Clásico va primero y más grande (botón dorado); luego Combate, Contrarreloj (antes Carrera), Ortografía, Último en pie; al final las Aventuras (Escape mortal y Defensa del reino).
+- Las portadas se cargan de `assets/modos/<id>.webp` (txt, combate, carrera, orto, ultimo, escape, defensa). Si falta la imagen se ve un degradado con emoji.
+- sw.js v145.

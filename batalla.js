@@ -13,7 +13,7 @@
  var FORMAS = ["▲", "●", "■", "◆"], COLS = ["b", "g", "o", "p"];
  var B = null, SES = 0;
  function TI() { return (B && B.modo === "carrera") ? 6 : (B && B.modo === "combate") ? 8 : TIEMPO; }
- var MODOS = [["combate", "🥊", "Combate", "Pelea con tu personaje: tus aciertos son ataques"], ["txt", "⚔️", "Clásico", "10 preguntas"], ["carrera", "🏎️", "Carrera", "6 s por palabra"], ["orto", "🔤", "Ortografía", "¿Cuál está bien escrita?"], ["ultimo", "💀", "Último en pie", "3 vidas, ¡sobrevive!"]];
+ var MODOS = [["combate", "🥊", "Combate", "Pelea con tu personaje: tus aciertos son ataques"], ["txt", "⚔️", "Clásico", "10 preguntas"], ["carrera", "⏱️", "Contrarreloj", "6 s por palabra"], ["orto", "🔤", "Ortografía", "¿Cuál está bien escrita?"], ["ultimo", "💀", "Último en pie", "3 vidas, ¡sobrevive!"]];
  function repo() { return window.StudentRepository; }
  function usr() { var u = window.USUARIO_ACTUAL; return (u && u.rol === "alumno" && u.usuario) ? u.usuario : null; }
  function vigente(s) { return B && B.sesion === s && B.vivo && !!el("bt-root"); }
@@ -329,6 +329,40 @@
  function navHTML() {
   return NAVM.map(function (n) { return '<a href="#/' + n[0] + '"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + n[2] + '</svg><span>' + n[1] + '</span></a>'; }).join("");
  }
+ function tarjeta(id, em, t, d, o) {
+  o = o || {};
+  return '<article class="bt-mc' + (o.grande ? ' grande' : '') + '"><div class="bt-mc-img"><span aria-hidden="true">' + em + '</span><img src="assets/modos/' + id + '.webp" alt="" loading="lazy" onerror="this.remove()"></div>' +
+   '<div class="bt-mc-b"><h3>' + t + '</h3><p>' + d + '</p>' + (o.extra ? '<em>' + o.extra + '</em>' : '') +
+   '<button type="button" class="bt-mc-play" ' + (o.juego ? 'data-juego="' + id + '"' : 'data-jugar="' + id + '"') + '>JUGAR AHORA <b aria-hidden="true">›</b></button>' +
+   (o.juego ? '' : '<button type="button" class="bt-mc-prac" data-prac="' + id + '">Practicar contra el robot</button>') + '</div></article>';
+ }
+ function tarjetasModos() {
+  var rs = window.EvoReino ? EvoReino.resumen() : { escape: 0, defensa: 0 };
+  return '<section class="bt-modos2" aria-label="Modos de juego"><h2>Elige cómo jugar</h2>' + tarjeta("txt", "⚔️", "Clásico", "10 preguntas de inglés contra otro alumno. ¡Gana el que sepa más!", { grande: true }) +
+   '<div class="bt-mgrid">' + tarjeta("combate", "🥊", "Combate", "LEVO y LEVA cara a cara: tus aciertos son ataques") + tarjeta("carrera", "⏱️", "Contrarreloj", "El reloj corre rápido: 6 segundos por palabra") +
+   tarjeta("orto", "🔤", "Ortografía", "¿Cuál palabra está bien escrita?") + tarjeta("ultimo", "❤️", "Último en pie", "3 vidas. Si fallas tres veces, caes") + '</div>' +
+   '<h2 class="bt-h2b">🎮 Aventuras</h2><div class="bt-mgrid">' + tarjeta("escape", "🏃", "Escape mortal", "Corre, salta y elige la puerta correcta", { juego: 1, extra: "Récord: " + rs.escape + " m" }) +
+   tarjeta("defensa", "🏰", "Defensa del reino", "Lanza hechizos con tu inglés", { juego: 1, extra: "Récord: " + rs.defensa + " oleadas" }) + '</div></section>';
+ }
+ function css7() {
+  if (el("bt-css7")) return;
+  var st = document.createElement("style"); st.id = "bt-css7";
+  st.textContent = [
+   ".bt-modos2{margin:14px 0 6px}.bt-modos2 h2{margin:0 0 10px;font:800 18px 'Space Grotesk',Arial,sans-serif;color:#fff}.bt-modos2 .bt-h2b{margin-top:18px}",
+   ".bt-mgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media (min-width:900px){.bt-mgrid{grid-template-columns:repeat(3,1fr)}}",
+   ".bt-mc{display:flex;flex-direction:column;border-radius:20px;overflow:hidden;background:rgba(30,12,70,.75);border:2px solid rgba(167,139,250,.55);box-shadow:0 6px 18px rgba(0,0,0,.35)}",
+   ".bt-mc.grande{margin-bottom:12px;border-color:#FBBF24;box-shadow:0 0 0 2px rgba(251,191,36,.25),0 10px 26px rgba(124,58,237,.5)}",
+   ".bt-mc-img{position:relative;aspect-ratio:3/2;background:linear-gradient(135deg,#5B21B6,#1E1B4B);display:flex;align-items:center;justify-content:center;overflow:hidden}.bt-mc.grande .bt-mc-img{aspect-ratio:16/9}",
+   ".bt-mc-img span{font-size:54px;line-height:1}.bt-mc.grande .bt-mc-img span{font-size:74px}.bt-mc-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}",
+   ".bt-mc-b{display:flex;flex-direction:column;gap:6px;padding:10px 12px 12px;flex:1}.bt-mc-b h3{margin:0;font:800 16px 'Space Grotesk',Arial,sans-serif;color:#fff}.bt-mc.grande .bt-mc-b h3{font-size:22px}",
+   ".bt-mc-b p{margin:0;font:500 12.5px/1.3 'DM Sans',system-ui,sans-serif;color:rgba(255,255,255,.85)}.bt-mc.grande .bt-mc-b p{font-size:14px}.bt-mc-b em{font-style:normal;font-weight:800;font-size:12px;color:#FDE68A}",
+   ".bt-mc-play{margin-top:auto;border:0;border-radius:99px;padding:11px 14px;font:800 14px 'Space Grotesk',Arial,sans-serif;color:#fff;cursor:pointer;background:linear-gradient(180deg,#A855F7,#7C3AED);box-shadow:0 4px 0 #5B1FA8;min-height:44px}.bt-mc-play:active{transform:translateY(3px);box-shadow:0 1px 0 #5B1FA8}",
+   ".bt-mc.grande .bt-mc-play{font-size:20px;padding:15px 18px;background:linear-gradient(180deg,#FBBF24,#F59E0B);color:#3B0764;box-shadow:0 5px 0 #B45309}",
+   ".bt-mc-prac{border:0;background:transparent;color:rgba(255,255,255,.75);font:600 12px 'DM Sans',system-ui,sans-serif;text-decoration:underline;cursor:pointer;padding:4px;min-height:32px}"
+  ].join("");
+  document.head.appendChild(st);
+ }
+
  function lobby(modo) {
   var rv = rivalInfo(), m = modo || "txt", b = (window.PROG && PROG.batalla) || {}, rg = rangoActual();
   var perdidas = Math.max(0, (b.jug || 0) - (b.gan || 0));
@@ -337,13 +371,9 @@
    '<main class="bt-main"><header class="bt-bar"><a class="bt-x" href="#/inicio" aria-label="Salir de las batallas">✕</a><span class="bt-beta">BETA</span><span class="bt-troph" id="bt-troph" aria-label="Trofeos">🏆 <b>' + (b.trofeos || 0) + '</b></span>' + (window.EvoTesoro ? EvoTesoro.chipsHTML() : '') + '<span class="bt-me" aria-hidden="true"><img src="' + rv.img + '" alt=""><i></i></span></header>' +
    '<section class="bt-heroN"><div class="bt-mas"><img src="' + rv.img + '" alt="' + rv.nombre + '"></div>' +
    '<div class="bt-txt"><h1>¿Listo para <em>jugar</em>?</h1><p>Demuestra lo que sabes de inglés</p>' +
-   '<button type="button" class="bt-play" id="bt-vivo"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5"/><line x1="13" x2="19" y1="19" y2="13"/><line x1="16" x2="20" y1="16" y2="20"/><line x1="19" x2="21" y1="21" y2="19"/><polyline points="14.5 6.5 18 3 21 3 21 6 17.5 9.5"/><line x1="5" x2="9" y1="14" y2="18"/><line x1="7" x2="4" y1="17" y2="20"/><line x1="3" x2="5" y1="19" y2="21"/></svg><span>JUGAR AHORA</span><b aria-hidden="true">›</b></button>' +
-   '<button type="button" class="bt-prac" id="bt-bot">Practicar contra ' + rv.nombre + '</button> <button type="button" class="bt-prac" id="bt-clase">👥 Nueva clase</button> <button type="button" class="bt-prac" id="bt-tesoro">🎁 Tesoro</button>' +
+   '<button type="button" class="bt-prac" id="bt-clase">👥 Nueva clase</button> <button type="button" class="bt-prac" id="bt-tesoro">🎁 Tesoro</button>' +
    '<small class="bt-auto">✨ Tu nivel se ajusta automáticamente</small>' +
-   '<div class="bt-modos" role="radiogroup" aria-label="Modo de juego">' + MODOS.map(function (md) { return '<button type="button" role="radio" aria-checked="' + (md[0] === m) + '" class="bt-modo' + (md[0] === m ? ' on' : '') + (md[0] === 'combate' ? ' cb-dest' : '') + '" data-modo="' + md[0] + '"><span aria-hidden="true">' + md[1] + '</span><b>' + md[2] + '</b><small>' + md[3] + '</small></button>'; }).join('') + '</div></div></section>' +
-   '<section class="bt-juegos" aria-label="Aventuras"><h3>🎮 Aventuras</h3><div class="bt-jg">' +
-   '<button type="button" class="bt-jgc esc" data-juego="escape"><span class="ic" aria-hidden="true">🏃</span><b>Escape mortal</b><small>Corre, salta y elige la puerta correcta</small><em>Récord: ' + (window.EvoReino ? EvoReino.resumen().escape : 0) + ' m</em></button>' +
-   '<button type="button" class="bt-jgc def" data-juego="defensa"><span class="ic" aria-hidden="true">🏰</span><b>Defensa del reino</b><small>Lanza hechizos con tu inglés</small><em>Récord: ' + (window.EvoReino ? EvoReino.resumen().defensa : 0) + ' oleadas</em></button></div></section>' +
+   '</div></section>' + tarjetasModos() +
    '<section class="bt-stats" aria-label="Tus estadísticas"><div><span>🏆</span><b id="bt-s-t">' + (b.trofeos || 0) + '</b><small>Trofeos</small></div><div><span>⭐</span><b id="bt-s-g">' + (b.gan || 0) + '</b><small>Victorias</small></div><div><span>⚔️</span><b id="bt-s-j">' + (b.jug || 0) + '</b><small>Batallas</small></div>' +
    '<div class="bt-rk"><span class="bt-esc" style="--rc:' + (rg ? rg.c : "#8B5CF6") + '">' + (rg ? rg.em : "🛡️") + '</span><div><small>' + (rg ? (rg.top ? "Rango máximo: " + rg.n : "Hacia " + rg.prox) : "Tu rango") + '</small><div class="bt-barra" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + (rg ? rg.pct : 0) + '"><i style="width:' + (rg ? rg.pct : 0) + '%"></i></div>' + (rg ? '<em>' + rg.n + (rg.div ? " " + rg.div : "") + '</em>' : '') + '</div></div></section>' +
    '<section class="bt-clas" id="bt-arena"><div class="bt-clh"><h3>📊 Clasificación</h3><a href="#/clasificacion">Ver ranking ›</a></div><p class="es2">Cargando…</p></section>' +
@@ -369,6 +399,9 @@
    var sel = r.getAttribute("data-sel") || "txt";
    var mb = e.target.closest("[data-modo]");
    if (mb) { r.setAttribute("data-sel", mb.getAttribute("data-modo")); [].forEach.call(r.querySelectorAll("[data-modo]"), function (x) { var on = x === mb; x.classList.toggle("on", on); x.setAttribute("aria-checked", on ? "true" : "false"); }); tono([660, 880], 0.08, 0.05); return; }
+   var jb = e.target.closest("[data-jugar]"), pb = e.target.closest("[data-prac]");
+   if (jb) { tono([660, 880], 0.08, 0.05); buscar(jb.getAttribute("data-jugar")); return; }
+   if (pb) { empezarBot(pb.getAttribute("data-prac")); return; }
    if (e.target.closest("#bt-vivo")) buscar(sel);
    else if (e.target.closest("[data-juego]")) { if (window.EvoReino) EvoReino.abrir(e.target.closest("[data-juego]").getAttribute("data-juego")); }
    else if (e.target.closest("#bt-bot")) empezarBot(sel);
@@ -679,7 +712,7 @@
  }
 
  function vista() {
-  css(); css2(); css3(); css4(); css5(); css6(); if (B) { B.vivo = false; clearInterval(B.tm); clearInterval(B.poll); }
+  css(); css2(); css3(); css4(); css5(); css6(); css7(); if (B) { B.vivo = false; clearInterval(B.tm); clearInterval(B.poll); }
   setTimeout(ligar, 0);
   document.body.classList.add("bt-en-mundo");
   return lobby("combate");
