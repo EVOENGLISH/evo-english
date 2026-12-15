@@ -119,5 +119,16 @@
   };
  }
 
- window.EvoLegal = { VER: VER, vozOk: vozOk, pedirVoz: pedirVoz, rankingActivo: rankingActivo, alternarRanking: alternarRanking, seccionPerfil: seccionPerfil, botonEliminar: botonEliminar, abrirEliminar: abrirEliminar };
+ /* Trae de la nube lo ya aceptado (micrófono, clasificación) para NO volver a pedirlo en este dispositivo. */
+ function sincronizar(u) {
+  u = String(u || usuario()).toLowerCase(); if (!u) return;
+  try {
+   StudentRepository.estadoLegal(u, VER).then(function (e) {
+    if (!e) return;
+    if (e.voz) lset("evoVoz:" + u, "1");
+    if (e.ranking) lset("evoRank:" + u, "1");
+   }).catch(function () {});
+  } catch (_) {}
+ }
+ window.EvoLegal = { VER: VER, sincronizar: sincronizar, vozOk: vozOk, pedirVoz: pedirVoz, rankingActivo: rankingActivo, alternarRanking: alternarRanking, seccionPerfil: seccionPerfil, botonEliminar: botonEliminar, abrirEliminar: abrirEliminar };
 })();

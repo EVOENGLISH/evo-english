@@ -2102,9 +2102,64 @@ function sincronizarProgresoNube(){
      if(r&&r.ok&&pendiente){PROG.insigniasSinc.push(pendiente);try{localStorage.setItem(PROG_KEY,JSON.stringify(PROG))}catch(_){}}
     });
    if(window.EvoMundial)window.EvoMundial.sincronizar();
+   subirProgresoCompleto();
   }catch(_){/* sincronización de fondo: cualquier error se ignora en silencio */}
  },1500);
 }
+/* ===== Copia COMPLETA del avance en la nube =====
+   Antes solo viajaban nivel/xp/racha; las lecciones hechas y demás vivían
+   únicamente en este navegador. Ahora todo PROG se respalda (sin la lista
+   diaria "seen", que es grande y no importa) y se recupera al iniciar sesión:
+   así el alumno no vuelve a empezar si cambia de celular, navegador o app instalada. */
+var _restauradoNube=false;
+function subirProgresoCompleto(){
+ try{
+  if(!_restauradoNube)return; // nunca subir antes de haber traído lo de la nube (para no pisarlo)
+  var u=window.USUARIO_ACTUAL;if(!(u&&u.rol=="alumno")||typeof StudentRepository==="undefined"||!StudentRepository.progresoGuardar)return;
+  var copia={};Object.keys(PROG).forEach(function(k){if(k!=="seen")copia[k]=PROG[k]});
+  StudentRepository.progresoGuardar(u.usuario,copia).catch(function(){});
+ }catch(_){}
+}
+function _fusion(a,b){
+ if(a===undefined||a===null)return b;
+ if(b===undefined||b===null)return a;
+ if(typeof a==="number"&&typeof b==="number")return Math.max(a,b);
+ if(Array.isArray(a)&&Array.isArray(b)){var vistos={},o=[];a.concat(b).forEach(function(x){var k=typeof x==="object"?JSON.stringify(x):String(x);if(!vistos[k]){vistos[k]=1;o.push(x)}});return o}
+ if(typeof a==="object"&&typeof b==="object"&&!Array.isArray(a)&&!Array.isArray(b)){var r={};Object.keys(a).concat(Object.keys(b)).forEach(function(k){if(!(k in r))r[k]=_fusion(a[k],b[k])});return r}
+ return a; // en lo demás gana lo local
+}
+function restaurarProgresoNube(usuario){
+ return new Promise(function(resolver){
+  var listo=false;function fin(){if(listo)return;listo=true;_restauradoNube=true;resolver()}
+  setTimeout(fin,4500); // sin internet no se queda esperando
+  try{
+   if(typeof StudentRepository==="undefined"||!StudentRepository.progresoLeer){fin();return}
+   StudentRepository.progresoLeer(usuario).then(function(r){
+    if(listo)return;
+    try{
+     var n=r&&r.datos;
+     if(n&&typeof n==="object"){
+      var loc=PROG||{done:{}},m=_fusion(loc,n);
+      // racha: se queda la del día más reciente (no el número más grande)
+      if(n.lastDay&&(!loc.lastDay||String(n.lastDay)>String(loc.lastDay))){m.streak=n.streak;m.lastDay=n.lastDay}
+      else if(loc.lastDay){m.streak=loc.streak;m.lastDay=loc.lastDay}
+      // nivel activo: el más avanzado de los dos
+      if(n.activeLevel&&loc.activeLevel){var ks=Object.keys(LEVELS);m.activeLevel=ks.indexOf(n.activeLevel)>ks.indexOf(loc.activeLevel)?n.activeLevel:loc.activeLevel}
+      if(loc.seen)m.seen=loc.seen;
+      PROG=m;try{localStorage.setItem(PROG_KEY,JSON.stringify(PROG))}catch(_){}
+     }
+    }catch(_){}
+    fin();
+    try{if(PROG&&PROG.done)subirProgresoCompleto()}catch(_){}
+    try{if(window.EvoMundial)window.EvoMundial.sincronizar()}catch(_){}
+   }).catch(fin);
+   try{if(window.EvoLegal&&window.EvoLegal.sincronizar)window.EvoLegal.sincronizar(usuario)}catch(_){}
+  }catch(_){fin()}
+ });
+}
+window.restaurarProgresoNube=restaurarProgresoNube;
+/* al cerrar o esconder la app se manda lo último que falte */
+document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden")subirProgresoCompleto()});
 /* Nivel activo del alumno: crece automáticamente (A1, A2, B1...) sin parches por nivel */
 function activeLevel(){return (PROG.activeLevel&&LEVELS[PROG.activeLevel])?PROG.activeLevel:Object.keys(LEVELS)[0]||"A1"}
 function setActiveLevel(lv){if(lv&&LEVELS[lv]&&PROG.activeLevel!==lv){PROG.activeLevel=lv;savep()}}

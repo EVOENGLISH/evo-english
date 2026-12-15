@@ -35,7 +35,7 @@
      4) StudentRepository — la única API pública de este archivo:
         login, adminListStudents, adminRegisterStudent,
         adminChangePassword, adminToggleActive, adminDeleteStudent,
-        completeOnboarding, updateProgress, buscarEnCache
+        completeOnboarding, updateProgress, buscarEnCache, progresoGuardar, progresoLeer
    ========================================================================== */
 var StudentRepository = (function () {
  "use strict";
@@ -344,6 +344,17 @@ var StudentRepository = (function () {
   return r.ok ? r.data : { ok: false };
  }
 
+ // Copia COMPLETA del avance del alumno en la nube (lecciones hechas, nivel,
+ // racha, etc.) para que no se pierda aunque cambie de navegador o celular.
+ async function progresoGuardar(usuario, datos) {
+  var r = await rpc("progreso_guardar_s", { p_token: tokenDe(usuario), p_datos: datos });
+  return !!(r.ok && r.data === true);
+ }
+ async function progresoLeer(usuario) {
+  var r = await rpc("progreso_leer_s", { p_token: tokenDe(usuario) });
+  return r.ok ? (r.data || null) : null; // null = sin conexión
+ }
+
  // Perfil de gamificación (récord de racha + insignias) de UN alumno --
  // se llama justo después de iniciar sesión, para traer lo que ya tenía
  // guardado en la nube sin tener que tocar login_alumno.
@@ -443,6 +454,8 @@ var StudentRepository = (function () {
   tieneConsentimiento: tieneConsentimiento,
   updateProgress: updateProgress,
   obtenerPerfilGamificacion: obtenerPerfilGamificacion,
+  progresoGuardar: progresoGuardar,
+  progresoLeer: progresoLeer,
   obtenerClasificacion: obtenerClasificacion,
   perfilMundial: perfilMundial,
   reportarActividad: reportarActividad,

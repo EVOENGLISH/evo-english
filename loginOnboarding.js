@@ -364,10 +364,14 @@ var LoginOnboarding = (function () {
  }
 
  function continuarEntrada(key, u, cont) {
-  quitarOverlay();
   window.cargarProgParaUsuario(key);
-  if (typeof window.mezclarPerfilGamificacionNube === "function") window.mezclarPerfilGamificacionNube(key);
-  cont();
+  var seguir = function () {
+   quitarOverlay();
+   if (typeof window.mezclarPerfilGamificacionNube === "function") window.mezclarPerfilGamificacionNube(key);
+   cont();
+  };
+  // trae el avance guardado en la nube (lecciones hechas, nivel...) ANTES de arrancar la app
+  if (typeof window.restaurarProgresoNube === "function") window.restaurarProgresoNube(key).then(seguir, seguir); else seguir();
  }
 
  /* ---------------------------------------------------------------------
@@ -486,6 +490,7 @@ var LoginOnboarding = (function () {
    await StudentRepository.completeOnboarding(datos.key, { nombre: datos.nombre, edad: datos.edad, metaMinutos: datos.metaMinutos });
    aplicarUsuarioActual(datos.key, u);
    window.cargarProgParaUsuario(datos.key);
+   if (typeof window.restaurarProgresoNube === "function") { try { await window.restaurarProgresoNube(datos.key); } catch (_) {} }
    if (typeof window.mezclarPerfilGamificacionNube === "function") window.mezclarPerfilGamificacionNube(datos.key);
    quitarOverlay();
    cont(); // arranca el router (go()) ya con el perfil y el progreso cargados
