@@ -356,6 +356,55 @@ var StudentRepository = (function () {
  }
 
  // ===== Batallas entre alumnos (emparejar, marcador en vivo, trofeos) =====
+ async function soyMaestro(usuario) {
+  var r = await rpc("soy_maestro_s", { p_token: tokenDe(usuario) });
+  return !!(r.ok && r.data && r.data.ok && r.data.maestro);
+ }
+ async function salaCrearM(usuario, nivel, preguntas, tiempo) {
+  var r = await rpc("sala_crear_m", { p_token: tokenDe(usuario), p_nivel: nivel, p_preguntas: preguntas, p_tiempo: tiempo | 0 });
+  return r.ok && r.data && r.data.ok ? r.data : null;
+ }
+ async function salaControlM(usuario, id, accion) {
+  var r = await rpc("sala_control_m", { p_token: tokenDe(usuario), p_id: id, p_accion: accion });
+  return r.ok && r.data && r.data.ok ? r.data : null;
+ }
+ async function salaEstadoM(usuario, id) {
+  var r = await rpc("sala_estado_m", { p_token: tokenDe(usuario), p_id: id });
+  return r.ok && r.data && r.data.ok ? r.data : null;
+ }
+ async function salaMaestros(adminPw) {
+  var r = await rpc("sala_maestros_a", { p_admin_password: adminPw });
+  return r.ok && r.data && r.data.ok ? r.data.lista : null;
+ }
+ async function salaMaestroPoner(adminPw, usuario, valor) {
+  var r = await rpc("sala_maestro_poner_a", { p_admin_password: adminPw, p_usuario: usuario, p_valor: !!valor });
+  return !!(r.ok && r.data && r.data.ok);
+ }
+ async function salaCrear(adminPw, nivel, preguntas, tiempo) {
+  var r = await rpc("sala_crear_a", { p_admin_password: adminPw, p_nivel: nivel, p_preguntas: preguntas, p_tiempo: tiempo | 0 });
+  return r.ok && r.data && r.data.ok ? r.data : null;
+ }
+ async function salaControl(adminPw, id, accion) {
+  var r = await rpc("sala_control_a", { p_admin_password: adminPw, p_id: id, p_accion: accion });
+  return r.ok && r.data && r.data.ok ? r.data : null;
+ }
+ async function salaEstadoA(adminPw, id) {
+  var r = await rpc("sala_estado_a", { p_admin_password: adminPw, p_id: id });
+  return r.ok && r.data && r.data.ok ? r.data : null;
+ }
+ async function salaUnirse(usuario, codigo) {
+  var r = await rpc("sala_unirse_s", { p_token: tokenDe(usuario), p_codigo: codigo });
+  if (!r.ok) return { ok: false, error: "sin_red" };
+  return r.data || { ok: false, error: "sin_red" };
+ }
+ async function salaEstado(usuario, id) {
+  var r = await rpc("sala_estado_s", { p_token: tokenDe(usuario), p_id: id });
+  return r.ok && r.data && r.data.ok ? r.data : null;
+ }
+ async function salaResponder(usuario, id, i, eleccion) {
+  var r = await rpc("sala_responder_s", { p_token: tokenDe(usuario), p_id: id, p_i: i | 0, p_eleccion: eleccion | 0 });
+  return r.ok && r.data && r.data.ok ? r.data : null;
+ }
  async function batallaBuscar(usuario, modo, preguntas) {
   var r = await rpc("batalla_buscar_s", { p_token: tokenDe(usuario), p_modo: modo, p_preguntas: preguntas });
   return r.ok && r.data && r.data.ok ? r.data : null;
@@ -478,6 +527,8 @@ var StudentRepository = (function () {
   obtenerPerfilGamificacion: obtenerPerfilGamificacion,
   progresoGuardar: progresoGuardar,
   batallaBuscar: batallaBuscar,
+  soyMaestro: soyMaestro, salaCrearM: salaCrearM, salaControlM: salaControlM, salaEstadoM: salaEstadoM, salaMaestros: salaMaestros, salaMaestroPoner: salaMaestroPoner,
+  salaCrear: salaCrear, salaControl: salaControl, salaEstadoA: salaEstadoA, salaUnirse: salaUnirse, salaEstado: salaEstado, salaResponder: salaResponder,
   batallaEstado: batallaEstado,
   batallaResponder: batallaResponder,
   batallaCancelar: batallaCancelar,

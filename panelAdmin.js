@@ -45,6 +45,7 @@ var PanelAdmin = (function () {
    + '<header class="pa-top">'
    + '<div class="pa-brand">' + wolf(40) + '<b>Panel de Control EVO</b></div>'
    + '<div class="pa-topbtns">'
+   + '<button type="button" class="pa-btn pa-btn-ghost" data-a="pa-clase">⚔️ Batalla de clase</button>'
    + '<button type="button" class="pa-btn pa-btn-ghost" data-a="pa-modo-alumno">' + ic("play", 16) + ' Modo Alumno / Vista previa</button>'
    + '<button type="button" class="pa-btn pa-btn-ghost" data-a="pa-logout">' + ic("lock", 16) + ' Cerrar sesión</button>'
    + '</div></header>'
@@ -514,6 +515,7 @@ var PanelAdmin = (function () {
   panel().addEventListener("click", async function (ev) {
    var top = ev.target.closest("[data-a]");
    if (!top) return;
+   if (top.dataset.a === "pa-clase") { if (window.EvoClase) window.EvoClase.docente(); return; }
    if (top.dataset.a === "pa-modo-alumno") { panel().remove(); cbs.modoAlumno(); return; }
    if (top.dataset.a === "pa-logout") { cbs.cerrarSesion(); return; }
    if (top.dataset.a === "pa-per") { abrirPeriodo(top.dataset.per, false); return; }

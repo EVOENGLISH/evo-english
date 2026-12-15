@@ -54,18 +54,18 @@
  function reserva() { /* por si el banco A1 no estuviera disponible */
   return parsear("water|agua;bread|pan;house|casa;school|escuela;friend|amigo;mother|madre;father|padre;book|libro;table|mesa;chair|silla;happy|feliz;sad|triste;big|grande;small|pequeño;hot|caliente;cold|frío;door|puerta;window|ventana;milk|leche;coffee|café");
  }
- function poolNivel() {
-  var niv = ["A1", "A2", "B1", "B2", "C1"], lv = (typeof activeLevel === "function") ? activeLevel() : "A1";
+ function poolNivel(lvFijo) {
+  var niv = ["A1", "A2", "B1", "B2", "C1"], lv = lvFijo || ((typeof activeLevel === "function") ? activeLevel() : "A1");
   var k = Math.max(0, niv.indexOf(lv === "C2" ? "C1" : lv));
   function de(n) { var L = niv[n]; return L === "A1" ? palabrasA1() : parsear(LISTAS[L] || ""); }
   var base = de(k);
   if (k > 0) { var prev = mezclar(de(k - 1)).slice(0, Math.max(6, Math.ceil(base.length * 0.3))); base = base.concat(prev); }
   return base.length >= 12 ? base : base.concat(reserva());
  }
- function bancoPalabras() {
-  var pool = poolNivel(), vistos = {}, uni = [];
+ function bancoPalabras(lvFijo, total) {
+  var pool = poolNivel(lvFijo), vistos = {}, uni = [];
   pool.forEach(function (w) { if (!vistos[w.en.toLowerCase()]) { vistos[w.en.toLowerCase()] = 1; uni.push(w); } });
-  return mezclar(uni).slice(0, TOTAL).map(function (w) {
+  return mezclar(uni).slice(0, total || TOTAL).map(function (w) {
    var haciaEs = Math.random() < 0.5, buenas = haciaEs ? w.es : w.en, otras = mezclar(uni.filter(function (x) { return x !== w; }).map(function (x) { return haciaEs ? x.es : x.en; })), ops = [buenas];
    otras.forEach(function (o) { if (ops.length < 4 && ops.indexOf(o) < 0 && o.toLowerCase() !== buenas.toLowerCase()) ops.push(o); });
    ops = mezclar(ops);
@@ -160,6 +160,7 @@
    ".bt-play::after{content:'';position:absolute;top:0;bottom:0;width:60px;left:-80px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.45),transparent);transform:skewX(-20deg);animation:btShine 3.4s ease-in-out infinite}",
    ".bt-play b{font-size:30px;line-height:1}.bt-play:active{transform:translateY(4px);box-shadow:0 2px 0 #5B1FA8,0 8px 18px rgba(168,85,247,.4)}",
    "@keyframes btPulse{50%{box-shadow:0 6px 0 #5B1FA8,0 14px 40px rgba(217,70,239,.7),inset 0 2px 0 rgba(255,255,255,.35)}}@keyframes btShine{0%,55%{left:-80px}100%{left:120%}}",
+   ".bt-prac[hidden]{display:none}",
    ".bt-prac{margin-top:12px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:#fff;border-radius:99px;padding:10px 22px;font:700 15px 'DM Sans',system-ui,sans-serif;cursor:pointer}",
    ".bt-auto{display:block;margin-top:12px;color:#E9DDFF;font:600 14px 'DM Sans',system-ui,sans-serif}",
    ".bt-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px 6px;background:rgba(20,8,70,.6);border:1px solid rgba(255,255,255,.12);border-radius:22px;padding:14px 10px}",
@@ -240,7 +241,7 @@
    '<section class="bt-heroN"><div class="bt-mas"><img src="' + rv.img + '" alt="' + rv.nombre + '"></div>' +
    '<div class="bt-txt"><h1>¿Listo para <em>jugar</em>?</h1><p>Demuestra lo que sabes de inglés</p>' +
    '<button type="button" class="bt-play" id="bt-vivo"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5"/><line x1="13" x2="19" y1="19" y2="13"/><line x1="16" x2="20" y1="16" y2="20"/><line x1="19" x2="21" y1="21" y2="19"/><polyline points="14.5 6.5 18 3 21 3 21 6 17.5 9.5"/><line x1="5" x2="9" y1="14" y2="18"/><line x1="7" x2="4" y1="17" y2="20"/><line x1="3" x2="5" y1="19" y2="21"/></svg><span>JUGAR AHORA</span><b aria-hidden="true">›</b></button>' +
-   '<button type="button" class="bt-prac" id="bt-bot">Practicar contra ' + rv.nombre + '</button>' +
+   '<button type="button" class="bt-prac" id="bt-bot">Practicar contra ' + rv.nombre + '</button> <button type="button" class="bt-prac" id="bt-clase">👥 Entrar a una clase</button> <button type="button" class="bt-prac" id="bt-maestro" hidden>👩‍🏫 Soy maestro: crear clase</button>' +
    '<small class="bt-auto">✨ Tu nivel se ajusta automáticamente</small></div></section>' +
    '<section class="bt-stats" aria-label="Tus estadísticas"><div><span>🏆</span><b id="bt-s-t">' + (b.trofeos || 0) + '</b><small>Trofeos</small></div><div><span>⭐</span><b id="bt-s-g">' + (b.gan || 0) + '</b><small>Victorias</small></div><div><span>⚔️</span><b id="bt-s-j">' + (b.jug || 0) + '</b><small>Batallas</small></div>' +
    '<div class="bt-rk"><span class="bt-esc" style="--rc:' + (rg ? rg.c : "#8B5CF6") + '">' + (rg ? rg.em : "🛡️") + '</span><div><small>' + (rg ? (rg.top ? "Rango máximo: " + rg.n : "Hacia " + rg.prox) : "Tu rango") + '</small><div class="bt-barra" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + (rg ? rg.pct : 0) + '"><i style="width:' + (rg ? rg.pct : 0) + '%"></i></div>' + (rg ? '<em>' + rg.n + (rg.div ? " " + rg.div : "") + '</em>' : '') + '</div></div></section>' +
@@ -267,8 +268,11 @@
    var sel = r.getAttribute("data-sel") || "txt";
    if (e.target.closest("#bt-vivo")) buscar(sel);
    else if (e.target.closest("#bt-bot")) empezarBot(sel);
+   else if (e.target.closest("#bt-clase")) { if (window.EvoClase) EvoClase.alumno(); }
+   else if (e.target.closest("#bt-maestro")) { if (window.EvoClase) EvoClase.docente(); }
   });
   cargarArena();
+  try { var u0 = usr(), R0 = repo(); if (u0 && R0 && R0.soyMaestro) R0.soyMaestro(u0).then(function (si) { var bm = el("bt-maestro"); if (bm && si) bm.hidden = false; }).catch(function () {}); } catch (_) {}
  }
  function nuevaB(modo, pvp, banco) {
   var rv = rivalInfo();
@@ -490,7 +494,7 @@
   return lobby("txt");
  }
  window.addEventListener("hashchange", function () { if (!/^#\/batalla/.test(location.hash)) document.body.classList.remove("bt-en-mundo"); });
- window.EvoBatalla = { vista: vista, buscar: buscar, empezar: empezarBot, _banco: bancoPalabras };
+ window.EvoBatalla = { vista: vista, buscar: buscar, empezar: empezarBot, _banco: bancoPalabras, bancoNivel: function (lv, n) { return bancoPalabras(lv, n); }, estilos: function () { css(); css2(); css3(); css4(); }, rango: rangoActual };
  if (window.VIEWS) window.VIEWS.batalla = vista;
 
  /* tarjeta de entrada en Práctica (sin tocar el código de esa pantalla); se engancha cuando ya cargó todo */
