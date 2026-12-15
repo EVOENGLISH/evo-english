@@ -56,3 +56,12 @@
 - Supabase (migración `evo_tesoro_premium_y_vitrina`): catálogo con 48 objetos premium (`prem`, `mxn` = 10/15/20 pesos). No se compran con monedas ni salen de cofres; solo `tesoro_regalar_a(pw, usuario, item)` los entrega (venta en caja de la escuela). RPC nueva `tesoro_perfil_s` (perfil público: apodo, país, estadísticas y objetos equipados; nunca nombre real ni usuario). Rankings y rival de duelo traen marco, insignia y skin.
 - Cliente: pestaña Tienda → ⭐ Premium (skins, marcos, insignias, arenas); toca a cualquiera en un ranking para ver su perfil; la skin equipada se ve en el lobby, sala VS y podio; arena premium equipada cambia el fondo del lobby. Panel admin: botón "⭐ Dar objeto premium".
 - Cobro con tarjeta: pendiente (Stripe, Fase 1). Mientras tanto el admin entrega los objetos pagados en caja.
+
+## Actualización 91 — Códigos de canje (premium sin Stripe)
+- Tabla `evo_codigos`; RPC `tesoro_codigo_crear_a` (admin, crea 1–20 códigos EVO-XXXX-XXXX) y `tesoro_canjear_s` (alumno; máx. 5 intentos fallidos / 15 min; cada código se usa una sola vez).
+- Tienda ⭐ Premium: botón "🎟️ Tengo un código" y campo de código dentro de cada objeto. Panel admin: botón "🎟️ Crear código" en "Dar objeto premium".
+
+## Actualización 92 — Compra premium con Stripe
+- `api/checkout-premium.js` (nuevo): valida sesión y precio en la base, crea pago único en MXN en Stripe Checkout. `api/stripe-webhook.js`: nueva rama para `metadata.tipo=premium` (checkout.session.completed pagado y async_payment_succeeded) → `sistema_premium_entregar` (idempotente, verifica monto contra el catálogo).
+- Base: `evo_compras_premium`, `sistema_premium_preparar` (tope mensual $300 menores/sin edad, $1000 adultos), `sistema_premium_entregar` (solo service_role).
+- Tienda: botón "Comprar por $X MXN" con casilla de autorización de adulto; regreso `?premium=ok` espera la activación. Los códigos de canje siguen como opción secundaria. Términos: apartado 4-bis.

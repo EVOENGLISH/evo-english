@@ -438,7 +438,15 @@ var StudentRepository = (function () {
  async function tesoroEquipar(usuario, slot, item) { return tesoroLlamar("tesoro_equipar_s", { p_token: tokenDe(usuario), p_slot: slot, p_item: item || "" }); }
  async function tesoroPerfil(usuario, apodo) { return tesoroLlamar("tesoro_perfil_s", { p_token: tokenDe(usuario), p_apodo: apodo }); }
  async function tesoroRegalar(pw, usuario, item) { return tesoroLlamar("tesoro_regalar_a", { p_pw: pw, p_usuario: usuario, p_item: item }); }
- async function tesoroRanking(usuario, tipo, limite) { return tesoroLlamar("tesoro_ranking_s", { p_token: tokenDe(usuario), p_tipo: tipo, p_limite: limite || 10 }); }
+ async function premiumPagar(usuario, item) {
+  try {
+   var r = await fetch("/api/checkout-premium", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ token: tokenDe(usuario), item: item }) });
+   var j = await r.json(); return j;
+  } catch (e) { return null; }
+}
+async function tesoroCanjear(usuario, codigo) { return tesoroLlamar("tesoro_canjear_s", { p_token: tokenDe(usuario), p_codigo: codigo }); }
+async function tesoroCodigoCrear(pw, item, n) { return tesoroLlamar("tesoro_codigo_crear_a", { p_pw: pw, p_item: item, p_cantidad: n || 1 }); }
+async function tesoroRanking(usuario, tipo, limite) { return tesoroLlamar("tesoro_ranking_s", { p_token: tokenDe(usuario), p_tipo: tipo, p_limite: limite || 10 }); }
 
  // Perfil de gamificación (récord de racha + insignias) de UN alumno --
  // se llama justo después de iniciar sesión, para traer lo que ya tenía
@@ -547,7 +555,7 @@ var StudentRepository = (function () {
   batallaResponder: batallaResponder,
   batallaCancelar: batallaCancelar,
   batallaTop: batallaTop,
-  tesoroEstado: tesoroEstado, tesoroEvento: tesoroEvento, tesoroAbrir: tesoroAbrir, tesoroComprar: tesoroComprar, tesoroEquipar: tesoroEquipar, tesoroRanking: tesoroRanking, tesoroPerfil: tesoroPerfil, tesoroRegalar: tesoroRegalar,
+  tesoroEstado: tesoroEstado, tesoroEvento: tesoroEvento, tesoroAbrir: tesoroAbrir, tesoroComprar: tesoroComprar, tesoroEquipar: tesoroEquipar, tesoroRanking: tesoroRanking, tesoroPerfil: tesoroPerfil, tesoroRegalar: tesoroRegalar, tesoroCanjear: tesoroCanjear, premiumPagar: premiumPagar, tesoroCodigoCrear: tesoroCodigoCrear,
   progresoLeer: progresoLeer,
   obtenerClasificacion: obtenerClasificacion,
   perfilMundial: perfilMundial,

@@ -249,6 +249,7 @@
   var rk = t.closest("[data-rk]"); if (rk) { rank(rk.getAttribute("data-rk")); return; }
   var tm = t.closest("[data-timod]"); if (tm) { tiMod = tm.getAttribute("data-timod"); ir("tienda", true); return; }
   var tt = t.closest("[data-titipo]"); if (tt) { tiTipo = tt.getAttribute("data-titipo"); ir("tienda", true); return; }
+  var cj = t.closest("[data-canje]"); if (cj) { infoPremium(null); return; }
   var pm = t.closest("[data-prem]"); if (pm) { infoPremium(pm.getAttribute("data-prem")); return; }
   var pf = t.closest("[data-perfil]"); if (pf) { perfil(pf.getAttribute("data-perfil")); return; }
  }
@@ -295,16 +296,93 @@
   function grupo(tipo, tit, prem) { var l = cat.filter(function (i) { return i.tipo === tipo && !!i.prem === prem; }); return l.length ? '<h3 class="tz-h">' + tit + '</h3><div class="tz-grid">' + l.map(tarjeta).join("") + '</div>' : ""; }
   if (tiMod === "prem") {
    var ft = [["skin", "🐺 Skins"], ["marco", "🖼️ Marcos"], ["insignia", "🏆 Insignias"], ["fondo", "🌄 Arenas"]];
-   return cab + '<p class="tz-msg" style="padding:0 0 6px">Objetos exclusivos para presumir. Todos los jugadores los ven en el ranking y en tu perfil. Solo cambian tu apariencia, no dan ventaja.</p><div class="tz-sub">' + ft.map(function (f) { return '<button type="button" data-titipo="' + f[0] + '" class="' + (tiTipo === f[0] ? "on" : "") + '">' + f[1] + '</button>'; }).join("") + '</div>' + grupo(tiTipo, ft.filter(function (f) { return f[0] === tiTipo; })[0][1], true);
+   return cab + '<p class="tz-msg" style="padding:0 0 6px">Objetos exclusivos para presumir. Todos los jugadores los ven en el ranking y en tu perfil. Solo cambian tu apariencia, no dan ventaja.</p><div style="padding:0 0 10px"><button type="button" class="tz-btn" data-canje="1">🎟️ Tengo un código</button></div><div class="tz-sub">' + ft.map(function (f) { return '<button type="button" data-titipo="' + f[0] + '" class="' + (tiTipo === f[0] ? "on" : "") + '">' + f[1] + '</button>'; }).join("") + '</div>' + grupo(tiTipo, ft.filter(function (f) { return f[0] === tiTipo; })[0][1], true);
   }
   return cab + '<p class="tz-msg" style="padding:0 0 4px">Estos objetos solo cambian cómo se ve tu perfil. No dan ventaja en las batallas.</p>' + grupo("marco", "🖼️ Marcos de perfil", false) + grupo("insignia", "🏆 Insignias", false) + grupo("fondo", "🌄 Fondos de arena", false);
  }
- function infoPremium(id) {
-  var it = (S.catalogo || []).filter(function (c) { return c.id === id; })[0]; if (!it) return;
-  var o = document.createElement("div"); o.className = "tz-open"; o.id = "tz-prem-info"; o.setAttribute("role", "dialog"); o.setAttribute("aria-modal", "true");
-  o.innerHTML = '<h3>' + esc(it.nombre) + '</h3><div>' + previo(it) + '</div><div class="tz-rec"><div>$' + it.mxn + ' MXN</div></div><p style="max-width:320px;line-height:1.5;margin:0">Este objeto es exclusivo. Por ahora se activa en tu cuenta cuando lo pides en la caja de tu escuela. Pronto podrás comprarlo aquí mismo.</p><button type="button" class="tz-btn" id="tz-prem-ok">Entendido</button>';
-  document.body.appendChild(o); var b = el("tz-prem-ok"); b.focus(); b.onclick = function () { o.parentNode.removeChild(o); };
+ function cajaCodigo(o, cerrarAlFin) {
+  var u = usr(), r = R();
+  var caja = document.createElement("div"); caja.style.cssText = "display:flex;flex-direction:column;gap:8px;align-items:center";
+  caja.innerHTML = '<input id="tz-cj-i" placeholder="EVO-XXXX-XXXX" autocapitalize="characters" autocomplete="off" aria-label="Código de canje" style="width:min(260px,80vw);padding:12px;border-radius:12px;border:0;font:700 18px monospace;text-align:center;letter-spacing:1px"><button type="button" class="tz-btn" id="tz-cj-ok">🎟️ Canjear código</button><div id="tz-cj-m" role="status" style="min-height:22px;font-weight:700;max-width:300px;text-align:center"></div>';
+  return { nodo: caja, ligar: function () {
+   var inp = el("tz-cj-i"), b = el("tz-cj-ok"), m = el("tz-cj-m");
+   b.onclick = function () {
+    var c = inp.value.trim(); if (c.length < 8) { m.textContent = "Escribe el código completo"; return; }
+    if (!u || !r || !r.tesoroCanjear) { m.textContent = "Inicia sesión para canjear"; return; }
+    b.disabled = true; m.textContent = "Revisando…";
+    r.tesoroCanjear(u, c).then(function (d) {
+     b.disabled = false;
+     if (!d) { m.textContent = "Sin conexión. Inténtalo de nuevo."; return; }
+     if (!d.ok) { m.textContent = ({ codigo_invalido: "Ese código no existe. Revísalo y vuelve a escribirlo.", codigo_usado: "Ese código ya se usó.", demasiados_intentos: "Demasiados intentos. Espera unos minutos.", sin_sesion: "Vuelve a iniciar sesión" })[d.error] || "No se pudo canjear"; return; }
+     tono([784, 1175, 1568], 0.16, 0.07);
+     try { if (window.EvoJuice && EvoJuice.confetti) EvoJuice.confetti(); } catch (_) {}
+     m.textContent = "🎉 ¡Listo! Ya es tuyo: " + d.objeto;
+     S.inventario = (S.inventario || []).filter(function (x) { return x !== d.item; }).concat([d.item]);
+     setTimeout(function () { if (o && o.parentNode) o.parentNode.removeChild(o); ir("tienda", true); }, 1600);
+    });
+   };
+   inp.onkeydown = function (e) { if (e.key === "Enter") b.onclick(); };
+  } };
  }
+ function pagarPremium(it, o) {
+  var u = usr(), r = R(), m = el("tz-pg-m"), btn = el("tz-pg-ok");
+  if (!u || !r || !r.premiumPagar) { m.textContent = "Inicia sesión para comprar."; return; }
+  if (!el("tz-pg-adulto").checked) { m.textContent = "Marca la casilla: un adulto debe autorizar la compra."; return; }
+  btn.disabled = true; m.textContent = "Abriendo el pago seguro…";
+  r.premiumPagar(u, it.id).then(function (d) {
+   btn.disabled = false;
+   if (d && d.ok && d.url) { m.textContent = "Te llevamos a Stripe…"; window.location.href = d.url; return; }
+   var e = d && d.error;
+   m.textContent = e === "tope_mensual" ? "Llegaste al límite de compras de este mes ($" + (d.tope || 300) + " MXN). Pide a tu escuela que lo revise." : e === "ya_lo_tienes" ? "Ya lo tienes 🎉" : e === "sin_sesion" ? "Vuelve a iniciar sesión." : e === "sin_stripe" ? "El pago todavía no está activado. Avisa a tu escuela." : !d ? "Sin conexión. Inténtalo de nuevo." : "No se pudo abrir el pago. Inténtalo en un momento.";
+  });
+ }
+ function infoPremium(id) {
+  var it = id ? (S.catalogo || []).filter(function (c) { return c.id === id; })[0] : null; if (id && !it) return;
+  var o = document.createElement("div"); o.className = "tz-open"; o.id = "tz-prem-info"; o.setAttribute("role", "dialog"); o.setAttribute("aria-modal", "true");
+  var tiene = it && (S.inventario || []).indexOf(it.id) >= 0;
+  var txt;
+  if (it && !tiene) {
+   txt = '<h3>' + esc(it.nombre) + '</h3><div>' + previo(it) + '</div><div class="tz-rec"><div>$' + it.mxn + ' MXN</div></div><p style="max-width:320px;line-height:1.5;margin:0">Pago seguro con Stripe (tarjeta). Se activa solo, en cuanto se confirma el pago. Es un objeto de apariencia: no da ventaja en las batallas.</p>' +
+    '<label style="display:flex;gap:10px;align-items:flex-start;max-width:320px;text-align:left;font-size:14px;line-height:1.4"><input type="checkbox" id="tz-pg-adulto" style="width:22px;height:22px;flex:none;margin-top:2px"><span>Soy mayor de edad, o un adulto (mamá, papá o tutor) autoriza esta compra.</span></label>' +
+    '<button type="button" class="tz-btn" id="tz-pg-ok">💳 Comprar por $' + it.mxn + ' MXN</button><div id="tz-pg-m" role="status" style="min-height:22px;font-weight:700;max-width:300px;text-align:center"></div>' +
+    '<details style="max-width:320px;opacity:.9"><summary style="cursor:pointer;font-weight:700">¿Tienes un código de tu escuela?</summary><div id="tz-cj-box" style="padding-top:10px"></div></details>';
+  } else if (it) {
+   txt = '<h3>' + esc(it.nombre) + '</h3><div>' + previo(it) + '</div><p style="margin:0">Ya es tuyo ✅</p><div id="tz-cj-box"></div>';
+  } else {
+   txt = '<h3>🎟️ Tengo un código</h3><p style="max-width:320px;line-height:1.5;margin:0">Escribe el código que te dieron en tu escuela.</p><div id="tz-cj-box"></div>';
+  }
+  o.innerHTML = txt + '<button type="button" class="tz-btn sec" id="tz-prem-ok">Cerrar</button>';
+  document.body.appendChild(o);
+  var cc = cajaCodigo(o); el("tz-cj-box").appendChild(cc.nodo); cc.ligar();
+  if (it && !tiene) { el("tz-pg-ok").onclick = function () { pagarPremium(it, o); }; }
+  el("tz-prem-ok").onclick = function () { o.parentNode.removeChild(o); };
+ }
+ /* Al volver de Stripe (?premium=ok): esperar a que el aviso active el objeto */
+ function regresoDePago() {
+  var q; try { q = new URLSearchParams(location.search); } catch (_) { return; }
+  var est = q.get("premium"); if (!est) return;
+  var item = q.get("item") || "";
+  try { history.replaceState(null, "", location.pathname + (location.hash || "")); } catch (_) {}
+  if (est !== "ok") { setTimeout(function () { aviso("Pago cancelado. No se cobró nada."); }, 1500); return; }
+  var n = 0;
+  (function intento() {
+   n++;
+   if (!usr()) { if (n < 40) setTimeout(intento, 1500); return; }
+   if (n === 1) aviso("💳 Pago recibido. Activando tu objeto…");
+   refrescar().then(function (d) {
+    var ya = d && (d.inventario || []).indexOf(item) >= 0;
+    if (ya) {
+     var it = (d.catalogo || []).filter(function (c) { return c.id === item; })[0];
+     tono([784, 1175, 1568], 0.16, 0.07);
+     try { if (window.EvoJuice && EvoJuice.confetti) EvoJuice.confetti(); } catch (_) {}
+     aviso("🎉 ¡Listo! " + (it ? it.nombre : "Tu objeto") + " ya es tuyo");
+     return;
+    }
+    if (n < 12) setTimeout(intento, 2500); else aviso("Tu pago está en proceso. Tu objeto aparecerá en unos minutos.");
+   });
+  })();
+ }
+ setTimeout(regresoDePago, 1200);
  var MSG = { faltan_monedas: "Te faltan monedas 🪙", faltan_gemas: "Te faltan gemas 💎", ya_lo_tienes: "Ya lo tienes", no_lo_tienes: "Todavía no lo tienes", premium: "Ese objeto es premium", sin_cofre: "No tienes de ese cofre", sin_sesion: "Vuelve a iniciar sesión" };
  function aviso(t) { try { if (typeof toast === "function") { toast(t); return; } } catch (_) {} avisaLogros([{ nombre: t, ico: "moneda", m: 0, g: 0 }]); }
  function comprar(id) {
@@ -432,12 +510,20 @@
   var pw = ""; try { pw = sessionStorage.getItem("evo-admin-pw") || ""; } catch (_) {}
   var r = R(); if (!pw || !r || !r.tesoroRegalar) { aviso("Entra como administrador para usar esto"); return; }
   var o = document.createElement("div"); o.className = "tz-open"; o.id = "tz-regalo"; o.setAttribute("role", "dialog"); o.setAttribute("aria-modal", "true");
-  o.innerHTML = '<h3>⭐ Dar objeto premium</h3><p style="max-width:340px;margin:0;opacity:.9;font-size:14px">Úsalo cuando el alumno ya pagó en caja. Escribe su usuario y elige el objeto.</p>' +
+  o.innerHTML = '<h3>⭐ Dar objeto premium</h3><p style="max-width:340px;margin:0;opacity:.9;font-size:14px">Cuando el alumno pague en caja: elige el objeto y toca <b>Crear código</b> (no necesitas su usuario). Dale el código y él lo escribe en la tienda. O escribe su usuario y toca <b>Entregar</b> para activarlo directo.</p>' +
    '<input id="tz-r-u" placeholder="Usuario del alumno" autocapitalize="none" autocomplete="off" style="width:min(320px,90vw);padding:12px;border-radius:12px;border:0;font-size:16px">' +
    '<select id="tz-r-i" style="width:min(320px,90vw);padding:12px;border-radius:12px;border:0;font-size:16px">' + PRODS.map(function (p) { return '<option value="' + p[0] + '">' + esc(p[1]) + '</option>'; }).join("") + '</select>' +
-   '<div id="tz-r-m" role="status" style="min-height:22px;font-weight:700"></div><div style="display:flex;gap:10px"><button type="button" class="tz-btn" id="tz-r-ok">Entregar</button><button type="button" class="tz-btn sec" id="tz-r-x">Cerrar</button></div>';
+   '<div id="tz-r-m" role="status" style="min-height:22px;font-weight:700"></div><div style="display:flex;gap:10px"><button type="button" class="tz-btn" id="tz-r-ok">Entregar</button><button type="button" class="tz-btn" id="tz-r-cod">🎟️ Crear código</button><button type="button" class="tz-btn sec" id="tz-r-x">Cerrar</button></div>';
   document.body.appendChild(o); el("tz-r-u").focus();
   el("tz-r-x").onclick = function () { o.parentNode.removeChild(o); };
+  el("tz-r-cod").onclick = function () {
+   var it = el("tz-r-i").value, m = el("tz-r-m"); m.textContent = "Creando…";
+   if (!r.tesoroCodigoCrear) { m.textContent = "❌ Falta actualizar"; return; }
+   r.tesoroCodigoCrear(pw, it, 1).then(function (d) {
+    if (d && d.ok && d.codigos && d.codigos[0]) { m.innerHTML = '✅ ' + esc(d.objeto) + '<br><span style="font:800 24px monospace;letter-spacing:1px;user-select:all">' + esc(d.codigos[0]) + '</span><br><small>Dáselo al alumno (úsalo una sola vez)</small>'; }
+    else m.textContent = d && d.error === "no_autorizado" ? "❌ Contraseña de admin incorrecta" : "❌ No se pudo. Revisa tu internet";
+   });
+  };
   el("tz-r-ok").onclick = function () {
    var us = el("tz-r-u").value.trim(), it = el("tz-r-i").value, m = el("tz-r-m"); if (!us) { m.textContent = "Escribe el usuario"; return; }
    m.textContent = "Entregando…";
