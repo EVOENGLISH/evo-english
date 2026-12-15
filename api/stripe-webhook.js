@@ -2,6 +2,8 @@
    EVO ENGLISH — /api/stripe-webhook (Vercel Serverless Function)
    Stripe avisa aquí cuando pasa algo con una suscripción:
      - checkout.session.completed      -> crea el alumno (usuario + contraseña)
+     - checkout.session.completed / async_payment_succeeded con metadata.tipo=premium
+                                       -> activa el objeto premium comprado
      - customer.subscription.updated   -> activa o bloquea según el estado
      - customer.subscription.deleted   -> bloquea (canceló)
    Variables de entorno necesarias en Vercel:
@@ -85,7 +87,19 @@ async function handler(req, res) {
   try {
     var obj = evento.data && evento.data.object ? evento.data.object : {};
 
-    if (evento.type === "checkout.session.completed") {
+    // Objeto premium suelto (pago único). Se entrega solo si el dinero ya entró.
+    var esPremium = obj.mode === "payment" && obj.metadata && obj.metadata.tipo === "premium";
+    if (esPremium && (evento.type === "checkout.session.completed" || evento.type === "checkout.session.async_payment_succeeded")) {
+      if (obj.payment_status === "paid" && String(obj.currency).toLowerCase() === "mxn") {
+        var rp = await rpc("sistema_premium_entregar", {
+          p_session_id: obj.id,
+          p_usuario: obj.metadata.usuario || obj.client_reference_id || "",
+          p_item: obj.metadata.item || "",
+          p_centavos: Number(obj.amount_total)
+        });
+        console.log("Premium por pago:", JSON.stringify(rp));
+      }
+    } else if (evento.type === "checkout.session.completed") {
       if (obj.mode === "subscription" && obj.subscription) {
         var cliente = obj.customer_details || {};
         var r = await rpc("sistema_crear_alumno_pago", {
