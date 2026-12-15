@@ -10,7 +10,7 @@
 /* Sube este número cuando cambie el contenido cacheado (index.html,
    íconos, manifest) para forzar a los dispositivos a bajar la versión
    nueva en el siguiente arranque. */
-var CACHE_VERSION = "evo-english-v116";
+var CACHE_VERSION = "evo-english-v117";
 var APP_SHELL = [
  "./",
  "./index.html",
@@ -52,12 +52,12 @@ var APP_SHELL = [
  "./icons/icon-maskable-192.png",
  "./icons/icon-maskable-512.png",
  "./icons/apple-touch-icon.png",
- "./assets/mascot/evo_wolf_mentor.webp",
- "./assets/mascot/evo_wolf_tech.webp",
- "./assets/mascot/evo_welcome.webp",
- "./assets/mascot/evo_thinking.webp",
- "./assets/mascot/evo_success.webp",
- "./assets/mascot/evo_error.webp",
+ "./assets/mascot/evo_wolf_mentor.png",
+ "./assets/mascot/evo_wolf_tech.png",
+ "./assets/mascot/evo_welcome.png",
+ "./assets/mascot/evo_thinking.png",
+ "./assets/mascot/evo_success.png",
+ "./assets/mascot/evo_error.png",
  "./assets/stories/little_bear_journey/scene_1.jpg",
  "./assets/stories/little_bear_journey/scene_2.jpg",
  "./assets/stories/little_bear_journey/scene_3.jpg",

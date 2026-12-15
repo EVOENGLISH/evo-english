@@ -243,8 +243,8 @@
  function centerOf(el) { var r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width }; }
 
  /* ---------- El guía (LEVO o LEVA) reacciona ---------- */
- var POSE = { evo: { ok: "assets/mascot/evo_success.webp", bad: "assets/mascot/evo_error.webp" },
-              leva: { ok: "assets/mascot/leva_success.webp", bad: "assets/mascot/leva_thinking.webp" } };
+ var POSE = { evo: { ok: "assets/mascot/evo_success.png", bad: "assets/mascot/evo_error.png" },
+              leva: { ok: "assets/mascot/leva_success.png", bad: "assets/mascot/leva_thinking.png" } };
  var wolfTimer = null;
  function guiaReacciona(tipo) {
   var imgs = document.querySelectorAll("img.wolf"); if (!imgs.length) return;
@@ -368,7 +368,7 @@
   f.dataset.jz = "1";
   if (tipo !== "try" && !vistos[key]) { vistos[key] = 1; racha = tipo === "ok" ? racha + 1 : 0; window.__jzRacha = racha; }
   var w = document.querySelector("img.wolf"), src = w ? (w.getAttribute("src") || "") : "", quien = /leva/i.test(src) ? "leva" : "evo";
-  var img = tipo === "ok" ? POSE[quien].ok : (tipo === "no" ? POSE[quien].bad : "assets/mascot/" + quien + "_thinking.webp");
+  var img = tipo === "ok" ? POSE[quien].ok : (tipo === "no" ? POSE[quien].bad : "assets/mascot/" + quien + "_thinking.png");
   var b = f.querySelector("b");
   if (b && tipo !== "no") b.textContent = tipo === "ok" ? (racha >= 5 ? "¡" + racha + " seguidas, imparable!" : racha >= 3 ? "¡" + racha + " seguidas!" : OKS[h % OKS.length]) : TRYS[h % TRYS.length];
   else if (b && tipo === "no") b.textContent = NOS[h % NOS.length] + " " + b.textContent;
