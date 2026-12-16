@@ -56,13 +56,14 @@ async function elevenlabs(texto) {
 
 let ruta = ""; // recuerda cuál endpoint de Gemini funcionó
 let modeloOk = ""; // y cuál modelo
-async function gemini(texto, vozPedida) {
-  const key = process.env.GEMINI_API_KEY;
-  if (!key) return null;
+async function geminiCon(key, texto, vozPedida) {
   const voz = vozPedida || process.env.GEMINI_VOICE || "Kore";
   const modelos = [process.env.GEMINI_TTS_MODEL, "gemini-3.8-flash-lite-tts", "gemini-3.8-flash-tts", "gemini-3.1-flash-tts-preview"].filter(Boolean);
-  if (modeloOk) modelos.unshift(modeloOk);
-  for (const m of modelos) {
+  // Si ya sabemos cuál modelo funciona, solo usamos ese (no perder tiempo probando los demás).
+  const lista = modeloOk ? [modeloOk] : modelos;
+  const limiteTotal = Date.now() + 15000;
+  for (const m of lista) {
+    if (Date.now() > limiteTotal) break;
     // 1) endpoint clasico generateContent
     if (ruta !== "int") try {
       const r = await conTiempo("https://generativelanguage.googleapis.com/v1beta/models/" + m + ":generateContent", {
@@ -105,6 +106,19 @@ async function gemini(texto, vozPedida) {
         }
       }
     } catch (e) {}
+  }
+  // si el modelo recordado dejó de funcionar, olvidarlo para que la próxima vez se prueben todos
+  if (modeloOk) { modeloOk = ""; ruta = ""; }
+  return null;
+}
+
+// Varias llaves gratis de Gemini (cada proyecto de Google tiene su propia cuota):
+// GEMINI_API_KEY, GEMINI_API_KEY_2, GEMINI_API_KEY_3... Si una se agota, prueba la siguiente.
+async function gemini(texto, vozPedida) {
+  const llaves = [process.env.GEMINI_API_KEY, process.env.GEMINI_API_KEY_2, process.env.GEMINI_API_KEY_3, process.env.GEMINI_API_KEY_4].filter(Boolean);
+  for (const k of llaves) {
+    const r = await geminiCon(k, texto, vozPedida);
+    if (r) return r;
   }
   return null;
 }
