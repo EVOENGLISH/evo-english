@@ -1,4 +1,5 @@
 var cupo = require("./_cupo");
+var crypto = require("crypto");
 // EVO ENGLISH · voz natural para LEVO (proxy seguro, las llaves viven en Vercel)
 // Orden: ElevenLabs (si pones ELEVENLABS_API_KEY) -> Gemini TTS (usa tu GEMINI_API_KEY) -> Groq Orpheus (usa GROQ_API_KEY)
 // Si todo falla responde 503 y la app usa la voz del navegador, el alumno nunca ve un error.
@@ -135,6 +136,30 @@ async function groq(texto) {
   return { buf: Buffer.from(await r.arrayBuffer()), tipo: "audio/wav" };
 }
 
+
+// ---- Memoria compartida y permanente (Supabase Storage, cubeta pública "voz") ----
+// Cada frase se genera UNA sola vez para todos los alumnos; después se sirve gratis.
+const SB_URL = process.env.SUPABASE_URL || "https://djldztsatvzgemashunk.supabase.co";
+function hashVoz(v, t) { return crypto.createHash("sha1").update(v + "|" + t).digest("hex"); }
+async function leerGuardada(h) {
+  try {
+    const r = await conTiempo(SB_URL + "/storage/v1/object/public/voz/" + h + ".wav", { method: "GET" }, 3000);
+    if (!r.ok) return null;
+    return { buf: Buffer.from(await r.arrayBuffer()), tipo: r.headers.get("content-type") || "audio/wav", prov: "guardada" };
+  } catch (e) { return null; }
+}
+async function guardarVoz(h, r) {
+  const llave = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!llave || !r || !r.buf) return;
+  try {
+    await conTiempo(SB_URL + "/storage/v1/object/voz/" + h + ".wav", {
+      method: "POST",
+      headers: { Authorization: "Bearer " + llave, apikey: llave, "Content-Type": r.tipo || "audio/wav", "x-upsert": "true", "Cache-Control": "31536000" },
+      body: r.buf,
+    }, 5000);
+  } catch (e) {}
+}
+
 module.exports = async function handler(req, res) {
   if (req.method !== "POST") return res.status(405).end();
   var cu = await cupo.usarCupo(req, "voz", 300);
@@ -151,6 +176,8 @@ module.exports = async function handler(req, res) {
   const ck = vozP + "|" + texto;
   let r = cache.get(ck);
   const t0 = Date.now();
+  const hv = hashVoz(vozP, texto);
+  if (!r) { r = await leerGuardada(hv); if (r) cache.set(ck, r); }
   if (!r) {
     for (const f of [elevenlabs, gemini, groq]) {
       try { r = await f(texto, vozP); } catch (e) { r = null; }
@@ -159,6 +186,7 @@ module.exports = async function handler(req, res) {
     if (r) {
       if (cache.size > 200) cache.delete(cache.keys().next().value);
       cache.set(ck, r);
+      await guardarVoz(hv, r);
     }
   }
   if (!r) return res.status(503).json({ error: "sin_voz" });
