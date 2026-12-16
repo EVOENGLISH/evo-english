@@ -2932,12 +2932,23 @@ var TTS_RATE=.9;                        // velocidad recomendada para nivel A1
 var TTS_CACHE={};
 var VOZ_OFF_HASTA=0; // si el servidor de voz falla, usamos la del navegador 10 min
 function ttsProvider(){if(ELEVENLABS_API_KEY)return "elevenlabs";if(OPENAI_API_KEY)return "openai";if(Date.now()>VOZ_OFF_HASTA&&/^https?:/.test(location.protocol))return "server";return "browser"}
+/* Voz ya guardada para todos (Supabase Storage). Si la frase ya la generó algún alumno,
+   se baja directo, sin gastar cuota de voz ni esperar al servidor. */
+async function vozGuardada(voz,text){try{
+ if(!(window.crypto&&crypto.subtle))return null;
+ var t=String(text).replace(/\s+/g," ").trim().slice(0,300);if(!t)return null;
+ var d=await crypto.subtle.digest("SHA-1",new TextEncoder().encode((voz||"")+"|"+t));
+ var h=Array.prototype.map.call(new Uint8Array(d),function(b){return("0"+b.toString(16)).slice(-2)}).join("");
+ var ac=window.AbortController?new AbortController():null,tm=ac?setTimeout(function(){ac.abort()},4000):0;
+ var r=await fetch("https://djldztsatvzgemashunk.supabase.co/storage/v1/object/public/voz/"+h+".wav",{signal:ac?ac.signal:undefined});
+ clearTimeout(tm);if(!r.ok)return null;return await r.blob()}catch(_){return null}}
 async function fetchTTSAudio(text){var key=ttsProvider()+":"+(window.__evoVoz||"")+":"+text;if(TTS_CACHE[key])return TTS_CACHE[key];var url=null;
  try{
   if(ttsProvider()=="server"){
    // 1) ¿Ya la tenemos guardada en este aparato? (frases repetidas suenan al instante, aun sin internet)
    var vck="https://evo.local/voz/"+encodeURIComponent((window.__evoVoz||"")+"|"+text),vcache=null;
    try{if(window.caches){vcache=await caches.open("evo-voz-v1");var hit=await vcache.match(vck);if(hit){url=URL.createObjectURL(await hit.blob())}}}catch(_){}
+   if(!url){var gb=await vozGuardada(window.__evoVoz||"",text);if(gb&&gb.size>500){url=URL.createObjectURL(gb);try{if(vcache)await vcache.put(vck,new Response(gb,{headers:{"Content-Type":gb.type||"audio/wav"}}))}catch(_){}}}
    if(!url){
    // 2) Pedirla al servidor, pero sin esperar eternamente: si tarda más de 11 s, el alumno oye
    //    la voz del navegador en ese momento (y el servidor la deja lista para la próxima).

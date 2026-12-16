@@ -109,3 +109,6 @@
 
 ## Actualización 103 — Varias llaves de Gemini para la voz
 - api/voz.js acepta GEMINI_API_KEY, _2, _3, _4 (Vercel). Si una agota su cuota gratis, usa la siguiente.
+
+## Actualización 104 — Voz guardada para todos (memoria compartida)
+- Cubeta pública `voz` en Supabase Storage. api/voz.js: busca la frase guardada (hash sha1 de voz|texto); si no existe, la genera (ElevenLabs/Gemini con hasta 4 llaves/Groq) y la guarda. index.html: `vozGuardada()` la baja directo antes de pedirla al servidor. Cada frase gasta cuota una sola vez para todos los alumnos. sw v155.
