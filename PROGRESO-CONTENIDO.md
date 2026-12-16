@@ -103,3 +103,6 @@
 
 ## Actualización 101 — En línea / Desconectado
 - El panel muestra 🟢 En línea (latido en los últimos 100 s), 🔴 Desconectado (hace X min) o ⚪ No ha entrado por alumno, con contadores arriba; se actualiza solo cada 20 s. La app manda el latido cada 30 s. Precio mostrado en landing: $2,350/mes. sw.js v152.
+
+## Actualización 102 — Vibración también en iPhone
+- Nuevo `window.evoHaptic` (index.html): Android usa `navigator.vibrate`; iPhone (iOS 17.4+) usa el toque háptico de un interruptor invisible. final.js, juice.js, reino.js, batalla.js e index.html lo usan. sw v154.

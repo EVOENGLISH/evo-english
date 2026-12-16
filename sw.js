@@ -10,7 +10,7 @@
 /* Sube este número cuando cambie el contenido cacheado (index.html,
    íconos, manifest) para forzar a los dispositivos a bajar la versión
    nueva en el siguiente arranque. */
-var CACHE_VERSION = "evo-english-v153";
+var CACHE_VERSION = "evo-english-v154";
 var APP_SHELL = [
  "./",
  "./index.html",

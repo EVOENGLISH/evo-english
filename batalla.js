@@ -571,7 +571,7 @@
    df.classList.remove("cb-hit"); void df.offsetWidth; df.classList.add("cb-hit");
    cbTexto("-" + Math.max(1, Math.round(100 * dano / HPMAX)), quien === "me" ? "rv" : "me", ulti ? "ulti" : "");
    cbHP(); tono(ulti ? [196, 147, 98] : [330, 262], ulti ? 0.28 : 0.12, 0.08);
-   try { if (navigator.vibrate) navigator.vibrate(ulti ? [40, 30, 60] : 25); } catch (_) {}
+   try { var vp = ulti ? [40, 30, 60] : 25; if (window.evoHaptic) window.evoHaptic(vp); else if (navigator.vibrate) navigator.vibrate(vp); } catch (_) {}
    if (ulti && ar && !REDUCIDO) { ar.classList.remove("cb-shake"); void ar.offsetWidth; ar.classList.add("cb-shake"); }
   };
   if (REDUCIDO) { fin(); return; }

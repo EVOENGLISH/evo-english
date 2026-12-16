@@ -9,7 +9,7 @@
  "use strict";
  var RM = false;
  try { RM = matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
- function vib(p) { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} }
+ function vib(p) { try { if (window.evoHaptic) window.evoHaptic(p); else if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} }
 
  /* ------------------------------------------------------------------ CSS */
  var CSS = [

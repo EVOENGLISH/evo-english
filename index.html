@@ -2782,9 +2782,35 @@ var RetoEngine = (function () {
   * 3) CELEBRACIÓN — vibración + destello visual al responder bien
   * --------------------------------------------------------------------- */
  var _rresSeq = 0;
- function vibrar(patron) {
-  try { if (navigator.vibrate) navigator.vibrate(patron || [100, 50, 100]); } catch (_) { }
- }
+ /* Vibración para todos: Android usa navigator.vibrate; iPhone (que no lo
+  * soporta) usa el "toque háptico" de un interruptor invisible (iOS 17.4+).
+  * Es opcional: si algo falla, simplemente no vibra. */
+ (function () {
+  var lab = null;
+  function crear() {
+   if (lab || !document.body) return lab;
+   lab = document.createElement("label");
+   lab.setAttribute("aria-hidden", "true");
+   lab.style.cssText = "position:fixed;left:-60px;top:0;width:40px;height:20px;opacity:.01;pointer-events:none;overflow:hidden";
+   var i = document.createElement("input");
+   i.type = "checkbox"; i.setAttribute("switch", ""); i.tabIndex = -1;
+   lab.appendChild(i); document.body.appendChild(lab);
+   return lab;
+  }
+  window.evoHaptic = function (p) {
+   try {
+    if (navigator.vibrate) { navigator.vibrate(p || [100, 50, 100]); return; }
+    var l = crear(); if (!l) return;
+    var arr = Array.isArray(p) ? p : [p || 25];
+    var t = 0;
+    for (var k = 0; k < arr.length; k += 2) {
+     (function (d) { setTimeout(function () { try { l.click(); } catch (_) { } }, d); })(t);
+     t += (arr[k] || 25) + (arr[k + 1] || 0) + 40;
+    }
+   } catch (_) { }
+  };
+ })();
+ function vibrar(patron) { window.evoHaptic(patron); }
  function destello() {
   var w = document.getElementById("reto-wolf");
   if (!w) return;

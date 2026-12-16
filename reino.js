@@ -22,7 +22,7 @@
  function nivelNombre() { try { return typeof activeLevel === "function" ? activeLevel() : "A1"; } catch (_) { return "A1"; } }
  function suena() { try { return typeof window.soundHabilitado === "function" ? window.soundHabilitado() : true; } catch (_) { return true; } }
  function tono(f, d, v) { try { if (suena() && typeof window.sfxTone === "function") window.sfxTone(f, d, v); } catch (_) {} }
- function vibra(p) { try { if (navigator.vibrate) navigator.vibrate(p); } catch (_) {} }
+ function vibra(p) { try { if (window.evoHaptic) window.evoHaptic(p); else if (navigator.vibrate) navigator.vibrate(p); } catch (_) {} }
  var REDUCIDO = false; try { REDUCIDO = window.matchMedia("(prefers-reduced-motion:reduce)").matches; } catch (_) {}
  function stats() { var t = window.EvoTesoro && EvoTesoro.estado ? EvoTesoro.estado() : null; return (t && t.stats) || {}; }
  function rec(modo) { var s = stats(); return modo === "escape" ? (s.esc_rec | 0) : (s.def_rec | 0); }

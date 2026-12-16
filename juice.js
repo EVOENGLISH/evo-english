@@ -275,7 +275,7 @@
   var now = Date.now(); if (now - lastTap < 60) return; lastTap = now;
   try { if (typeof window.sfxTone === "function") window.sfxTone([420], .07, .05); } catch (e) {}
  }
- function vib(ms) { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {} }
+ function vib(ms) { try { if (window.evoHaptic) window.evoHaptic(ms); else if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {} }
 
  var TAPSEL = ".btn,.op,.wd,.discrim-op,.micbtn,button.card,.card[data-href],.tool";
  document.addEventListener("pointerdown", function (e) {
