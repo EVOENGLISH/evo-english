@@ -658,12 +658,12 @@ function recToggle() {
    if (S.estado === "listen") pose("idle");
    if (els.live) els.live.textContent = "";
   }
-  function pistaVoz() { try { var u = S.msgs.filter(function (m) { return m.r === "bot"; }).pop(); return ((S.tema && S.tema.n ? "Topic: " + S.tema.n + ". " : "") + (u ? u.t : "")).replace(/\s+/g, " ").slice(0, 200); } catch (e) { return ""; } }
+  function pistaVoz() { try { var u = S.msgs.filter(function (m) { return m.r === "bot"; }).pop(); return ((S.sugerencia ? S.sugerencia + " " : "") + (S.tema && S.tema.n ? "Topic: " + S.tema.n + ". " : "") + (u ? u.t : "")).replace(/\s+/g, " ").slice(0, 220); } catch (e) { return ""; } }
   var ctl = window.EvoRec.start({
    lang: S.lang === "es" ? "es" : "en", hint: pistaVoz(),
    onState: function (t) { if (S.recCtl === ctl && els.live) els.live.textContent = t; },
    onText: function (t) { if (S.recCtl !== ctl) return; S.recCtl = null; limpiar(); enviar(t); nota(""); },
-   onError: function (m) { if (S.recCtl !== ctl) return; S.recCtl = null; limpiar(); nota(m); }
+   onError: function (m) { if (S.recCtl !== ctl) return; S.recCtl = null; limpiar(); var SR2 = window.SpeechRecognition || window.webkitSpeechRecognition; if (SR2 && /límite|no está disponible|tardó o falló/.test(String(m))) { S.sinWhisper = true; nota("Usando el micrófono del navegador… toca el micrófono otra vez."); return; } nota(m); }
   });
   S.recCtl = ctl;
   if (els.mic) { els.mic.classList.add("rec"); els.mic.setAttribute("aria-label", "Toca para terminar"); }
@@ -673,7 +673,7 @@ function recToggle() {
   var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (S.busy) return;
   if (!S.recCtl && !S.rec && window.EvoLegal && !window.EvoLegal.vozOk()) { window.EvoLegal.pedirVoz(function () { micToggle(); }); return; }
-  if (window.EvoRec && window.EvoRec.ok() && (window.EvoRec.usar() || !SR)) { recToggle(); return; }
+  if (window.EvoRec && window.EvoRec.ok() && (!S.sinWhisper || !SR)) { recToggle(); return; }
   if (!SR) { nota("Este navegador no puede grabar tu voz. Abre la app en Chrome o Safari."); return; }
   if (S.rec) { S.manual = true; try { S.rec.stop(); } catch (e) {} return; }   // 2.º toque: terminar y enviar
   try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {}

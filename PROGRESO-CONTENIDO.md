@@ -116,3 +116,6 @@
 ## Actualización 105 — Voz más rápida y micrófono más preciso
 - index.html: precarga de la voz de las bocinitas de la pantalla (partirVoz + observador); la voz ya está lista al tocar.
 - api/escuchar.js: Whisper large-v3 (respaldo turbo) con "pista" del tema y último mensaje del tutor; conversar.js y EvoRec envían `hint`. sw v156.
+
+## Actualización 106 — Micrófono de la clase con Whisper en todos los aparatos
+- conversar.js: la clase en vivo usa Whisper (Groq) en iPhone, Android y PC, con la frase sugerida como pista; si Whisper falla o llega al límite, cae al micrófono del navegador. sw v157.
