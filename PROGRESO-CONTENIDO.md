@@ -106,3 +106,6 @@
 
 ## Actualización 102 — Vibración también en iPhone
 - Nuevo `window.evoHaptic` (index.html): Android usa `navigator.vibrate`; iPhone (iOS 17.4+) usa el toque háptico de un interruptor invisible. final.js, juice.js, reino.js, batalla.js e index.html lo usan. sw v154.
+
+## Actualización 103 — Varias llaves de Gemini para la voz
+- api/voz.js acepta GEMINI_API_KEY, _2, _3, _4 (Vercel). Si una agota su cuota gratis, usa la siguiente.
