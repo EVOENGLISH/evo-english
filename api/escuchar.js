@@ -25,20 +25,29 @@ module.exports = async function handler(req, res) {
   if (buf.length < 1500) return res.status(200).json({ text: "" });
   const mime = String(b.mime || "audio/mp4").split(";")[0];
   const ext = /webm/.test(mime) ? "webm" : /ogg/.test(mime) ? "ogg" : /wav/.test(mime) ? "wav" : /mpeg|mp3/.test(mime) ? "mp3" : "m4a";
+  const hint = String(b.hint || "").replace(/\s+/g, " ").trim().slice(0, 200);
+  const modelos = [process.env.GROQ_STT_MODEL || "whisper-large-v3", "whisper-large-v3-turbo"];
   try {
-    const fd = new FormData();
-    fd.append("file", new Blob([buf], { type: mime }), "voz." + ext);
-    fd.append("model", process.env.GROQ_STT_MODEL || "whisper-large-v3-turbo");
-    fd.append("language", b.lang === "es" ? "es" : "en");
-    fd.append("temperature", "0");
-    fd.append("response_format", "json");
-    const c = new AbortController();
-    const t = setTimeout(() => c.abort(), 22000);
-    let r;
-    try { r = await fetch("https://api.groq.com/openai/v1/audio/transcriptions", { method: "POST", headers: { Authorization: "Bearer " + key }, body: fd, signal: c.signal }); } finally { clearTimeout(t); }
-    if (!r.ok) return res.status(502).json({ error: "stt_" + r.status });
-    const j = await r.json();
-    return res.status(200).json({ text: String(j.text || "").trim() });
+    for (let i = 0; i < modelos.length; i++) {
+      const fd = new FormData();
+      fd.append("file", new Blob([buf], { type: mime }), "voz." + ext);
+      fd.append("model", modelos[i]);
+      fd.append("language", b.lang === "es" ? "es" : "en");
+      // Pista del tema: ayuda a que no invente palabras raras con acento latino.
+      if (b.lang !== "es") fd.append("prompt", ("English lesson with a Spanish-speaking student. Simple everyday English. " + hint).slice(0, 400));
+      fd.append("temperature", "0");
+      fd.append("response_format", "json");
+      const c = new AbortController();
+      const t = setTimeout(() => c.abort(), i === 0 ? 12000 : 15000);
+      let r;
+      try { r = await fetch("https://api.groq.com/openai/v1/audio/transcriptions", { method: "POST", headers: { Authorization: "Bearer " + key }, body: fd, signal: c.signal }); }
+      catch (e) { r = null; } finally { clearTimeout(t); }
+      if (r && r.ok) {
+        const j = await r.json();
+        return res.status(200).json({ text: String(j.text || "").trim() });
+      }
+    }
+    return res.status(502).json({ error: "stt_fallo" });
   } catch (e) {
     return res.status(502).json({ error: "stt_fallo" });
   }
