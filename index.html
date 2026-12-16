@@ -3012,11 +3012,12 @@ function pickBestVoice(){var vs=(window.speechSynthesis&&speechSynthesis.getVoic
 function refreshVoices(){BEST_VOICE=pickBestVoice()}
 if(window.speechSynthesis){refreshVoices();speechSynthesis.onvoiceschanged=refreshVoices}
 function speakBrowser(text,rate){if(!window.speechSynthesis)return;try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(text);u.lang="en-US";u.rate=rate||TTS_RATE;u.pitch=1.04;if(BEST_VOICE)u.voice=BEST_VOICE;speechSynthesis.speak(u)}catch(_){}}
+function partirVoz(text){var partes=(text.match(/[^.!?]+[.!?]*\s*/g)||[text]).map(function(x){return x.trim()}).filter(Boolean).reduce(function(a,sn){var l=a.length?a[a.length-1]:null;if(l&&a.length>1&&l.length<60&&(l+" "+sn).length<=280)a[a.length-1]=l+" "+sn;else if(sn.length>280){for(var k=0;k<sn.length;k+=280)a.push(sn.slice(k,k+280))}else a.push(sn);return a},[]);
+  if(!partes.length)partes=[text];return partes}
 async function say(t,r){var text=T(t).replace(/[“”]/g,""),rate=r||TTS_RATE;
  try{if(window.__sayAu){window.__sayAu.pause();window.__sayAu=null}}catch(_){}
  if(ttsProvider()!="browser"){
-  var partes=(text.match(/[^.!?]+[.!?]*\s*/g)||[text]).map(function(x){return x.trim()}).filter(Boolean).reduce(function(a,sn){var l=a.length?a[a.length-1]:null;if(l&&a.length>1&&l.length<60&&(l+" "+sn).length<=280)a[a.length-1]=l+" "+sn;else if(sn.length>280){for(var k=0;k<sn.length;k+=280)a.push(sn.slice(k,k+280))}else a.push(sn);return a},[]);
-  if(!partes.length)partes=[text];
+  var partes=partirVoz(text);
   var tok=window.__sayTok=(window.__sayTok||0)+1,ok=false;
   var pend=partes.map(function(p){return fetchTTSAudio(p)}); // se piden todas a la vez; suena la primera en cuanto llega
   for(var i=0;i<partes.length;i++){
@@ -3027,6 +3028,15 @@ async function say(t,r){var text=T(t).replace(/[“”]/g,""),rate=r||TTS_RATE;
    ok=true;await playAudioUrl(url,rate)}
   if(ok)return}
  speakBrowser(text,rate)}
+/* Precarga: cuando aparece una pregunta con bocinita, la voz se va preparando sola
+   (así al tocarla suena casi al instante, en vez de esperar varios segundos). */
+(function(){var q=[],busy=false,visto={};
+ function pump(){if(busy||!q.length)return;busy=true;var t=q.shift();
+  Promise.all(partirVoz(t).map(function(p){return fetchTTSAudio(p)})).catch(function(){}).then(function(){busy=false;setTimeout(pump,120)})}
+ function scan(){try{if(ttsProvider()!="server")return;var n=0;
+  document.querySelectorAll('[data-a="say"][data-s],[data-a="av-say"][data-s]').forEach(function(b){var t=b.getAttribute("data-s");if(!t)return;t=T(t).replace(/[“”]/g,"");if(visto[t]||n>=4)return;visto[t]=1;n++;q.push(t)});pump()}catch(_){}}
+ var tm=0;try{new MutationObserver(function(){clearTimeout(tm);tm=setTimeout(scan,350)}).observe(document.body,{childList:true,subtree:true})}catch(_){}
+})();
 async function sayAll(a){
  if(ttsProvider()!="browser"){for(var i=0;i<a.length;i++){await say(a[i]);await new Promise(function(res){setTimeout(res,120)})}return}
  if(!window.speechSynthesis)return;
@@ -3234,7 +3244,7 @@ var EvoRec=(function(){
     if(o.onState)o.onState("Procesando tu voz…");
     var fr=new FileReader();
     fr.onload=function(){var b64=String(fr.result).split(",")[1]||"";
-     fetch("/api/escuchar",{method:"POST",headers:{"Content-Type":"application/json","x-evo-token":(window.evoToken&&window.evoToken())||""},body:JSON.stringify({audio:b64,mime:blob.type,lang:o.lang||"en"})})
+     fetch("/api/escuchar",{method:"POST",headers:{"Content-Type":"application/json","x-evo-token":(window.evoToken&&window.evoToken())||""},body:JSON.stringify({audio:b64,mime:blob.type,lang:o.lang||"en",hint:o.hint||""})})
       .then(function(r){return r.ok?r.json():Promise.reject(r.status)})
       .then(function(j){var t=j&&String(j.text||"").trim();if(t)o.onText(t);else o.onError(NOHEAR)})
       .catch(function(e){var c=typeof e==="number"?e:0;

@@ -112,3 +112,7 @@
 
 ## Actualización 104 — Voz guardada para todos (memoria compartida)
 - Cubeta pública `voz` en Supabase Storage. api/voz.js: busca la frase guardada (hash sha1 de voz|texto); si no existe, la genera (ElevenLabs/Gemini con hasta 4 llaves/Groq) y la guarda. index.html: `vozGuardada()` la baja directo antes de pedirla al servidor. Cada frase gasta cuota una sola vez para todos los alumnos. sw v155.
+
+## Actualización 105 — Voz más rápida y micrófono más preciso
+- index.html: precarga de la voz de las bocinitas de la pantalla (partirVoz + observador); la voz ya está lista al tocar.
+- api/escuchar.js: Whisper large-v3 (respaldo turbo) con "pista" del tema y último mensaje del tutor; conversar.js y EvoRec envían `hint`. sw v156.

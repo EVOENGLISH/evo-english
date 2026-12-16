@@ -658,8 +658,9 @@ function recToggle() {
    if (S.estado === "listen") pose("idle");
    if (els.live) els.live.textContent = "";
   }
+  function pistaVoz() { try { var u = S.msgs.filter(function (m) { return m.r === "bot"; }).pop(); return ((S.tema && S.tema.n ? "Topic: " + S.tema.n + ". " : "") + (u ? u.t : "")).replace(/\s+/g, " ").slice(0, 200); } catch (e) { return ""; } }
   var ctl = window.EvoRec.start({
-   lang: S.lang === "es" ? "es" : "en",
+   lang: S.lang === "es" ? "es" : "en", hint: pistaVoz(),
    onState: function (t) { if (S.recCtl === ctl && els.live) els.live.textContent = t; },
    onText: function (t) { if (S.recCtl !== ctl) return; S.recCtl = null; limpiar(); enviar(t); nota(""); },
    onError: function (m) { if (S.recCtl !== ctl) return; S.recCtl = null; limpiar(); nota(m); }
