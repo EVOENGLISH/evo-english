@@ -221,3 +221,8 @@
 - Leva usa el mismo método que Levo: 2 videos de 4 s con la foto maestra en primer y último fotograma. Se quitó marca de agua y esquinas, se igualó el color.
 - Reposo de Leva: el video traía ~1.5 s con los ojos cerrados (se veía dormida). Se recortó el tramo cerrado y se empalmó cerrado→cerrado, así queda un parpadeo real y natural; ciclo de 2.9 s, respiración 1.25x más calmada. Cierre del bucle medido: 0.19 (promedio 0.47).
 - Hablar de Leva: 3.7 s en bucle, cierre 0.44; sale a postura con boca casi cerrada (máx. 250 ms). Archivos clip13-leva-*. sw v177.
+
+## Actualización 126 — Sin franja negra, recuadro más abajo, respiración calmada, interfaz renovada
+- Se quitó la franja negra interna del video. Ahora TODO el recuadro del video baja ~38 px (más el área segura del teléfono) con las 4 esquinas redondeadas y sombra.
+- Respiración: el torso de los videos subía ~10-12 px en cada inhalación (más que la cabeza, se veía "gelatina/montado"). Se estabilizó el torso un 65 %: movimiento pico 12 px → 4.5 px (medido). Aplicado a Levo y Leva (clip14-*).
+- Interfaz: fondo con degradado verde suave, burbujas de Levo con borde verde y sombra, burbujas del alumno con degradado azul-violeta, entrada animada de mensajes, panel inferior flotante de cristal, micrófono de 96 px, botones de teclado e idioma redondos. sw v178.

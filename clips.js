@@ -19,15 +19,15 @@
  var BASE = "";   // los clips van sueltos en la raíz del sitio: clip5-levo-reposo.mp4, etc.
  var CAT = {
   levo: {
-   poster: "clip12-levo-poster.jpg", idle: "clip12-levo-reposo.mp4",
+   poster: "clip14-levo-poster.jpg", idle: "clip14-levo-reposo.mp4",
    // momentos (en segundos) en que Levo está en la postura de reposo: solo ahí se corta sin que se note
    safe: {"hablando": [[0.0, 0.2], [3.33, 3.63]]},
-   clips: { hablando: "clip12-levo-hablando.mp4" }
+   clips: { hablando: "clip14-levo-hablando.mp4" }
   },
   leva: {
-   poster: "clip13-leva-poster.jpg", idle: "clip13-leva-reposo.mp4",
+   poster: "clip14-leva-poster.jpg", idle: "clip14-leva-reposo.mp4",
    safe: {"hablando": [[0.0, 0.17], [3.53, 3.63]]},
-   clips: { hablando: "clip13-leva-hablando.mp4" }
+   clips: { hablando: "clip14-leva-hablando.mp4" }
   },
  };
  var PRIORIDAD = ["saludo", "hablando_in", "hablando", "escuchando", "pensando", "hablando2_in", "hablando2", "celebra", "animo", "esperando", "aburrido", "rasca"];
@@ -59,12 +59,12 @@
  function css() {
   if (cssListo) return; cssListo = true;
   var t = [
-   ".cv-stage.has-clips{--sw:min(100vw,calc(41dvh*1.7778));width:min(100%,var(--sw));margin:0 auto;height:calc(var(--sw)*.5625 + 40px)!important;border-radius:0 0 28px 28px;background:#0B2A22}",
+   ".cv-stage.has-clips{width:min(calc(100% - 20px),calc(41dvh*1.7778));margin:calc(env(safe-area-inset-top,0px) + 38px) auto 0;height:auto!important;aspect-ratio:16/9;border-radius:28px;background:#0B2A22;box-shadow:0 14px 34px rgba(11,34,71,.28)}",
    ".cv-stage.has-clips .cv-bg,.cv-stage.has-clips .cv-mist,.cv-stage.has-clips .cv-fx,.cv-stage.has-clips .cv-glow,.cv-stage.has-clips .cv-rings,.cv-stage.has-clips .cv-wolf{display:none}",
    ".cv-stage.has-clips::after{content:'';position:absolute;inset:auto 0 0 0;height:36%;background:linear-gradient(0deg,rgba(6,22,17,.6),rgba(6,22,17,0));pointer-events:none;z-index:6}",
    ".cv-stage.has-clips .cv-who small{display:none}",
    ".cv-stage.has-clips .cv-bar,.cv-stage.has-clips .cv-state,.cv-stage.has-clips .cv-timer,.cv-stage.has-clips .cv-prog{z-index:8}",
-      ".cv-clip{position:absolute;inset:40px 0 0 0;overflow:hidden;-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 36px);mask-image:linear-gradient(180deg,transparent 0,#000 36px)}",
+      ".cv-clip{position:absolute;inset:0;overflow:hidden}",
    ".cv-cp,.cv-cv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0;display:block}",
    /* encuadre "de pecho para arriba" (como Speak): se amplía un poco desde arriba; así se recortan los bordes y las manos de la mesa */
       ".cv-cv{opacity:0;transition:opacity .45s ease-in-out;background:transparent}",
@@ -81,7 +81,7 @@
    ".cv-stage[data-estado=talk] .cv-ring{box-shadow:inset 0 0 0 3px rgba(52,211,153,.85),inset 0 0 30px rgba(52,211,153,.28)}",
    ".cv-stage[data-estado=think] .cv-ring{box-shadow:inset 0 0 0 3px rgba(255,200,90,.8),inset 0 0 28px rgba(255,190,70,.25);animation:cvc-pl 1.8s ease-in-out infinite}",
    "@keyframes cvc-pl{50%{opacity:.55}}",
-   "@media (min-width:700px){.cv-stage.has-clips{margin:14px auto 0;border-radius:28px}}",
+   "@media (min-width:700px){.cv-stage.has-clips{margin:38px auto 0}}",
    "@media (prefers-reduced-motion:reduce){.cv-stage .cv-ring{animation:none!important}}"
   ].join("\n");
   var s = document.createElement("style"); s.id = "evo-clips-css"; s.textContent = t; document.head.appendChild(s);
