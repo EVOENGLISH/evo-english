@@ -169,3 +169,8 @@
 - Si un gesto termina mientras ya cambió el estado (por ejemplo ya está escuchando), se aplica el estado pendiente al terminar.
 - Dos versiones de hablar (clip5 hablando y clip6 hablando2, esta última del video de 3 s): se alternan en cada respuesta de Levo.
 - Nuevo saludo (clip6-levo-saludo, video de 5 s con la mano): solo en práctica libre, al abrir la plática. En temas/lecciones guiadas ya no hay saludo en video. El adiós usa el gesto de ánimo. sw v167.
+
+## Actualización 116 — Levo de lejos otra vez, saludo con la voz, fundidos suaves
+- Se quitó el zoom/recorte: Levo vuelve a verse completo y de lejos como antes.
+- Saludo de 5 s (clip6-levo-saludo): ya NO sale solo al abrir; se reproduce al tocar la bocinita del primer mensaje en práctica libre, a la vez que suena la voz. Durante esos 4 s no se cambia a "hablar" para que no se corte.
+- Fundidos más largos (0.45 s) para que no se note ningún cambio. sw v168.

@@ -493,7 +493,7 @@
   pose(S.estado === "talk" ? "idle" : S.estado);
   mostrarSug(S.sugerencia);
   els.msgs.scrollTop = els.msgs.scrollHeight;
-  if (!S.saludado) { S.saludado = true; if (!S.tema) setTimeout(function () { if (window.EvoClips) window.EvoClips.gesto("saludo"); }, 500); }   // el saludo en video es solo para la práctica libre
+  S.saludado = true;
  }
 
  var ETIQ = { idle: "En línea", think: "Pensando…", talk: "Hablando", listen: "Te escucho" };
@@ -502,7 +502,7 @@
   if (els.stage) els.stage.setAttribute("data-estado", estado);
   if (els.state) els.state.textContent = ETIQ[estado] || "En línea";
   if (window.EvoClips && window.EvoClips.activo()) {
-   window.EvoClips.estado(estado === "happy" ? "idle" : estado);
+   if (!(estado === "talk" && Date.now() < (S.saludoHasta || 0))) window.EvoClips.estado(estado === "happy" ? "idle" : estado);   // durante el saludo en video no se cambia a "hablar"
    if (estado === "idle" && S.pend) { var g = S.pend; S.pend = ""; setTimeout(function () { if (S.estado === "idle" && window.EvoClips) window.EvoClips.gesto(g); }, 500); }
   }
   if (els.msgs) {
@@ -629,6 +629,8 @@
  };
 
  function hablar(texto) {
+  var esSaludo = !S.tema && S.msgs && S.msgs[0] && S.msgs[0].t === texto && window.EvoClips && window.EvoClips.activo();
+  if (esSaludo) { S.saludoHasta = Date.now() + 4200; try { window.EvoClips.gesto("saludo"); } catch (e) {} }
   window.__evoVoz = pj().voz || "";
   var clean = String(texto).replace(/\([^)]*\)/g, "").trim();   // sin la ayuda entre paréntesis
   if (!clean) return;

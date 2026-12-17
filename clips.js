@@ -64,15 +64,14 @@
    ".cv-stage.has-clips{width:min(100%,calc(41dvh*1.7778));margin:0 auto;height:auto!important;aspect-ratio:16/9;border-radius:0 0 28px 28px;background:#0B2A22}",
    ".cv-stage.has-clips .cv-bg,.cv-stage.has-clips .cv-mist,.cv-stage.has-clips .cv-fx,.cv-stage.has-clips .cv-glow,.cv-stage.has-clips .cv-rings,.cv-stage.has-clips .cv-wolf{display:none}",
    ".cv-stage.has-clips::after{content:'';position:absolute;inset:auto 0 0 0;height:36%;background:linear-gradient(0deg,rgba(6,22,17,.6),rgba(6,22,17,0));pointer-events:none;z-index:6}",
-   ".cv-stage.has-clips .cv-bar,.cv-stage.has-clips .cv-state,.cv-stage.has-clips .cv-timer,.cv-stage.has-clips .cv-prog{z-index:8}",
    ".cv-stage.has-clips .cv-who small{display:none}",
-   ".cv-clip{position:absolute;inset:0;overflow:hidden}",
+   ".cv-stage.has-clips .cv-bar,.cv-stage.has-clips .cv-state,.cv-stage.has-clips .cv-timer,.cv-stage.has-clips .cv-prog{z-index:8}",
+      ".cv-clip{position:absolute;inset:0;overflow:hidden}",
    ".cv-cp,.cv-cv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0;display:block}",
    /* encuadre "de pecho para arriba" (como Speak): se amplía un poco desde arriba; así se recortan los bordes y las manos de la mesa */
-   ".cv-cp,.cv-cv{transform:scale(1.2);transform-origin:50% 0}",
-   ".cv-cv{opacity:0;transition:opacity .14s linear;background:transparent}",
+      ".cv-cv{opacity:0;transition:opacity .45s ease-in-out;background:transparent}",
    ".cv-cv.on{opacity:1}.cv-cv.off{transition:none;opacity:0}",
-   ".cv-cv.slow{transition:opacity .32s ease}",
+   ".cv-cv.slow{transition:opacity .5s ease-in-out}",
    /* aro de color según lo que hace el guía */
    ".cv-ring{position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:7;box-shadow:inset 0 0 0 0 rgba(52,211,153,0);transition:box-shadow .35s}",
    ".cv-stage[data-estado=listen] .cv-ring{box-shadow:inset 0 0 0 3px rgba(125,205,255,.9),inset 0 0 36px rgba(90,170,255,.35);animation:cvc-pl 1.3s ease-in-out infinite}",
@@ -194,7 +193,8 @@
   this.estado = e; this.act = Date.now();
   var self = this;
   // si está hablando, el cambio es inmediato; si está en otro gesto, espera el momento seguro
-  if (this.cur >= 0 && !/^hablando/.test(this.nombre)) this.cuandoSeguro(function () { self.aplicar(self.estado); }, 1800);
+  if (e === "idle" && this.cur >= 0 && !this.loop && !/^hablando/.test(this.nombre)) { /* un gesto en curso termina solo, sin acelerarlo */ }
+  else if (this.cur >= 0 && !/^hablando/.test(this.nombre)) this.cuandoSeguro(function () { self.aplicar(self.estado); }, 1800);
   else this.aplicar(e);
  };
  Ctl.prototype.aplicar = function (e) {
@@ -213,6 +213,7 @@
  // Un gesto de una sola vez (saludo, celebra, animo, adios, aburrido). Si hay otro gesto en curso, espera su momento seguro.
  Ctl.prototype.gesto = function (n) {
   this.act = Date.now();
+  if (n === "saludo" && this.cur >= 0 && this.nombre === "saludo") return true;
   if (!this.vivo || !this.activo || !this.c.clips[n]) return false;
   var self = this;
   if (this.cur >= 0 && !/^hablando/.test(this.nombre)) this.cuandoSeguro(function () { self.reproducir(n, false); }, 1800);
