@@ -154,3 +154,12 @@
 - El habla casi no movía la boca: se eligieron las ventanas donde más se mueve la boca respecto a la cabeza. Ahora hablar = entrada (del reposo a postura de hablar) + bucle ida y vuelta sin pasar por la foto; la segunda versión (hablando2) entra directo en bucle.
 - Se oculta el subtítulo "Habla de lo que quieras" cuando hay video (tapaba los ojos de Levo).
 - Archivos renombrados clip4-levo-* (los clip3 ya no se usan). sw v163.
+
+## Actualización 113 — Más precisión en los empalmes (clips5)
+- Al final de cada gesto ahora se alinea también la CABEZA (además del torso) con la postura del reposo, así no se ve la cabeza "montada" (doble imagen) cuando el gesto se mueve de más.
+- El clip de hablar anterior movía demasiado la cabeza y el cuerpo: se quitó. Mientras llega el nuevo, al hablar Levo sigue en reposo respirando con el aro verde.
+- Archivos renombrados clip5-levo-* para que los celulares no usen los viejos guardados. sw v164.
+
+## Actualización 114 — Clip de hablar nuevo (clip5-levo-hablando)
+- Nuevo video de hablar (cabeza casi quieta, solo la boca): se cortaron los guiños, se igualó luz/bordes con el reposo, y se armó como ENTRADA (0.33 s, del reposo a hablar) + BUCLE ida y vuelta de ~5 s sin pasar por la postura de reposo. clips.js usa siempre hablando_in -> hablando mientras Levo habla y se desvanece a reposo al terminar. sw v166.
+- Encuadre de pecho para arriba (zoom 1.2 desde arriba, solo código) aplicado a todos los clips.

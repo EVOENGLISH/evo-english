@@ -11,26 +11,26 @@
    - La foto (poster) solo se ve unos instantes mientras carga el primer
      video, o si el celular/alumno tiene "reducir movimiento" o ahorro de datos.
    - Para sumar a LEVA basta con agregar sus archivos en la raíz del sitio
-     (clip4-leva-*.mp4) y un bloque "leva" en CAT (abajo).
+     (clip5-leva-*.mp4) y un bloque "leva" en CAT (abajo).
    ========================================================================== */
 (function () {
  "use strict";
 
- var BASE = "";   // los clips van sueltos en la raíz del sitio: clip4-levo-reposo.mp4, etc.
+ var BASE = "";   // los clips van sueltos en la raíz del sitio: clip5-levo-reposo.mp4, etc.
  var CAT = {
   levo: {
-   poster: "clip4-levo-poster.jpg",
-   idle: "clip4-levo-reposo.mp4",
+   poster: "clip5-levo-poster.jpg",
+   idle: "clip5-levo-reposo.mp4",
    clips: {
-    saludo: "clip4-levo-celebra.mp4", escuchando: "clip4-levo-escuchando.mp4", pensando: "clip4-levo-pensando.mp4",
-    hablando_in: "clip4-levo-hablando-in.mp4", hablando: "clip4-levo-hablando.mp4", hablando2: "clip4-levo-hablando2.mp4", celebra: "clip4-levo-celebra.mp4",
-    animo: "clip4-levo-animo.mp4", aburrido: "clip4-levo-distraido.mp4", adios: "clip4-levo-animo.mp4",
-    esperando: "clip4-levo-esperando.mp4", rasca: "clip4-levo-rasca.mp4"
+    saludo: "clip5-levo-celebra.mp4", escuchando: "clip5-levo-escuchando.mp4", pensando: "clip5-levo-pensando.mp4",
+    hablando_in: "clip5-levo-hablando-in.mp4", hablando: "clip5-levo-hablando.mp4", celebra: "clip5-levo-celebra.mp4",
+    animo: "clip5-levo-animo.mp4", aburrido: "clip5-levo-distraido.mp4", adios: "clip5-levo-animo.mp4",
+    esperando: "clip5-levo-esperando.mp4", rasca: "clip5-levo-rasca.mp4"
    }
   }
-  // leva: { poster: "clip4-leva-poster.jpg", idle: "clip4-leva-reposo.mp4", clips: { ... } }
+  // leva: { poster: "clip5-leva-poster.jpg", idle: "clip5-leva-reposo.mp4", clips: { ... } }
  };
- var PRIORIDAD = ["hablando_in", "hablando", "escuchando", "pensando", "celebra", "animo", "hablando2", "esperando", "aburrido", "rasca"];
+ var PRIORIDAD = ["escuchando", "pensando", "celebra", "animo", "esperando", "aburrido", "rasca", "hablando_in", "hablando", "hablando2"];
 
  var reducir = false;
  try { reducir = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); } catch (e) {}
@@ -63,9 +63,11 @@
    ".cv-stage.has-clips .cv-bg,.cv-stage.has-clips .cv-mist,.cv-stage.has-clips .cv-fx,.cv-stage.has-clips .cv-glow,.cv-stage.has-clips .cv-rings,.cv-stage.has-clips .cv-wolf{display:none}",
    ".cv-stage.has-clips::after{content:'';position:absolute;inset:auto 0 0 0;height:36%;background:linear-gradient(0deg,rgba(6,22,17,.6),rgba(6,22,17,0));pointer-events:none;z-index:6}",
    ".cv-stage.has-clips .cv-bar,.cv-stage.has-clips .cv-state,.cv-stage.has-clips .cv-timer,.cv-stage.has-clips .cv-prog{z-index:8}",
-   ".cv-stage.has-clips .cv-who{flex:0 0 auto}.cv-stage.has-clips .cv-who small{display:none}",
+   ".cv-stage.has-clips .cv-who small{display:none}",
    ".cv-clip{position:absolute;inset:0;overflow:hidden}",
    ".cv-cp,.cv-cv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0;display:block}",
+   /* encuadre "de pecho para arriba" (como Speak): se amplía un poco desde arriba; así se recortan los bordes y las manos de la mesa */
+   ".cv-cp,.cv-cv{transform:scale(1.2);transform-origin:50% 0}",
    ".cv-cv{opacity:0;transition:opacity .14s linear;background:transparent}",
    ".cv-cv.on{opacity:1}.cv-cv.off{transition:none;opacity:0}",
    ".cv-cv.slow{transition:opacity .32s ease}",
@@ -169,7 +171,7 @@
   this.estado = e; this.act = Date.now();
   if (e === "listen") this.reproducir("escuchando", true);
   else if (e === "think") this.reproducir("pensando", true);
-  else if (e === "talk") { if (Math.random() < 0.65) this.reproducir("hablando_in", false); else this.reproducir("hablando2", true); }
+  else if (e === "talk") { if (this.c.clips.hablando_in) this.reproducir("hablando_in", false); else if (this.c.clips.hablando2) this.reproducir("hablando2", true); else if (this.cur >= 0) this.desvanecer(); }   // sin clip de hablar: sigue el reposo respirando
   else if (e === "happy") this.gesto("celebra");
   else { if (this.cur >= 0 && this.loop) this.desvanecer(); else if (this.cur >= 0 && /^hablando/.test(this.nombre)) this.desvanecer(); else this.programar(); }
  };
