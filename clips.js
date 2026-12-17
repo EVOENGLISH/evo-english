@@ -11,7 +11,7 @@
    - La foto (poster) solo se ve unos instantes mientras carga el primer
      video, o si el celular/alumno tiene "reducir movimiento" o ahorro de datos.
    - Para sumar a LEVA basta con agregar sus archivos en la raíz del sitio
-     (clip8-leva-*.mp4) y un bloque "leva" en CAT (abajo).
+     (clip9-leva-*.mp4) y un bloque "leva" en CAT (abajo).
    ========================================================================== */
 (function () {
  "use strict";
@@ -19,12 +19,12 @@
  var BASE = "";   // los clips van sueltos en la raíz del sitio: clip5-levo-reposo.mp4, etc.
  var CAT = {
   levo: {
-   poster: "clip8-levo-poster.jpg", idle: "clip8-levo-reposo.mp4",
+   poster: "clip9-levo-poster.jpg", idle: "clip9-levo-reposo.mp4",
    // momentos (en segundos) en que Levo está en la postura de reposo: solo ahí se corta sin que se note
    safe: {"reposo": [[0.0, 1.07], [5.93, 6.97]], "hablando": [[0.0, 0.37], [0.93, 1.07], [1.77, 2.2], [3.23, 3.87], [6.27, 6.9], [7.93, 8.37], [9.07, 9.2], [9.77, 10.1]], "pensando": [[0.0, 1.03], [2.5, 3.7], [4.37, 5.77], [6.43, 7.63], [9.1, 10.1]]},
-   clips: { pensando: "clip8-levo-pensando.mp4", hablando: "clip8-levo-hablando.mp4" }
+   clips: { pensando: "clip9-levo-pensando.mp4", hablando: "clip9-levo-hablando.mp4" }
   },
-  // leva: { poster: "clip8-leva-poster.jpg", idle: "clip8-leva-reposo.mp4", clips: { ... } }
+  // leva: { poster: "clip9-leva-poster.jpg", idle: "clip9-leva-reposo.mp4", clips: { ... } }
  };
  var PRIORIDAD = ["saludo", "hablando_in", "hablando", "escuchando", "pensando", "hablando2_in", "hablando2", "celebra", "animo", "esperando", "aburrido", "rasca"];
 

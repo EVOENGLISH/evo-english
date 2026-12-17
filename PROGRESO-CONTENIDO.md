@@ -188,3 +188,6 @@
 - Se quitó el clip de escuchar: al escuchar Levo se queda en reposo respirando.
 - Bug corregido: el reposo seguía corriendo escondido mientras Levo hablaba y al volver caía en cualquier punto (a veces en la parte aburrida). Ahora se pausa en la postura base y se reanuda desde ahí al terminar de hablar.
 - Archivos nuevos clip8-levo-*. sw v170.
+
+## Actualización 119 — Parpadeo simétrico (sin guiño)
+- El parpadeo anterior salía como guiño (un ojo cerrado y el otro a medias). Ahora el parpadeo usa un ojo cerrado real reflejado en el otro lado (simétrico), más corto (5 cuadros), con la máscara de ojos más ancha. Archivos clip9-levo-*. sw v171.
