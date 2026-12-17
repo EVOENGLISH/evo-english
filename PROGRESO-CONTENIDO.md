@@ -119,3 +119,7 @@
 
 ## Actualización 106 — Micrófono de la clase con Whisper en todos los aparatos
 - conversar.js: la clase en vivo usa Whisper (Groq) en iPhone, Android y PC, con la frase sugerida como pista; si Whisper falla o llega al límite, cae al micrófono del navegador. sw v157.
+
+## Actualización 107 — Modo oscuro: letras y logo
+- guias.js: los estilos del chip "Tu guía" se cargan desde el inicio (antes el lobo salía gigante en Habla si no se había abierto el selector de guía).
+- tema.js: en modo oscuro, tarjetas/tutores/temas de Habla con fondo oscuro y letras claras; logo de la barra lateral con placa clara; burbuja del login legible. sw v158.

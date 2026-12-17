@@ -112,6 +112,7 @@
   + '.hub-guia small{display:block;font-weight:600;opacity:.7}.hub-guia em{margin-left:auto;font-style:normal;font-weight:800;color:#6FF0B8}'
   + '@media (prefers-reduced-motion:reduce){.gd-ov *,.gd-sheet *{animation:none!important}}';
  function css() { if (document.getElementById("gd-css")) return; var s = document.createElement("style"); s.id = "gd-css"; s.textContent = CSS; document.head.appendChild(s); }
+ try { css(); } catch (e) {}   // el chip "Tu guía" de la pantalla Habla necesita estos estilos desde el inicio
  function ambiente() {
   var h = "";
   for (var i = 0; i < 7; i++) h += '<i class="gd-lf" style="left:' + ((i * 15 + 6) % 96) + '%;width:' + (10 + (i % 3) * 4) + 'px;height:' + (10 + (i % 3) * 4) + 'px;animation-duration:' + (9 + i * 1.7) + 's;animation-delay:-' + (i * 2.3) + 's"></i>';
