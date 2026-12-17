@@ -502,7 +502,7 @@
   if (els.stage) els.stage.setAttribute("data-estado", estado);
   if (els.state) els.state.textContent = ETIQ[estado] || "En línea";
   if (window.EvoClips && window.EvoClips.activo()) {
-   if (!(estado === "talk" && Date.now() < (S.saludoHasta || 0))) window.EvoClips.estado(estado === "happy" ? "idle" : estado);   // durante el saludo en video no se cambia a "hablar"
+   window.EvoClips.estado(estado === "happy" ? "idle" : estado);
    if (estado === "idle" && S.pend) { var g = S.pend; S.pend = ""; setTimeout(function () { if (S.estado === "idle" && window.EvoClips) window.EvoClips.gesto(g); }, 500); }
   }
   if (els.msgs) {
@@ -605,7 +605,7 @@
     LIP.an = an; LIP.buf = new Uint8Array(an.fftSize); LIP.sim = false;
    }
   } catch (e) { LIP.an = null; LIP.sim = true; }
-  els.stage.setAttribute("data-lip", "on"); pose("talk");
+  els.stage.setAttribute("data-lip", "on"); pose("talk"); soltar();
   if (!LIP.raf) LIP.raf = requestAnimationFrame(lipFrame);
  }
  function lipStop() {
@@ -628,9 +628,17 @@
   ["ended", "pause", "error"].forEach(function (ev) { au.addEventListener(ev, lipStop, { once: true }); });
  };
 
+ // El texto de Levo no se muestra hasta que su voz empieza; así el texto y la voz aparecen juntos.
+ function retener() {
+  var d = els.msgs && els.msgs.lastElementChild; if (!d || !d.classList.contains("bot")) return;
+  d.style.display = "none"; S.reten = d;
+  clearTimeout(S.retenT); S.retenT = setTimeout(soltar, 9000);   // por si la voz falla, el texto sale igual
+ }
+ function soltar() {
+  clearTimeout(S.retenT); var d = S.reten; S.reten = null;
+  if (d) { d.style.display = ""; if (els.msgs) els.msgs.scrollTop = els.msgs.scrollHeight; }
+ }
  function hablar(texto) {
-  var esSaludo = !S.tema && S.msgs && S.msgs[0] && S.msgs[0].t === texto && window.EvoClips && window.EvoClips.activo();
-  if (esSaludo) { S.saludoHasta = Date.now() + 4200; try { window.EvoClips.gesto("saludo"); } catch (e) {} }
   window.__evoVoz = pj().voz || "";
   var clean = String(texto).replace(/\([^)]*\)/g, "").trim();   // sin la ayuda entre paréntesis
   if (!clean) return;
@@ -683,6 +691,7 @@
     var bot = { r: "bot", t: p.say, es: "", verEs: false };
     S.msgs.push(bot); pintar(bot); caption(p.say);
     mostrarSug(p.tr);
+    if (S.hablar) retener();
     if (S.hablar) hablar(p.say); else pose(p.fix || S.pend ? "idle" : "happy");
   } else {
     S.hist.pop();

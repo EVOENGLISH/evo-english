@@ -174,3 +174,10 @@
 - Se quitó el zoom/recorte: Levo vuelve a verse completo y de lejos como antes.
 - Saludo de 5 s (clip6-levo-saludo): ya NO sale solo al abrir; se reproduce al tocar la bocinita del primer mensaje en práctica libre, a la vez que suena la voz. Durante esos 4 s no se cambia a "hablar" para que no se corte.
 - Fundidos más largos (0.45 s) para que no se note ningún cambio. sw v168.
+
+## Actualización 117 — Levo nuevo (fondo biblioteca blanca) con 4 videos
+- Los 4 videos nuevos (reposo, hablar, escuchar, pensando) reemplazan TODOS los clips anteriores (clip5/clip6 ya no se usan). Fondo estático: medido, no se mueve; solo la cabeza se mueve unos píxeles.
+- Se quitó la marca de agua y las esquinas redondeadas, se igualó el color y cada clip se hizo "ida y vuelta" (arranca y termina en la misma postura), así que repite sin salto.
+- Cambios entre clips solo en momentos en que la cabeza está en la postura de reposo (lista medida por clip); fundidos de 0.45 s. El reposo se reinicia en la postura base mientras corre un gesto, así al volver coincide.
+- El texto de Levo ya no aparece al recibirse: se muestra cuando su voz empieza (o a los 9 s si la voz falla). El primer mensaje de bienvenida sigue visible desde el inicio.
+- Ya no hay saludo en video, ni celebra/ánimo/rasca (se quedaron en la foto anterior; hacen falta clips nuevos con el fondo blanco). sw v169.
