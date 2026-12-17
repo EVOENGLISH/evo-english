@@ -139,3 +139,11 @@
 - Causa de los saltos (medida en los archivos): los dos primeros cuadros de cada clip son la foto original y del tercero en adelante el generador "re-dibuja" al lobo (cambia tamaño y posición): un salto de un cuadro al inicio de TODOS los clips; además cada clip termina con el lobo un poco más cerca/lejos que como empezó.
 - Clips reprocesados: se quitan esos 2 cuadros, el inicio y el final se funden con una foto única (clip2-levo-poster.jpg, el mismo cuadro para todos) con ajuste de escala y posición del torso, de modo que primer y último cuadro son idénticos a la foto. Los clips se repiten sin corte y entran/salen sin que se note.
 - clips.js: ya no hay fundidos largos; al terminar un clip se vuelve a la foto al instante (son idénticas). Si se corta un clip a la mitad (por ejemplo al dejar de hablar) se funde en 0.3 s. Los clips pasaron a llamarse clip2-... para que los aparatos no se queden con los videos viejos guardados. sw v161.
+
+## Actualización 111 — Levo en video continuo (sin foto fija)
+- Nueva foto maestra de Levo (chamarra negra, guantes, líneas verdes finas). Los clips se generaron en modo "Fotograma clave" para que arranquen desde esa foto (el modo "Referencia" hacía que Levo se levantara y caminara).
+- Se descartó hacer el reposo y el habla por código: la IA sí da movimiento natural si se parte de la foto en modo Fotograma clave. Se cortaron los guiños y el "humo" de las líneas verdes eligiendo tramos limpios de cada clip.
+- 10 clips nuevos (clip3-levo-*): reposo (respirando, bucle ida y vuelta de 4 s), hablando y hablando2 (se encadenan para que no se note el bucle), escuchando, pensando, celebra, animo, esperando, rasca, distraido. Todos alineados a la misma escala/posición y con inicio y fin pegados a la postura del reposo.
+- clips.js v3: ya NO hay foto fija: debajo corre siempre el video de reposo; los gestos se encienden encima con fundido de 0.14 s y se apagan al terminar (0.32 s si se corta a la mitad). La foto solo se ve mientras carga el primer video o con "reducir movimiento"/ahorro de datos. Saludo usa el clip celebra; adiós usa animo; aburrido usa distraido; en reposo, cada 8–15 s hace "esperando" o "rasca".
+- Los clips viejos clip2-levo-* (otro diseño de Levo) ya no se usan. sw v162.
+- Pendiente: clips de Leva (mismo método: foto maestra, modo Fotograma clave, 10 prompts adaptados).

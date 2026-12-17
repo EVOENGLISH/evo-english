@@ -1,34 +1,36 @@
 /* ==========================================================================
-   EVO ENGLISH — REPRODUCTOR DE CLIPS (EvoClips)
+   EVO ENGLISH — REPRODUCTOR DE CLIPS (EvoClips) v3
    Es la "mesa de control" que elige qué video corto reproduce el guía
-   (LEVO / LEVA) según lo que pasa en la plática: saluda, escucha, piensa,
-   habla, celebra, anima, se aburre y se despide.
+   (LEVO / LEVA) según lo que pasa en la plática.
 
-   - Cada clip empieza en la misma foto del personaje. Esa foto queda
-     debajo del video, así que cuando un clip termina se funde de vuelta
-     a la foto sin saltos.
-   - Mientras no hay clip, la foto "respira" (movimiento suave).
-   - Sin clips, sin conexión o con "reducir movimiento" activado, solo se
-     ve la foto fija: la pantalla nunca se rompe.
-   - Para sumar a LEVA basta con agregar sus archivos en la raíz del sitio (clip2-leva-saludo.mp4, etc.) y
-     un bloque "leva" en CAT (abajo).
+   - YA NO HAY FOTO FIJA: debajo de todo siempre corre el video de REPOSO
+     (Levo respirando, en bucle). Los gestos (escucha, piensa, habla,
+     celebra, anima, se distrae, se rasca) se encienden ENCIMA de ese
+     video y, al terminar, se apagan con un fundido corto. Todos los clips
+     empiezan y terminan en la misma postura del reposo.
+   - La foto (poster) solo se ve unos instantes mientras carga el primer
+     video, o si el celular/alumno tiene "reducir movimiento" o ahorro de datos.
+   - Para sumar a LEVA basta con agregar sus archivos en la raíz del sitio
+     (clip3-leva-*.mp4) y un bloque "leva" en CAT (abajo).
    ========================================================================== */
 (function () {
  "use strict";
 
- var BASE = "";   // los clips van sueltos en la raíz del sitio: clip2-levo-saludo.mp4, etc.
+ var BASE = "";   // los clips van sueltos en la raíz del sitio: clip3-levo-reposo.mp4, etc.
  var CAT = {
   levo: {
-   poster: "clip2-levo-poster.jpg",
+   poster: "clip3-levo-poster.jpg",
+   idle: "clip3-levo-reposo.mp4",
    clips: {
-    saludo: "clip2-levo-saludo.mp4", escuchando: "clip2-levo-escuchando.mp4", pensando: "clip2-levo-pensando.mp4",
-    hablando: "clip2-levo-hablando.mp4", celebra: "clip2-levo-celebra.mp4", animo: "clip2-levo-animo.mp4",
-    aburrido: "clip2-levo-aburrido.mp4", adios: "clip2-levo-adios.mp4"
+    saludo: "clip3-levo-celebra.mp4", escuchando: "clip3-levo-escuchando.mp4", pensando: "clip3-levo-pensando.mp4",
+    hablando: "clip3-levo-hablando.mp4", hablando2: "clip3-levo-hablando2.mp4", celebra: "clip3-levo-celebra.mp4",
+    animo: "clip3-levo-animo.mp4", aburrido: "clip3-levo-distraido.mp4", adios: "clip3-levo-animo.mp4",
+    esperando: "clip3-levo-esperando.mp4", rasca: "clip3-levo-rasca.mp4"
    }
   }
-  // leva: { poster: "clip2-leva-poster.jpg", clips: { saludo: "clip2-leva-saludo.mp4", ... } }
+  // leva: { poster: "clip3-leva-poster.jpg", idle: "clip3-leva-reposo.mp4", clips: { ... } }
  };
- var PRIORIDAD = ["saludo", "escuchando", "pensando", "hablando", "celebra", "animo", "aburrido", "adios"];
+ var PRIORIDAD = ["hablando", "escuchando", "pensando", "celebra", "animo", "hablando2", "esperando", "aburrido", "rasca"];
 
  var reducir = false;
  try { reducir = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); } catch (e) {}
@@ -46,7 +48,7 @@
  }
  function precargar(id) {
   var c = CAT[id]; if (!c || reducir || ahorro()) return;
-  var lista = PRIORIDAD.filter(function (n) { return c.clips[n]; }).map(function (n) { return BASE + c.clips[n]; });
+  var lista = [BASE + c.idle].concat(PRIORIDAD.filter(function (n) { return c.clips[n]; }).map(function (n) { return BASE + c.clips[n]; }));
   var i = 0;
   function sig() { if (i >= lista.length) return; var u = lista[i++]; cargar(u).then(function () { setTimeout(sig, i <= 4 ? 0 : 400); }); }
   sig(); if (lista.length > 1) sig();   // dos descargas a la vez al inicio
@@ -59,90 +61,106 @@
   var t = [
    ".cv-stage.has-clips{width:min(100%,calc(41dvh*1.7778));margin:0 auto;height:auto!important;aspect-ratio:16/9;border-radius:0 0 28px 28px;background:#0B2A22}",
    ".cv-stage.has-clips .cv-bg,.cv-stage.has-clips .cv-mist,.cv-stage.has-clips .cv-fx,.cv-stage.has-clips .cv-glow,.cv-stage.has-clips .cv-rings,.cv-stage.has-clips .cv-wolf{display:none}",
-   ".cv-stage.has-clips::after{content:'';position:absolute;inset:auto 0 0 0;height:36%;background:linear-gradient(0deg,rgba(6,22,17,.6),rgba(6,22,17,0));pointer-events:none;z-index:2}",
-   ".cv-stage.has-clips .cv-bar,.cv-stage.has-clips .cv-state,.cv-stage.has-clips .cv-timer,.cv-stage.has-clips .cv-prog{z-index:5}",
-   ".cv-clip{position:absolute;inset:0;overflow:hidden;transform-origin:50% 62%;animation:cvc-br 5.6s ease-in-out infinite}",
-   "@keyframes cvc-br{0%,100%{transform:scale(1)}50%{transform:scale(1.012)}}",
+   ".cv-stage.has-clips::after{content:'';position:absolute;inset:auto 0 0 0;height:36%;background:linear-gradient(0deg,rgba(6,22,17,.6),rgba(6,22,17,0));pointer-events:none;z-index:6}",
+   ".cv-stage.has-clips .cv-bar,.cv-stage.has-clips .cv-state,.cv-stage.has-clips .cv-timer,.cv-stage.has-clips .cv-prog{z-index:8}",
+   ".cv-clip{position:absolute;inset:0;overflow:hidden}",
    ".cv-cp,.cv-cv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0;display:block}",
-   ".cv-cv{opacity:0;transition:opacity .2s ease;background:transparent}",
+   ".cv-cv{opacity:0;transition:opacity .14s linear;background:transparent}",
    ".cv-cv.on{opacity:1}.cv-cv.off{transition:none;opacity:0}",
+   ".cv-cv.slow{transition:opacity .32s ease}",
    /* aro de color según lo que hace el guía */
-   ".cv-ring{position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:4;box-shadow:inset 0 0 0 0 rgba(52,211,153,0);transition:box-shadow .35s}",
+   ".cv-ring{position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:7;box-shadow:inset 0 0 0 0 rgba(52,211,153,0);transition:box-shadow .35s}",
    ".cv-stage[data-estado=listen] .cv-ring{box-shadow:inset 0 0 0 3px rgba(125,205,255,.9),inset 0 0 36px rgba(90,170,255,.35);animation:cvc-pl 1.3s ease-in-out infinite}",
    ".cv-stage[data-estado=talk] .cv-ring{box-shadow:inset 0 0 0 3px rgba(52,211,153,.85),inset 0 0 30px rgba(52,211,153,.28)}",
    ".cv-stage[data-estado=think] .cv-ring{box-shadow:inset 0 0 0 3px rgba(255,200,90,.8),inset 0 0 28px rgba(255,190,70,.25);animation:cvc-pl 1.8s ease-in-out infinite}",
    "@keyframes cvc-pl{50%{opacity:.55}}",
    "@media (min-width:700px){.cv-stage.has-clips{margin:14px auto 0;border-radius:28px}}",
-   "@media (prefers-reduced-motion:reduce){.cv-clip,.cv-stage .cv-ring{animation:none!important}}"
+   "@media (prefers-reduced-motion:reduce){.cv-stage .cv-ring{animation:none!important}}"
   ].join("\n");
   var s = document.createElement("style"); s.id = "evo-clips-css"; s.textContent = t; document.head.appendChild(s);
  }
 
  /* ---------- el reproductor ---------- */
+ // Capas (de abajo hacia arriba): foto (solo mientras carga) → video de REPOSO (siempre corriendo) → dos videos de gestos.
  function html(id) {
   var c = CAT[id]; if (!c) return "";
+  var vid = function (i) { return '<video class="cv-cv" id="' + i + '" muted playsinline webkit-playsinline preload="none" disablepictureinpicture tabindex="-1"></video>'; };
   return '<div class="cv-clip" id="cv-clip" aria-hidden="true"><img class="cv-cp" src="' + BASE + c.poster + '" alt="" decoding="async">'
-   + '<video class="cv-cv" id="cv-v0" muted playsinline webkit-playsinline preload="none" disablepictureinpicture tabindex="-1"></video>'
-   + '<video class="cv-cv" id="cv-v1" muted playsinline webkit-playsinline preload="none" disablepictureinpicture tabindex="-1"></video></div>'
-   + '<div class="cv-ring" aria-hidden="true"></div>';
+   + vid("cv-vi") + vid("cv-v0") + vid("cv-v1") + '</div><div class="cv-ring" aria-hidden="true"></div>';
  }
 
  function Ctl(id, root) {
   this.id = id; this.c = CAT[id]; this.root = root;
+  this.vi = root.querySelector("#cv-vi");
   this.v = [root.querySelector("#cv-v0"), root.querySelector("#cv-v1")];
-  this.cur = -1; this.nombre = ""; this.loop = false; this.tok = 0; this.z = 1; this.estado = "idle";
-  this.tIdle = 0; this.vivo = true; this.act = Date.now(); this.ultAburrido = 0; this.lanzado = false;
+  this.cur = -1; this.nombre = ""; this.loop = false; this.tok = 0; this.z = 2; this.estado = "idle"; this.hab = 0;
+  this.tIdle = 0; this.vivo = true; this.act = Date.now(); this.ultAburrido = 0;
   this.activo = !reducir && !ahorro();
   var self = this;
   this.onVis = function () { if (document.hidden) { self.pausar(); } else { self.reanudar(); } };
   document.addEventListener("visibilitychange", this.onVis);
-  if (this.activo) { precargar(id); this.programar(); }
+  if (this.activo) { precargar(id); this.iniciarReposo(); this.programar(); }
  }
- Ctl.prototype.url = function (n) { var u = BASE + this.c.clips[n]; return blobs[u] || u; };
+ Ctl.prototype.url = function (u) { u = BASE + u; return blobs[u] || u; };
 
- // Reproduce un clip. Todos los clips empiezan y terminan EXACTAMENTE en la foto (clip2-levo-poster.jpg),
- // así que al entrar y al salir el cambio es invisible. Si hay que interrumpir otro clip a la mitad,
- // el nuevo entra con un fundido corto encima.
+ // El video de reposo corre siempre en bucle debajo de todo.
+ Ctl.prototype.iniciarReposo = function () {
+  var self = this, v = this.vi, intentos = 0;
+  v.style.zIndex = 1; v.loop = true; v.muted = true;
+  var ir = function () {
+   if (!self.vivo) return;
+   try { v.src = self.url(self.c.idle); v.currentTime = 0; } catch (e) {}
+   v.onplaying = function () { v.onplaying = null; v.classList.remove("off"); void v.offsetWidth; v.classList.add("on"); };
+   v.onerror = function () { if (++intentos < 3) setTimeout(ir, 1500); };
+   var p; try { p = v.play(); } catch (e) {}
+   if (p && p.catch) p.catch(function () {});
+  };
+  ir();
+ };
+
+ // Enciende un gesto ENCIMA del reposo. Todos los clips empiezan y terminan en la postura del reposo,
+ // así que al entrar y salir el cambio casi no se nota. Si hay que interrumpir otro gesto, el nuevo entra con fundido corto.
  Ctl.prototype.reproducir = function (nombre, loop) {
   if (!this.vivo || !this.activo || !this.c.clips[nombre]) return false;
   var self = this, sig = this.cur === 0 ? 1 : 0, v = this.v[sig], ant = this.cur >= 0 ? this.v[this.cur] : null, tok = ++this.tok;
   clearTimeout(this.tIdle);
-  v.classList.remove("on"); v.classList.add("off");
+  v.classList.remove("on", "slow"); v.classList.add("off");
   v.onplaying = null; v.onerror = null; v.onended = null;
-  try { v.muted = true; v.loop = !!loop; v.src = this.url(nombre); v.currentTime = 0; } catch (e) {}
+  try { v.muted = true; v.loop = !!loop; v.src = this.url(this.c.clips[nombre]); v.currentTime = 0; } catch (e) {}
   v.onplaying = function () {
    v.onplaying = null;
    if (tok !== self.tok) return;
    self.z++; v.style.zIndex = self.z;
    v.classList.remove("off"); void v.offsetWidth; v.classList.add("on");
-   if (ant && ant !== v) setTimeout(function () { if (tok === self.tok) { ant.classList.remove("on"); ant.classList.add("off"); try { ant.pause(); } catch (e) {} } }, 260);
+   if (ant && ant !== v) setTimeout(function () { if (tok === self.tok) { ant.classList.remove("on"); ant.classList.add("off"); try { ant.pause(); } catch (e) {} } }, 200);
    self.cur = sig; self.nombre = nombre; self.loop = !!loop;
   };
-  v.onerror = function () { if (tok === self.tok) self.volverFoto(); };
-  v.onended = function () { if (tok === self.tok && !self.loop) self.volverFoto(); };
+  v.onerror = function () { if (tok === self.tok) self.volverReposo(); };
+  v.onended = function () {
+   if (tok !== self.tok) return;
+   // mientras habla, encadena las dos versiones de "hablando" para que no se note el bucle
+   if (self.estado === "talk" && /^hablando/.test(nombre)) { self.hab ^= 1; self.reproducir(self.hab ? "hablando2" : "hablando", false); return; }
+   if (!self.loop) self.volverReposo();
+  };
   var p; try { p = v.play(); } catch (e) {}
-  if (p && p.catch) p.catch(function () { if (tok === self.tok) self.volverFoto(); });
+  if (p && p.catch) p.catch(function () { if (tok === self.tok) self.volverReposo(); });
   return true;
  };
 
- // Vuelve a la foto. Como el último cuadro del clip ES la foto, el cambio es instantáneo y no se nota.
- Ctl.prototype.volverFoto = function () {
-  if (this.cur >= 0) { var v = this.v[this.cur]; v.classList.remove("on"); v.classList.add("off"); try { v.pause(); } catch (e) {} }
+ // Apaga el gesto y deja ver el reposo (que sigue corriendo debajo).
+ Ctl.prototype.volverReposo = function (suave) {
+  if (this.cur >= 0) {
+   var v = this.v[this.cur];
+   v.onended = null; v.loop = false;
+   if (suave) { v.classList.add("slow"); v.classList.remove("on"); setTimeout(function () { try { v.pause(); } catch (e) {} v.classList.remove("slow"); v.classList.add("off"); }, 360); }
+   else { v.classList.remove("on"); v.classList.add("off"); setTimeout(function () { try { v.pause(); } catch (e) {} }, 180); }
+  }
   this.cur = -1; this.nombre = ""; this.loop = false; this.tok++;
   if (this.estado === "happy") this.estado = "idle";
   this.programar();
  };
- // Si hay que cortar un clip a la mitad (por ejemplo cuando termina de hablar), se funde suave a la foto.
- Ctl.prototype.desvanecer = function () {
-  if (this.cur < 0) { this.programar(); return; }
-  var v = this.v[this.cur], self = this, tok = ++this.tok;
-  v.onended = null; v.loop = false;
-  v.classList.remove("off"); v.classList.remove("on");
-  this.cur = -1; this.nombre = ""; this.loop = false;
-  setTimeout(function () { try { v.pause(); } catch (e) {} v.classList.add("off"); }, 320);
-  this.programar();
- };
- Ctl.prototype.salir = Ctl.prototype.volverFoto;
+ Ctl.prototype.volverFoto = function () { this.volverReposo(false); };
+ Ctl.prototype.desvanecer = function () { this.volverReposo(true); };
 
 /* Estado de la plática: idle | listen | think | talk | happy */
  Ctl.prototype.setEstado = function (e) {
@@ -150,36 +168,44 @@
   this.estado = e; this.act = Date.now();
   if (e === "listen") this.reproducir("escuchando", true);
   else if (e === "think") this.reproducir("pensando", true);
-  else if (e === "talk") this.reproducir("hablando", true);
+  else if (e === "talk") { this.hab = Math.random() < 0.5 ? 0 : 1; this.reproducir(this.hab ? "hablando2" : "hablando", false); }
   else if (e === "happy") this.gesto("celebra");
-  else { if (this.cur >= 0 && this.loop) this.desvanecer(); else this.programar(); }
+  else { if (this.cur >= 0 && this.loop) this.desvanecer(); else if (this.cur >= 0 && /^hablando/.test(this.nombre)) this.desvanecer(); else this.programar(); }
  };
  // Un gesto de una sola vez (saludo, celebra, animo, adios, aburrido).
  Ctl.prototype.gesto = function (n) {
   this.act = Date.now();
-  if (!this.reproducir(n, false)) return false;
-  return true;
+  return !!this.reproducir(n, false);
  };
  Ctl.prototype.actividad = function () { this.act = Date.now(); };
 
- // En reposo: de vez en cuando se mueve; si el alumno tarda mucho, se aburre.
+ // En reposo: de vez en cuando hace algo (espera, se rasca); si el alumno tarda mucho, se distrae.
  Ctl.prototype.programar = function () {
   var self = this; clearTimeout(this.tIdle);
   if (!this.vivo || !this.activo || document.hidden) return;
   this.tIdle = setTimeout(function () {
    if (!self.vivo || self.estado !== "idle" || self.cur >= 0 || document.hidden) { self.programar(); return; }
-   var ahora = Date.now();
+   var ahora = Date.now(), r = Math.random();
    if (ahora - self.act > 26000 && ahora - self.ultAburrido > 45000 && self.c.clips.aburrido) { self.ultAburrido = ahora; self.reproducir("aburrido", false); }
-   else if (self.c.clips.escuchando && Math.random() < 0.6) self.reproducir("escuchando", false);
+   else if (r < 0.55 && self.c.clips.esperando) self.reproducir("esperando", false);
+   else if (r < 0.7 && self.c.clips.rasca) self.reproducir("rasca", false);
    else self.programar();
-  }, 7000 + Math.random() * 6000);
+  }, 8000 + Math.random() * 7000);
  };
- Ctl.prototype.pausar = function () { clearTimeout(this.tIdle); try { if (this.cur >= 0) this.v[this.cur].pause(); } catch (e) {} };
- Ctl.prototype.reanudar = function () { try { if (this.cur >= 0) { var p = this.v[this.cur].play(); if (p && p.catch) p.catch(function () {}); } else this.programar(); } catch (e) {} };
+ Ctl.prototype.pausar = function () {
+  clearTimeout(this.tIdle);
+  try { this.vi.pause(); if (this.cur >= 0) this.v[this.cur].pause(); } catch (e) {}
+ };
+ Ctl.prototype.reanudar = function () {
+  try {
+   var p = this.vi.play(); if (p && p.catch) p.catch(function () {});
+   if (this.cur >= 0) { var q = this.v[this.cur].play(); if (q && q.catch) q.catch(function () {}); } else this.programar();
+  } catch (e) {}
+ };
  Ctl.prototype.destruir = function () {
   this.vivo = false; clearTimeout(this.tIdle);
   document.removeEventListener("visibilitychange", this.onVis);
-  this.v.forEach(function (v) { try { v.pause(); v.removeAttribute("src"); v.load(); } catch (e) {} });
+  this.v.concat([this.vi]).forEach(function (v) { try { v.pause(); v.removeAttribute("src"); v.load(); } catch (e) {} });
  };
 
  var actual = null;
