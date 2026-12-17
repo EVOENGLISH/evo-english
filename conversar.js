@@ -493,7 +493,7 @@
   pose(S.estado === "talk" ? "idle" : S.estado);
   mostrarSug(S.sugerencia);
   els.msgs.scrollTop = els.msgs.scrollHeight;
-  if (!S.saludado) { S.saludado = true; setTimeout(function () { if (window.EvoClips) window.EvoClips.gesto("saludo"); }, 500); }
+  if (!S.saludado) { S.saludado = true; if (!S.tema) setTimeout(function () { if (window.EvoClips) window.EvoClips.gesto("saludo"); }, 500); }   // el saludo en video es solo para la práctica libre
  }
 
  var ETIQ = { idle: "En línea", think: "Pensando…", talk: "Hablando", listen: "Te escucho" };

@@ -163,3 +163,9 @@
 ## Actualización 114 — Clip de hablar nuevo (clip5-levo-hablando)
 - Nuevo video de hablar (cabeza casi quieta, solo la boca): se cortaron los guiños, se igualó luz/bordes con el reposo, y se armó como ENTRADA (0.33 s, del reposo a hablar) + BUCLE ida y vuelta de ~5 s sin pasar por la postura de reposo. clips.js usa siempre hablando_in -> hablando mientras Levo habla y se desvanece a reposo al terminar. sw v166.
 - Encuadre de pecho para arriba (zoom 1.2 desde arriba, solo código) aplicado a todos los clips.
+
+## Actualización 115 — Sin "montajes": cambios solo en momentos seguros + 2.º clip de hablar + saludo
+- Causa de los "montajes": al cambiar de estado (escuchar/pensar/hablar) a mitad de un gesto se mezclaban dos poses distintas. Ahora cada clip trae la lista de momentos (en segundos) en que Levo está en la postura de reposo (calculados contra el video de reposo). Si hay que cambiar a mitad de un gesto, el gesto se acelera (x2.4) hasta el siguiente momento seguro (máx. 1.8 s) y solo entonces se hace el cambio. Al empezar a hablar o dejar de hablar el cambio es inmediato (la cara es casi la misma).
+- Si un gesto termina mientras ya cambió el estado (por ejemplo ya está escuchando), se aplica el estado pendiente al terminar.
+- Dos versiones de hablar (clip5 hablando y clip6 hablando2, esta última del video de 3 s): se alternan en cada respuesta de Levo.
+- Nuevo saludo (clip6-levo-saludo, video de 5 s con la mano): solo en práctica libre, al abrir la plática. En temas/lecciones guiadas ya no hay saludo en video. El adiós usa el gesto de ánimo. sw v167.

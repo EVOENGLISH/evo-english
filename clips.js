@@ -21,16 +21,18 @@
   levo: {
    poster: "clip5-levo-poster.jpg",
    idle: "clip5-levo-reposo.mp4",
+   // momentos (en segundos) en que cada gesto está en la postura de reposo: solo ahí se puede cortar sin que se note
+   safe: {"esperando": [[0.0, 0.67], [2.33, 4.3]], "escuchando": [[0.0, 0.97], [3.73, 4.1]], "pensando": [[0.0, 0.4], [3.2, 3.53]], "celebra": [[0.0, 0.5], [0.83, 1.27], [4.13, 4.4]], "animo": [[0.0, 1.93], [4.6, 4.9]], "rasca": [[0.0, 1.13], [4.57, 4.9]], "aburrido": [[0.0, 0.3], [3.53, 4.77]], "saludo": [[0.0, 0.13], [2.07, 2.23], [3.47, 3.83]], "adios": [[0.0, 1.93], [4.6, 4.9]]},
    clips: {
-    saludo: "clip5-levo-celebra.mp4", escuchando: "clip5-levo-escuchando.mp4", pensando: "clip5-levo-pensando.mp4",
-    hablando_in: "clip5-levo-hablando-in.mp4", hablando: "clip5-levo-hablando.mp4", celebra: "clip5-levo-celebra.mp4",
+    saludo: "clip6-levo-saludo.mp4", escuchando: "clip5-levo-escuchando.mp4", pensando: "clip5-levo-pensando.mp4",
+    hablando_in: "clip5-levo-hablando-in.mp4", hablando: "clip5-levo-hablando.mp4", hablando2_in: "clip6-levo-hablando2-in.mp4", hablando2: "clip6-levo-hablando2.mp4", celebra: "clip5-levo-celebra.mp4",
     animo: "clip5-levo-animo.mp4", aburrido: "clip5-levo-distraido.mp4", adios: "clip5-levo-animo.mp4",
     esperando: "clip5-levo-esperando.mp4", rasca: "clip5-levo-rasca.mp4"
    }
   }
   // leva: { poster: "clip5-leva-poster.jpg", idle: "clip5-leva-reposo.mp4", clips: { ... } }
  };
- var PRIORIDAD = ["escuchando", "pensando", "celebra", "animo", "esperando", "aburrido", "rasca", "hablando_in", "hablando", "hablando2"];
+ var PRIORIDAD = ["saludo", "hablando_in", "hablando", "escuchando", "pensando", "hablando2_in", "hablando2", "celebra", "animo", "esperando", "aburrido", "rasca"];
 
  var reducir = false;
  try { reducir = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); } catch (e) {}
@@ -97,7 +99,7 @@
   this.vi = root.querySelector("#cv-vi");
   this.v = [root.querySelector("#cv-v0"), root.querySelector("#cv-v1")];
   this.cur = -1; this.nombre = ""; this.loop = false; this.tok = 0; this.z = 2; this.estado = "idle"; this.hab = 0;
-  this.tIdle = 0; this.vivo = true; this.act = Date.now(); this.ultAburrido = 0;
+  this.tIdle = 0; this.tEsp = 0; this.vivo = true; this.act = Date.now(); this.ultAburrido = 0;
   this.activo = !reducir && !ahorro();
   var self = this;
   this.onVis = function () { if (document.hidden) { self.pausar(); } else { self.reanudar(); } };
@@ -129,7 +131,7 @@
   clearTimeout(this.tIdle);
   v.classList.remove("on", "slow"); v.classList.add("off");
   v.onplaying = null; v.onerror = null; v.onended = null;
-  try { v.muted = true; v.loop = !!loop; v.src = this.url(this.c.clips[nombre]); v.currentTime = 0; } catch (e) {}
+  try { v.muted = true; v.loop = !!loop; v.playbackRate = 1; v.src = this.url(this.c.clips[nombre]); v.currentTime = 0; } catch (e) {}
   v.onplaying = function () {
    v.onplaying = null;
    if (tok !== self.tok) return;
@@ -143,6 +145,7 @@
    if (tok !== self.tok) return;
    // al hablar: primero la entrada (del reposo a la postura de hablar) y luego el bucle de hablar
    if (self.estado === "talk" && nombre === "hablando_in") { self.reproducir("hablando", true); return; }
+   if (self.estado === "talk" && nombre === "hablando2_in") { self.reproducir("hablando2", true); return; }
    if (!self.loop) self.volverReposo();
   };
   var p; try { p = v.play(); } catch (e) {}
@@ -161,24 +164,60 @@
   this.cur = -1; this.nombre = ""; this.loop = false; this.tok++;
   if (this.estado === "happy") this.estado = "idle";
   this.programar();
+  if (this.estado === "listen" || this.estado === "think" || this.estado === "talk") { var me = this; setTimeout(function () { if (me.vivo && me.cur < 0 && me.estado !== "idle") me.aplicar(me.estado); }, 0); }
  };
  Ctl.prototype.volverFoto = function () { this.volverReposo(false); };
  Ctl.prototype.desvanecer = function () { this.volverReposo(true); };
 
 /* Estado de la plática: idle | listen | think | talk | happy */
+ // ¿El gesto que está corriendo está justo ahora en la postura de reposo? (solo ahí se puede cambiar sin "montaje")
+ Ctl.prototype.esSeguro = function () {
+  if (this.cur < 0) return true;
+  var s = this.c.safe && this.c.safe[this.nombre]; if (!s) return true;
+  var t = this.v[this.cur].currentTime;
+  for (var i = 0; i < s.length; i++) if (t >= s[i][0] && t <= s[i][1]) return true;
+  return false;
+ };
+ // Espera (acelerando el gesto un poco) hasta el siguiente momento seguro y entonces hace el cambio.
+ Ctl.prototype.cuandoSeguro = function (cb, maxMs) {
+  var self = this; clearInterval(this.tEsp);
+  if (this.cur < 0 || this.esSeguro()) { cb(); return; }
+  var v = this.v[this.cur], tok = this.tok, t0 = Date.now();
+  try { v.playbackRate = 2.4; } catch (e) {}
+  this.tEsp = setInterval(function () {
+   if (tok !== self.tok || self.cur < 0 || !self.vivo) { clearInterval(self.tEsp); try { v.playbackRate = 1; } catch (e) {} return; }
+   if (self.esSeguro() || Date.now() - t0 > maxMs) { clearInterval(self.tEsp); try { v.playbackRate = 1; } catch (e) {} cb(); }
+  }, 40);
+ };
  Ctl.prototype.setEstado = function (e) {
   if (e === this.estado && e !== "happy") return;
   this.estado = e; this.act = Date.now();
+  var self = this;
+  // si está hablando, el cambio es inmediato; si está en otro gesto, espera el momento seguro
+  if (this.cur >= 0 && !/^hablando/.test(this.nombre)) this.cuandoSeguro(function () { self.aplicar(self.estado); }, 1800);
+  else this.aplicar(e);
+ };
+ Ctl.prototype.aplicar = function (e) {
+  if (!this.vivo) return;
   if (e === "listen") this.reproducir("escuchando", true);
   else if (e === "think") this.reproducir("pensando", true);
-  else if (e === "talk") { if (this.c.clips.hablando_in) this.reproducir("hablando_in", false); else if (this.c.clips.hablando2) this.reproducir("hablando2", true); else if (this.cur >= 0) this.desvanecer(); }   // sin clip de hablar: sigue el reposo respirando
+  else if (e === "talk") {
+   this.hab = (this.hab || 0) ^ 1;   // alterna las dos versiones de hablar para que no se repita
+   var a = this.hab ? "hablando2_in" : "hablando_in";
+   if (!this.c.clips[a]) a = this.c.clips.hablando_in ? "hablando_in" : "hablando2_in";
+   if (this.c.clips[a]) this.reproducir(a, false); else if (this.cur >= 0) this.desvanecer();   // sin clip de hablar: sigue el reposo respirando
+  }
   else if (e === "happy") this.gesto("celebra");
-  else { if (this.cur >= 0 && this.loop) this.desvanecer(); else if (this.cur >= 0 && /^hablando/.test(this.nombre)) this.desvanecer(); else this.programar(); }
+  else { if (this.cur >= 0 && (this.loop || /^hablando/.test(this.nombre))) this.desvanecer(); else this.programar(); }
  };
- // Un gesto de una sola vez (saludo, celebra, animo, adios, aburrido).
+ // Un gesto de una sola vez (saludo, celebra, animo, adios, aburrido). Si hay otro gesto en curso, espera su momento seguro.
  Ctl.prototype.gesto = function (n) {
   this.act = Date.now();
-  return !!this.reproducir(n, false);
+  if (!this.vivo || !this.activo || !this.c.clips[n]) return false;
+  var self = this;
+  if (this.cur >= 0 && !/^hablando/.test(this.nombre)) this.cuandoSeguro(function () { self.reproducir(n, false); }, 1800);
+  else this.reproducir(n, false);
+  return true;
  };
  Ctl.prototype.actividad = function () { this.act = Date.now(); };
 
@@ -206,7 +245,7 @@
   } catch (e) {}
  };
  Ctl.prototype.destruir = function () {
-  this.vivo = false; clearTimeout(this.tIdle);
+  this.vivo = false; clearTimeout(this.tIdle); clearInterval(this.tEsp);
   document.removeEventListener("visibilitychange", this.onVis);
   this.v.concat([this.vi]).forEach(function (v) { try { v.pause(); v.removeAttribute("src"); v.load(); } catch (e) {} });
  };
