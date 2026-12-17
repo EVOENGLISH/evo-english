@@ -24,7 +24,11 @@
    safe: {"hablando": [[0.0, 0.2], [3.33, 3.63]]},
    clips: { hablando: "clip12-levo-hablando.mp4" }
   },
-  // leva: { poster: "clip12-leva-poster.jpg", idle: "clip12-leva-reposo.mp4", clips: { ... } }
+  leva: {
+   poster: "clip13-leva-poster.jpg", idle: "clip13-leva-reposo.mp4",
+   safe: {"hablando": [[0.0, 0.17], [3.53, 3.63]]},
+   clips: { hablando: "clip13-leva-hablando.mp4" }
+  },
  };
  var PRIORIDAD = ["saludo", "hablando_in", "hablando", "escuchando", "pensando", "hablando2_in", "hablando2", "celebra", "animo", "esperando", "aburrido", "rasca"];
 

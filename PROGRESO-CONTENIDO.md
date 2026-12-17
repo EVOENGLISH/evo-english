@@ -216,3 +216,8 @@
 - El temporizador se queda (moderación del uso de las API).
 - Micrófono: botón con respiración suave en reposo; al grabar, anillo que pulsa, brillo que sigue el volumen real de la voz y fila de puntitos/barras que bailan con el nivel del micrófono (index.html: EvoRec.start ahora avisa onLevel). Sin medidor de nivel (reconocimiento del navegador) los puntitos bailan solos.
 - "Levo está pensando…" con puntitos mejorados. Respeta reducir animaciones. sw v176.
+
+## Actualización 125 — Leva con video (reposo y hablar)
+- Leva usa el mismo método que Levo: 2 videos de 4 s con la foto maestra en primer y último fotograma. Se quitó marca de agua y esquinas, se igualó el color.
+- Reposo de Leva: el video traía ~1.5 s con los ojos cerrados (se veía dormida). Se recortó el tramo cerrado y se empalmó cerrado→cerrado, así queda un parpadeo real y natural; ciclo de 2.9 s, respiración 1.25x más calmada. Cierre del bucle medido: 0.19 (promedio 0.47).
+- Hablar de Leva: 3.7 s en bucle, cierre 0.44; sale a postura con boca casi cerrada (máx. 250 ms). Archivos clip13-leva-*. sw v177.
