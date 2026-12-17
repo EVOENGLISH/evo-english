@@ -253,6 +253,20 @@
    ".cv-ab{transition:transform .15s,background .2s}.cv-ab:active{transform:scale(.9)}",
    ".cv-big{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;transition:transform .18s,background .2s}",
    ".cv-big.hold{transform:scale(1.14)}.cv-big.cancel{background:linear-gradient(145deg,#8A97AE,#5F6D85)!important;animation:none!important}.cv-big.lock{background:linear-gradient(145deg,#6D5BF0,#4B38C9)!important}",
+   ".cv-dots{align-items:center;gap:6px;padding:12px 16px;box-shadow:0 4px 14px rgba(20,50,100,.08)}",
+   ".cv-dots i{width:9px;height:9px;background:linear-gradient(145deg,#6FA8FF,#3E7BE0);animation:cv-d 1.1s ease-in-out infinite}",
+   ".cv-dots span{margin-left:6px;font:600 13px 'DM Sans',sans-serif;color:#5B7194}",
+   "@keyframes cv-d{0%,60%,100%{opacity:.35;transform:translateY(0) scale(.85)}30%{opacity:1;transform:translateY(-5px) scale(1.15)}}",
+   ".cv-big{box-shadow:0 8px 22px rgba(18,168,95,.4),0 0 0 6px rgba(18,168,95,.12);animation:cv-idle 3s ease-in-out infinite}",
+   "@keyframes cv-idle{0%,100%{box-shadow:0 8px 22px rgba(18,168,95,.4),0 0 0 4px rgba(18,168,95,.10)}50%{box-shadow:0 8px 26px rgba(18,168,95,.5),0 0 0 12px rgba(18,168,95,.05)}}",
+   ".cv-big.rec{animation:none!important;box-shadow:0 8px 22px rgba(229,72,77,.45),0 0 0 calc(4px + var(--lv,0)*20px) rgba(240,88,92,.22);transition:box-shadow .09s linear,transform .18s,background .2s}",
+   ".cv-big.rec::before{content:'';position:absolute;inset:-5px;border-radius:50%;border:2px solid rgba(240,88,92,.6);animation:cv-rp 1.4s ease-out infinite;pointer-events:none}",
+   "@keyframes cv-rp{from{transform:scale(1);opacity:.9}to{transform:scale(1.55);opacity:0}}",
+   ".cv-eq{display:flex;align-items:center;justify-content:center;gap:5px;height:34px;margin:0 0 4px}.cv-eq[hidden]{display:none}",
+   ".cv-eq i{width:6px;height:6px;border-radius:3px;background:linear-gradient(180deg,#F0585C,#C93238);transition:height .09s linear,opacity .2s;opacity:.85}",
+   ".cv-eq.fake i{animation:cv-eqf 1s ease-in-out infinite}.cv-eq.fake i:nth-child(2n){animation-delay:.2s}.cv-eq.fake i:nth-child(3n){animation-delay:.4s}",
+   "@keyframes cv-eqf{0%,100%{height:6px}50%{height:22px}}",
+   "@media (prefers-reduced-motion:reduce){.cv-big,.cv-big.rec::before,.cv-dots i,.cv-eq.fake i{animation:none!important}}",
    ".cv-timer{position:absolute;right:12px;bottom:12px;z-index:5;display:flex;align-items:center;gap:6px;min-height:32px;padding:4px 12px;border-radius:99px;background:rgba(11,42,34,.6);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.25);color:#D6F5E4;font:700 13px 'DM Sans',sans-serif;font-variant-numeric:tabular-nums;cursor:pointer}",
    ".cv-timer svg{width:15px;height:15px}.cv-timer.low{background:rgba(196,70,44,.82);border-color:rgba(255,255,255,.45)}",
    ".cv-fin{position:absolute;left:0;right:0;bottom:0;z-index:45;display:flex;align-items:flex-end;justify-content:center;background:rgba(6,22,17,.55);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);animation:cv-fade .3s both}",
@@ -441,6 +455,7 @@
    + '<div class="cv-rings" aria-hidden="true"><i></i><i></i><i></i></div>'
    + '<div class="cv-wolf" aria-hidden="true"><img class="cv-w on" id="cv-wa" src="' + w + '" alt=""><img class="cv-w" id="cv-wb" src="' + w + '" alt="">' + (p.frames ? '<div class="cv-fr" id="cv-fr"><img class="on" data-f="closed" src="' + p.frames.closed + '" alt=""><img data-f="half" src="' + p.frames.half + '" alt=""><img data-f="open" src="' + p.frames.open + '" alt=""></div>' : p.jaw ? '<i class="cv-mouth" id="cv-mouth"></i><div class="cv-jaw" id="cv-jaw"><img src="' + w + '" alt=""></div>' : '') + '</div>'
    + (clipOk ? window.EvoClips.html(p.id) : '')
+   + '<div class="cv-load" id="cv-load" role="status"><span>Conectando con ' + esc(p.nombre) + '…</span><div class="cv-ld"><i></i><i></i><i></i></div></div>'
    + '<div class="cv-bar">'
    + '<button type="button" class="cv-btn" data-cv="salir" aria-label="Salir de la conversación">' + IC.back + '</button>'
    + '<div class="cv-who"><b>' + esc(p.nombre) + '</b><small id="cv-sub">' + (S.tema ? esc(S.tema.n) : "Habla de lo que quieras") + '</small></div>'
@@ -454,6 +469,7 @@
    + '<div class="cv-msgs" id="cv-msgs" aria-live="polite"></div>'
    + '<div class="cv-foot"><div>'
    + '<button type="button" class="cv-sug" id="cv-sug" data-cv="sug" hidden>' + IC.bulb + '<span id="cv-sugt"></span></button>'
+   + '<div class="cv-eq fake" id="cv-eq" hidden aria-hidden="true">' + new Array(12).join('<i></i>') + '<i></i></div>'
    + '<div class="cv-live" id="cv-live" aria-live="polite"></div>'
    + (micOk ? '<div class="cv-voice" id="cv-voice"><button type="button" class="cv-kb" data-cv="kb" aria-label="Escribir en vez de hablar">' + IC.kb + '</button><button type="button" class="cv-big" id="cv-mic" data-cv="mic" aria-label="Toca para hablar">' + IC.mic + '</button><button type="button" class="cv-lang' + (S.lang === "es" ? " es" : "") + '" id="cv-lang" data-cv="lang" aria-label="Idioma con el que hablas al micrófono">' + (S.lang === "es" ? "ES" : "EN") + '<small>' + (S.lang === "es" ? "español" : "inglés") + '</small></button></div>' : '')
    + '<p class="cv-lbl" id="cv-note">' + (micOk ? "Mantén presionado para hablar, o toca una vez" : "Tu navegador no permite hablar aquí. Escribe tu mensaje.") + '</p>'
@@ -486,6 +502,12 @@
   els.tt = document.getElementById("cv-tt"); els.timer = document.getElementById("cv-timer");
   els.in.addEventListener("input", function () { if (window.EvoClips) window.EvoClips.actividad(); });
   if (window.EvoClips && els.stage.classList.contains("has-clips")) window.EvoClips.activar(S.char, els.stage); else if (window.EvoClips) window.EvoClips.destruir();
+  if (els.mic && window.MutationObserver) { try { new MutationObserver(eqSync).observe(els.mic, { attributes: true, attributeFilter: ["class"] }); } catch (e) {} }
+  (function () {
+   var ld = document.getElementById("cv-load"); if (!ld) return;
+   var fin = function () { if (ld.__x) return; ld.__x = 1; ld.classList.add("off"); setTimeout(function () { try { ld.remove(); } catch (e) {} }, 700); };
+   if (window.EvoClips && els.stage.classList.contains("has-clips")) { window.EvoClips.cuando(function () { setTimeout(fin, 350); }); setTimeout(fin, 5000); } else setTimeout(fin, 500);
+  })();
   clearInterval(S.relojId); S.relojId = setInterval(relojTick, 1000); relojTick();
   els.form.addEventListener("submit", function (e) { e.preventDefault(); enviar(els.in.value); });
   S.msgs.forEach(function (m) { pintar(m); });
@@ -562,7 +584,7 @@
 
  function escribiendo(si) {
   var v = els.msgs && els.msgs.querySelector(".cv-dots"); if (v) v.remove();
-  if (si && els.msgs) { var d = document.createElement("div"); d.className = "cv-dots"; d.innerHTML = "<i></i><i></i><i></i>"; els.msgs.appendChild(d); els.msgs.scrollTop = els.msgs.scrollHeight; }
+  if (si && els.msgs) { var d = document.createElement("div"); d.className = "cv-dots"; d.innerHTML = "<i></i><i></i><i></i><span>" + esc(pj().nombre) + " está pensando…</span>"; els.msgs.appendChild(d); els.msgs.scrollTop = els.msgs.scrollHeight; }
  }
 
  /* ---------- labios sincronizados con la voz ---------- */
@@ -628,6 +650,24 @@
   ["ended", "pause", "error"].forEach(function (ev) { au.addEventListener(ev, lipStop, { once: true }); });
  };
 
+ // Puntitos que bailan con tu voz (nivel real del micrófono) y brillo del botón.
+ var EQ = { h: [], t: 0 };
+ function nivelVoz(r) {
+  var eq = document.getElementById("cv-eq"); if (!eq) return;
+  var now = Date.now(); if (now - EQ.t < 70) return; EQ.t = now;
+  var lv = Math.min(1, r * 9);
+  if (els.mic) els.mic.style.setProperty("--lv", lv.toFixed(2));
+  eq.classList.remove("fake");
+  var it = eq.children; EQ.h.push(lv); if (EQ.h.length > it.length) EQ.h.shift();
+  for (var k = 0; k < it.length; k++) { var v = EQ.h[EQ.h.length - it.length + k]; it[k].style.height = (6 + (v || 0) * 26) + "px"; }
+ }
+ function eqSync() {
+  var eq = document.getElementById("cv-eq"); if (!eq || !els.mic) return;
+  var on = els.mic.classList.contains("rec");
+  eq.hidden = !on;
+  if (on) { eq.classList.add("fake"); EQ.h = []; for (var k = 0; k < eq.children.length; k++) eq.children[k].style.height = ""; }
+  else els.mic.style.removeProperty("--lv");
+ }
  // El texto de Levo no se muestra hasta que su voz empieza; así el texto y la voz aparecen juntos.
  function retener() {
   var d = els.msgs && els.msgs.lastElementChild; if (!d || !d.classList.contains("bot")) return;
@@ -718,7 +758,7 @@ function recToggle() {
   }
   function pistaVoz() { try { var u = S.msgs.filter(function (m) { return m.r === "bot"; }).pop(); return ((S.sugerencia ? S.sugerencia + " " : "") + (S.tema && S.tema.n ? "Topic: " + S.tema.n + ". " : "") + (u ? u.t : "")).replace(/\s+/g, " ").slice(0, 220); } catch (e) { return ""; } }
   var ctl = window.EvoRec.start({
-   lang: S.lang === "es" ? "es" : "en", hint: pistaVoz(),
+   lang: S.lang === "es" ? "es" : "en", hint: pistaVoz(), onLevel: nivelVoz,
    onState: function (t) { if (S.recCtl === ctl && els.live) els.live.textContent = t; },
    onText: function (t) { if (S.recCtl !== ctl) return; S.recCtl = null; limpiar(); enviar(t); nota(""); },
    onError: function (m) { if (S.recCtl !== ctl) return; S.recCtl = null; limpiar(); var SR2 = window.SpeechRecognition || window.webkitSpeechRecognition; if (SR2 && /límite|no está disponible|tardó o falló/.test(String(m))) { S.sinWhisper = true; nota("Usando el micrófono del navegador… toca el micrófono otra vez."); return; } nota(m); }

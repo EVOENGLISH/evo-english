@@ -3257,7 +3257,7 @@ var EvoRec=(function(){
    ctl.stop=function(){if(stopped)return;stopped=true;try{if(rec.state!=="inactive")rec.stop()}catch(_){}};
    try{var AC=window.AudioContext||window.webkitAudioContext;ac=new AC();var src=ac.createMediaStreamSource(stream),an=ac.createAnalyser();an.fftSize=1024;src.connect(an);var buf=new Uint8Array(an.fftSize);
     tick=setInterval(function(){an.getByteTimeDomainData(buf);var s=0;for(var i=0;i<buf.length;i++){if(buf[i]!==128)alive=true;var v=(buf[i]-128)/128;s+=v*v}
-     var rms=Math.sqrt(s/buf.length),now=Date.now();
+     var rms=Math.sqrt(s/buf.length),now=Date.now();if(o.onLevel){try{o.onLevel(rms)}catch(_){}}
      if(!alive&&now-t0>1500){detect=false;clearInterval(tick);setTimeout(ctl.stop,12000);return} // sin medidor: tú terminas con otro toque (máx. 12 s más)
      if(rms>0.02){spoke=true;lastVoice=now}
      if(spoke&&now-lastVoice>1800)ctl.stop();

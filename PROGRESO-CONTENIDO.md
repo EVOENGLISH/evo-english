@@ -209,3 +209,10 @@
 
 ## Actualización 123 — Levo deja de mover la boca al terminar la voz
 - Levo seguía hablando ~1.9 s después de terminar la voz (380 ms de espera de voz + hasta 1 s esperando postura segura + 0.5 s de fundido). Ahora: 180 ms + hasta 250 ms + fundido 0.35 s (≈0.8 s en el peor caso). sw v175.
+
+## Actualización 124 — Interfaz de Levo: carga, posición, micrófono y puntitos
+- Pantalla de carga desenfocada sobre el video: "Conectando con LEVO…" con tres puntitos; se quita (fundido) cuando el reposo ya está reproduciéndose (máx. 5 s).
+- Levo baja ~40 px (1 cm): el video empieza 40 px más abajo con un fundido oscuro arriba, así las orejas cortadas por el borde del video se difuminan en vez de verse recortadas; el título y los botones quedan sobre esa franja.
+- El temporizador se queda (moderación del uso de las API).
+- Micrófono: botón con respiración suave en reposo; al grabar, anillo que pulsa, brillo que sigue el volumen real de la voz y fila de puntitos/barras que bailan con el nivel del micrófono (index.html: EvoRec.start ahora avisa onLevel). Sin medidor de nivel (reconocimiento del navegador) los puntitos bailan solos.
+- "Levo está pensando…" con puntitos mejorados. Respeta reducir animaciones. sw v176.
