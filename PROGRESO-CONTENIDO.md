@@ -201,3 +201,8 @@
 - Medido en la grabación del usuario: cada 5.0 s había un salto (cambio de imagen 7.0 contra un promedio de 0.7): el final del ciclo no coincidía con su inicio. Causa: al cerrar el bucle no había fundido entre el último y el primer cuadro (venían de clips distintos).
 - Ahora el cierre del bucle se funde 10 cuadros (0.33 s); todos los empalmes internos también. Medido: salto del cierre 1.85 (promedio 1.08), sin picos.
 - Se quitó el parpadeo sintético (se veía como ojos encimados). El reposo dura 4.2 s sin parpadeo; falta un video de reposo con parpadeos naturales (regenerar en CapCut). Archivos clip11-levo-*. sw v173.
+
+## Actualización 122 — Videos nuevos con foto en inicio y final (reposo y hablar de 4 s)
+- Los videos nuevos de CapCut (foto maestra en primer y último fotograma) sí cierran: la cabeza vuelve a su postura inicial (medido con ECC) y el fondo no se mueve.
+- Reposo 3.7 s y hablar 3.7 s en bucle hacia adelante, cierre fundido 10 cuadros. Salto del cierre medido: reposo 0.52 (promedio 0.42, máx 0.89), hablar 0.40. Sin parpadeo ni ojos modificados.
+- Se recortó marca de agua y esquinas, colores igualados. Salida de hablar a la postura de boca casi cerrada (espera máx. 1 s). Archivos clip12-levo-*. sw v174.
