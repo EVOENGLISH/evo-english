@@ -191,3 +191,8 @@
 
 ## Actualización 119 — Parpadeo simétrico (sin guiño)
 - El parpadeo anterior salía como guiño (un ojo cerrado y el otro a medias). Ahora el parpadeo usa un ojo cerrado real reflejado en el otro lado (simétrico), más corto (5 cuadros), con la máscara de ojos más ancha. Archivos clip9-levo-*. sw v171.
+
+## Actualización 120 — Ojos naturales (sin ojos pegados)
+- Los ojos que se pegaron encima (v10/v11) se veían montados y con miedo: el ojo quedaba desalineado con la cuenca. Se quitó ese método.
+- El reposo ahora se arma con los tramos de los videos de CapCut donde los ojos YA están abiertos de forma natural (pensando 3.6–5.1 s y escuchando 3.8–5.1 s), de ida y vuelta, 5 s, que empieza y termina en la postura base. Parpadeo simétrico corto (2 por ciclo).
+- Hablar: video original sin tocar los ojos. Pensando y escuchar ya no tienen clip propio: Levo sigue en reposo. Archivos clip10-levo-*. sw v172.
