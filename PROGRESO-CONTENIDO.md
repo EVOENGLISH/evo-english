@@ -147,3 +147,10 @@
 - clips.js v3: ya NO hay foto fija: debajo corre siempre el video de reposo; los gestos se encienden encima con fundido de 0.14 s y se apagan al terminar (0.32 s si se corta a la mitad). La foto solo se ve mientras carga el primer video o con "reducir movimiento"/ahorro de datos. Saludo usa el clip celebra; adiós usa animo; aburrido usa distraido; en reposo, cada 8–15 s hace "esperando" o "rasca".
 - Los clips viejos clip2-levo-* (otro diseño de Levo) ya no se usan. sw v162.
 - Pendiente: clips de Leva (mismo método: foto maestra, modo Fotograma clave, 10 prompts adaptados).
+
+## Actualización 112 — Arreglo de saltos en Levo (clips4)
+- Bug mío: los videos subían su capa (z-index) con cada clip y terminaban tapando el título y los botones. Ahora quedan fijos por debajo de la interfaz.
+- Los clips salían ~8 niveles más oscuros del lado izquierdo que el reposo y con los bordes estirados (por el ajuste de escala): al encenderse un gesto se veía un parpadeo de luz y los lados "saltaban". Ahora cada cuadro se iguala en color al reposo y los bordes/marca de agua se rellenan con el fondo del reposo.
+- El habla casi no movía la boca: se eligieron las ventanas donde más se mueve la boca respecto a la cabeza. Ahora hablar = entrada (del reposo a postura de hablar) + bucle ida y vuelta sin pasar por la foto; la segunda versión (hablando2) entra directo en bucle.
+- Se oculta el subtítulo "Habla de lo que quieras" cuando hay video (tapaba los ojos de Levo).
+- Archivos renombrados clip4-levo-* (los clip3 ya no se usan). sw v163.

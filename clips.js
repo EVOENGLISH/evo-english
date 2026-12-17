@@ -11,26 +11,26 @@
    - La foto (poster) solo se ve unos instantes mientras carga el primer
      video, o si el celular/alumno tiene "reducir movimiento" o ahorro de datos.
    - Para sumar a LEVA basta con agregar sus archivos en la raíz del sitio
-     (clip3-leva-*.mp4) y un bloque "leva" en CAT (abajo).
+     (clip4-leva-*.mp4) y un bloque "leva" en CAT (abajo).
    ========================================================================== */
 (function () {
  "use strict";
 
- var BASE = "";   // los clips van sueltos en la raíz del sitio: clip3-levo-reposo.mp4, etc.
+ var BASE = "";   // los clips van sueltos en la raíz del sitio: clip4-levo-reposo.mp4, etc.
  var CAT = {
   levo: {
-   poster: "clip3-levo-poster.jpg",
-   idle: "clip3-levo-reposo.mp4",
+   poster: "clip4-levo-poster.jpg",
+   idle: "clip4-levo-reposo.mp4",
    clips: {
-    saludo: "clip3-levo-celebra.mp4", escuchando: "clip3-levo-escuchando.mp4", pensando: "clip3-levo-pensando.mp4",
-    hablando: "clip3-levo-hablando.mp4", hablando2: "clip3-levo-hablando2.mp4", celebra: "clip3-levo-celebra.mp4",
-    animo: "clip3-levo-animo.mp4", aburrido: "clip3-levo-distraido.mp4", adios: "clip3-levo-animo.mp4",
-    esperando: "clip3-levo-esperando.mp4", rasca: "clip3-levo-rasca.mp4"
+    saludo: "clip4-levo-celebra.mp4", escuchando: "clip4-levo-escuchando.mp4", pensando: "clip4-levo-pensando.mp4",
+    hablando_in: "clip4-levo-hablando-in.mp4", hablando: "clip4-levo-hablando.mp4", hablando2: "clip4-levo-hablando2.mp4", celebra: "clip4-levo-celebra.mp4",
+    animo: "clip4-levo-animo.mp4", aburrido: "clip4-levo-distraido.mp4", adios: "clip4-levo-animo.mp4",
+    esperando: "clip4-levo-esperando.mp4", rasca: "clip4-levo-rasca.mp4"
    }
   }
-  // leva: { poster: "clip3-leva-poster.jpg", idle: "clip3-leva-reposo.mp4", clips: { ... } }
+  // leva: { poster: "clip4-leva-poster.jpg", idle: "clip4-leva-reposo.mp4", clips: { ... } }
  };
- var PRIORIDAD = ["hablando", "escuchando", "pensando", "celebra", "animo", "hablando2", "esperando", "aburrido", "rasca"];
+ var PRIORIDAD = ["hablando_in", "hablando", "escuchando", "pensando", "celebra", "animo", "hablando2", "esperando", "aburrido", "rasca"];
 
  var reducir = false;
  try { reducir = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); } catch (e) {}
@@ -63,6 +63,7 @@
    ".cv-stage.has-clips .cv-bg,.cv-stage.has-clips .cv-mist,.cv-stage.has-clips .cv-fx,.cv-stage.has-clips .cv-glow,.cv-stage.has-clips .cv-rings,.cv-stage.has-clips .cv-wolf{display:none}",
    ".cv-stage.has-clips::after{content:'';position:absolute;inset:auto 0 0 0;height:36%;background:linear-gradient(0deg,rgba(6,22,17,.6),rgba(6,22,17,0));pointer-events:none;z-index:6}",
    ".cv-stage.has-clips .cv-bar,.cv-stage.has-clips .cv-state,.cv-stage.has-clips .cv-timer,.cv-stage.has-clips .cv-prog{z-index:8}",
+   ".cv-stage.has-clips .cv-who{flex:0 0 auto}.cv-stage.has-clips .cv-who small{display:none}",
    ".cv-clip{position:absolute;inset:0;overflow:hidden}",
    ".cv-cp,.cv-cv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0;display:block}",
    ".cv-cv{opacity:0;transition:opacity .14s linear;background:transparent}",
@@ -130,7 +131,7 @@
   v.onplaying = function () {
    v.onplaying = null;
    if (tok !== self.tok) return;
-   self.z++; v.style.zIndex = self.z;
+   v.style.zIndex = 4; if (ant && ant !== v) ant.style.zIndex = 3;
    v.classList.remove("off"); void v.offsetWidth; v.classList.add("on");
    if (ant && ant !== v) setTimeout(function () { if (tok === self.tok) { ant.classList.remove("on"); ant.classList.add("off"); try { ant.pause(); } catch (e) {} } }, 200);
    self.cur = sig; self.nombre = nombre; self.loop = !!loop;
@@ -138,8 +139,8 @@
   v.onerror = function () { if (tok === self.tok) self.volverReposo(); };
   v.onended = function () {
    if (tok !== self.tok) return;
-   // mientras habla, encadena las dos versiones de "hablando" para que no se note el bucle
-   if (self.estado === "talk" && /^hablando/.test(nombre)) { self.hab ^= 1; self.reproducir(self.hab ? "hablando2" : "hablando", false); return; }
+   // al hablar: primero la entrada (del reposo a la postura de hablar) y luego el bucle de hablar
+   if (self.estado === "talk" && nombre === "hablando_in") { self.reproducir("hablando", true); return; }
    if (!self.loop) self.volverReposo();
   };
   var p; try { p = v.play(); } catch (e) {}
@@ -168,7 +169,7 @@
   this.estado = e; this.act = Date.now();
   if (e === "listen") this.reproducir("escuchando", true);
   else if (e === "think") this.reproducir("pensando", true);
-  else if (e === "talk") { this.hab = Math.random() < 0.5 ? 0 : 1; this.reproducir(this.hab ? "hablando2" : "hablando", false); }
+  else if (e === "talk") { if (Math.random() < 0.65) this.reproducir("hablando_in", false); else this.reproducir("hablando2", true); }
   else if (e === "happy") this.gesto("celebra");
   else { if (this.cur >= 0 && this.loop) this.desvanecer(); else if (this.cur >= 0 && /^hablando/.test(this.nombre)) this.desvanecer(); else this.programar(); }
  };
