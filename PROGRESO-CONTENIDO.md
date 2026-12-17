@@ -196,3 +196,8 @@
 - Los ojos que se pegaron encima (v10/v11) se veían montados y con miedo: el ojo quedaba desalineado con la cuenca. Se quitó ese método.
 - El reposo ahora se arma con los tramos de los videos de CapCut donde los ojos YA están abiertos de forma natural (pensando 3.6–5.1 s y escuchando 3.8–5.1 s), de ida y vuelta, 5 s, que empieza y termina en la postura base. Parpadeo simétrico corto (2 por ciclo).
 - Hablar: video original sin tocar los ojos. Pensando y escuchar ya no tienen clip propio: Levo sigue en reposo. Archivos clip10-levo-*. sw v172.
+
+## Actualización 121 — Bucle del reposo sin salto
+- Medido en la grabación del usuario: cada 5.0 s había un salto (cambio de imagen 7.0 contra un promedio de 0.7): el final del ciclo no coincidía con su inicio. Causa: al cerrar el bucle no había fundido entre el último y el primer cuadro (venían de clips distintos).
+- Ahora el cierre del bucle se funde 10 cuadros (0.33 s); todos los empalmes internos también. Medido: salto del cierre 1.85 (promedio 1.08), sin picos.
+- Se quitó el parpadeo sintético (se veía como ojos encimados). El reposo dura 4.2 s sin parpadeo; falta un video de reposo con parpadeos naturales (regenerar en CapCut). Archivos clip11-levo-*. sw v173.
