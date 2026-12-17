@@ -206,3 +206,6 @@
 - Los videos nuevos de CapCut (foto maestra en primer y último fotograma) sí cierran: la cabeza vuelve a su postura inicial (medido con ECC) y el fondo no se mueve.
 - Reposo 3.7 s y hablar 3.7 s en bucle hacia adelante, cierre fundido 10 cuadros. Salto del cierre medido: reposo 0.52 (promedio 0.42, máx 0.89), hablar 0.40. Sin parpadeo ni ojos modificados.
 - Se recortó marca de agua y esquinas, colores igualados. Salida de hablar a la postura de boca casi cerrada (espera máx. 1 s). Archivos clip12-levo-*. sw v174.
+
+## Actualización 123 — Levo deja de mover la boca al terminar la voz
+- Levo seguía hablando ~1.9 s después de terminar la voz (380 ms de espera de voz + hasta 1 s esperando postura segura + 0.5 s de fundido). Ahora: 180 ms + hasta 250 ms + fundido 0.35 s (≈0.8 s en el peor caso). sw v175.

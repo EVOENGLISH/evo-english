@@ -618,7 +618,7 @@
    if (jaw) jaw.style.setProperty("--d", "0"); if (mo) mo.style.setProperty("--d", "0");
    LIP.f = "closed"; if (fr) for (var k = 0; k < fr.children.length; k++) fr.children[k].classList.toggle("on", fr.children[k].getAttribute("data-f") === "closed");
    if (S.estado === "talk") pose("idle");
-  }, 380);
+  }, 180);
  }
  // playAudioUrl (index.html) avisa aquí cada vez que empieza un audio de voz.
  window.__evoLip = function (au) {

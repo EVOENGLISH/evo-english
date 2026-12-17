@@ -65,7 +65,7 @@
    /* encuadre "de pecho para arriba" (como Speak): se amplía un poco desde arriba; así se recortan los bordes y las manos de la mesa */
       ".cv-cv{opacity:0;transition:opacity .45s ease-in-out;background:transparent}",
    ".cv-cv.on{opacity:1}.cv-cv.off{transition:none;opacity:0}",
-   ".cv-cv.slow{transition:opacity .5s ease-in-out}",
+   ".cv-cv.slow{transition:opacity .35s ease-in-out}",
    /* aro de color según lo que hace el guía */
    ".cv-ring{position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:7;box-shadow:inset 0 0 0 0 rgba(52,211,153,0);transition:box-shadow .35s}",
    ".cv-stage[data-estado=listen] .cv-ring{box-shadow:inset 0 0 0 3px rgba(125,205,255,.9),inset 0 0 36px rgba(90,170,255,.35);animation:cvc-pl 1.3s ease-in-out infinite}",
@@ -152,7 +152,7 @@
   if (this.cur >= 0) {
    var v = this.v[this.cur];
    v.onended = null; v.loop = false;
-   if (suave) { v.classList.add("slow"); v.classList.remove("on"); setTimeout(function () { try { v.pause(); } catch (e) {} v.classList.remove("slow"); v.classList.add("off"); }, 360); }
+   if (suave) { v.classList.add("slow"); v.classList.remove("on"); setTimeout(function () { try { v.pause(); } catch (e) {} v.classList.remove("slow"); v.classList.add("off"); }, 400); }
    else { v.classList.remove("on"); v.classList.add("off"); setTimeout(function () { try { v.pause(); } catch (e) {} }, 180); }
   }
   this.cur = -1; this.nombre = ""; this.loop = false; this.tok++;
@@ -190,7 +190,7 @@
   var self = this;
   // si está hablando, el cambio es inmediato; si está en otro gesto, espera el momento seguro
   if (e === "idle" && this.cur >= 0 && !this.loop && !/^hablando/.test(this.nombre)) { /* un gesto en curso termina solo, sin acelerarlo */ }
-  else if (this.cur >= 0 && /^hablando/.test(this.nombre) && e !== "talk") this.cuandoSeguro(function () { self.aplicar(self.estado); }, 1000, 1);   // terminó de hablar: espera (sin acelerar) a la postura de reposo
+  else if (this.cur >= 0 && /^hablando/.test(this.nombre) && e !== "talk") this.cuandoSeguro(function () { self.aplicar(self.estado); }, 250, 1);   // terminó de hablar: espera (sin acelerar) a la postura de reposo
   else if (this.cur >= 0 && !/^hablando/.test(this.nombre)) this.cuandoSeguro(function () { self.aplicar(self.estado); }, 1800, 2);
   else this.aplicar(e);
  };
