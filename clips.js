@@ -10,23 +10,23 @@
    - Mientras no hay clip, la foto "respira" (movimiento suave).
    - Sin clips, sin conexión o con "reducir movimiento" activado, solo se
      ve la foto fija: la pantalla nunca se rompe.
-   - Para sumar a LEVA basta con agregar sus archivos en la raíz del sitio (clip-leva-saludo.mp4, etc.) y
+   - Para sumar a LEVA basta con agregar sus archivos en la raíz del sitio (clip2-leva-saludo.mp4, etc.) y
      un bloque "leva" en CAT (abajo).
    ========================================================================== */
 (function () {
  "use strict";
 
- var BASE = "";   // los clips van sueltos en la raíz del sitio: clip-levo-saludo.mp4, etc.
+ var BASE = "";   // los clips van sueltos en la raíz del sitio: clip2-levo-saludo.mp4, etc.
  var CAT = {
   levo: {
-   poster: "clip-levo-poster.jpg",
+   poster: "clip2-levo-poster.jpg",
    clips: {
-    saludo: "clip-levo-saludo.mp4", escuchando: "clip-levo-escuchando.mp4", pensando: "clip-levo-pensando.mp4",
-    hablando: "clip-levo-hablando.mp4", celebra: "clip-levo-celebra.mp4", animo: "clip-levo-animo.mp4",
-    aburrido: "clip-levo-aburrido.mp4", adios: "clip-levo-adios.mp4"
+    saludo: "clip2-levo-saludo.mp4", escuchando: "clip2-levo-escuchando.mp4", pensando: "clip2-levo-pensando.mp4",
+    hablando: "clip2-levo-hablando.mp4", celebra: "clip2-levo-celebra.mp4", animo: "clip2-levo-animo.mp4",
+    aburrido: "clip2-levo-aburrido.mp4", adios: "clip2-levo-adios.mp4"
    }
   }
-  // leva: { poster: "clip-leva-poster.jpg", clips: { saludo: "clip-leva-saludo.mp4", ... } }
+  // leva: { poster: "clip2-leva-poster.jpg", clips: { saludo: "clip2-leva-saludo.mp4", ... } }
  };
  var PRIORIDAD = ["saludo", "escuchando", "pensando", "hablando", "celebra", "animo", "aburrido", "adios"];
 
@@ -64,7 +64,7 @@
    ".cv-clip{position:absolute;inset:0;overflow:hidden;transform-origin:50% 62%;animation:cvc-br 5.6s ease-in-out infinite}",
    "@keyframes cvc-br{0%,100%{transform:scale(1)}50%{transform:scale(1.012)}}",
    ".cv-cp,.cv-cv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0;display:block}",
-   ".cv-cv{opacity:0;transition:opacity .42s ease;background:transparent}",
+   ".cv-cv{opacity:0;transition:opacity .2s ease;background:transparent}",
    ".cv-cv.on{opacity:1}.cv-cv.off{transition:none;opacity:0}",
    /* aro de color según lo que hace el guía */
    ".cv-ring{position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:4;box-shadow:inset 0 0 0 0 rgba(52,211,153,0);transition:box-shadow .35s}",
@@ -91,7 +91,7 @@
   this.id = id; this.c = CAT[id]; this.root = root;
   this.v = [root.querySelector("#cv-v0"), root.querySelector("#cv-v1")];
   this.cur = -1; this.nombre = ""; this.loop = false; this.tok = 0; this.z = 1; this.estado = "idle";
-  this.tIdle = 0; this.raf = 0; this.vivo = true; this.act = Date.now(); this.ultAburrido = 0; this.lanzado = false;
+  this.tIdle = 0; this.vivo = true; this.act = Date.now(); this.ultAburrido = 0; this.lanzado = false;
   this.activo = !reducir && !ahorro();
   var self = this;
   this.onVis = function () { if (document.hidden) { self.pausar(); } else { self.reanudar(); } };
@@ -100,54 +100,51 @@
  }
  Ctl.prototype.url = function (n) { var u = BASE + this.c.clips[n]; return blobs[u] || u; };
 
- Ctl.prototype.tick = function () {
-  var self = this; this.raf = 0;
-  if (!this.vivo || this.cur < 0) return;
-  var v = this.v[this.cur], d = v.duration, t = v.currentTime;
-  if (d && isFinite(d)) {
-   var resta = d - t;
-   if (this.loop && resta < 0.5 && !this.encadenado) { this.encadenado = true; this.reproducir(this.nombre, true, true); return; }
-   if (!this.loop && resta < 0.6 && !this.saliendo) { this.saliendo = true; this.salir(); return; }
-  }
-  this.raf = requestAnimationFrame(function () { self.tick(); });
- };
-
- // Reproduce un clip encima del anterior y se funde. "enlace" = repetir el mismo clip sin pausa.
- Ctl.prototype.reproducir = function (nombre, loop, enlace) {
+ // Reproduce un clip. Todos los clips empiezan y terminan EXACTAMENTE en la foto (clip2-levo-poster.jpg),
+ // así que al entrar y al salir el cambio es invisible. Si hay que interrumpir otro clip a la mitad,
+ // el nuevo entra con un fundido corto encima.
+ Ctl.prototype.reproducir = function (nombre, loop) {
   if (!this.vivo || !this.activo || !this.c.clips[nombre]) return false;
   var self = this, sig = this.cur === 0 ? 1 : 0, v = this.v[sig], ant = this.cur >= 0 ? this.v[this.cur] : null, tok = ++this.tok;
   clearTimeout(this.tIdle);
-  this.encadenado = false; this.saliendo = false;
   v.classList.remove("on"); v.classList.add("off");
-  v.onplaying = null; v.onerror = null;
-  try { v.muted = true; v.src = this.url(nombre); v.currentTime = 0; } catch (e) {}
+  v.onplaying = null; v.onerror = null; v.onended = null;
+  try { v.muted = true; v.loop = !!loop; v.src = this.url(nombre); v.currentTime = 0; } catch (e) {}
   v.onplaying = function () {
    v.onplaying = null;
    if (tok !== self.tok) return;
    self.z++; v.style.zIndex = self.z;
    v.classList.remove("off"); void v.offsetWidth; v.classList.add("on");
-   setTimeout(function () { if (ant && tok === self.tok && ant !== v) { ant.classList.remove("on"); ant.classList.add("off"); try { ant.pause(); } catch (e) {} } }, 460);
+   if (ant && ant !== v) setTimeout(function () { if (tok === self.tok) { ant.classList.remove("on"); ant.classList.add("off"); try { ant.pause(); } catch (e) {} } }, 260);
    self.cur = sig; self.nombre = nombre; self.loop = !!loop;
-   if (!self.raf) self.raf = requestAnimationFrame(function () { self.tick(); });
   };
   v.onerror = function () { if (tok === self.tok) self.volverFoto(); };
-  v.onended = function () { if (tok === self.tok && !self.loop) self.salir(); };
+  v.onended = function () { if (tok === self.tok && !self.loop) self.volverFoto(); };
   var p; try { p = v.play(); } catch (e) {}
   if (p && p.catch) p.catch(function () { if (tok === self.tok) self.volverFoto(); });
   return true;
  };
 
- // Funde el video de vuelta a la foto.
- Ctl.prototype.salir = function () {
-  var self = this;
-  if (this.cur >= 0) { var v = this.v[this.cur]; v.classList.remove("off"); v.classList.remove("on"); var ya = v; setTimeout(function () { if (self.cur >= 0 && self.v[self.cur] === ya && !ya.classList.contains("on")) { try { ya.pause(); } catch (e) {} } }, 700); }
+ // Vuelve a la foto. Como el último cuadro del clip ES la foto, el cambio es instantáneo y no se nota.
+ Ctl.prototype.volverFoto = function () {
+  if (this.cur >= 0) { var v = this.v[this.cur]; v.classList.remove("on"); v.classList.add("off"); try { v.pause(); } catch (e) {} }
   this.cur = -1; this.nombre = ""; this.loop = false; this.tok++;
   if (this.estado === "happy") this.estado = "idle";
   this.programar();
  };
- Ctl.prototype.volverFoto = function () { this.salir(); };
+ // Si hay que cortar un clip a la mitad (por ejemplo cuando termina de hablar), se funde suave a la foto.
+ Ctl.prototype.desvanecer = function () {
+  if (this.cur < 0) { this.programar(); return; }
+  var v = this.v[this.cur], self = this, tok = ++this.tok;
+  v.onended = null; v.loop = false;
+  v.classList.remove("off"); v.classList.remove("on");
+  this.cur = -1; this.nombre = ""; this.loop = false;
+  setTimeout(function () { try { v.pause(); } catch (e) {} v.classList.add("off"); }, 320);
+  this.programar();
+ };
+ Ctl.prototype.salir = Ctl.prototype.volverFoto;
 
- /* Estado de la plática: idle | listen | think | talk | happy */
+/* Estado de la plática: idle | listen | think | talk | happy */
  Ctl.prototype.setEstado = function (e) {
   if (e === this.estado && e !== "happy") return;
   this.estado = e; this.act = Date.now();
@@ -155,7 +152,7 @@
   else if (e === "think") this.reproducir("pensando", true);
   else if (e === "talk") this.reproducir("hablando", true);
   else if (e === "happy") this.gesto("celebra");
-  else { if (this.cur >= 0 && this.loop) this.salir(); else this.programar(); }
+  else { if (this.cur >= 0 && this.loop) this.desvanecer(); else this.programar(); }
  };
  // Un gesto de una sola vez (saludo, celebra, animo, adios, aburrido).
  Ctl.prototype.gesto = function (n) {
@@ -180,7 +177,7 @@
  Ctl.prototype.pausar = function () { clearTimeout(this.tIdle); try { if (this.cur >= 0) this.v[this.cur].pause(); } catch (e) {} };
  Ctl.prototype.reanudar = function () { try { if (this.cur >= 0) { var p = this.v[this.cur].play(); if (p && p.catch) p.catch(function () {}); } else this.programar(); } catch (e) {} };
  Ctl.prototype.destruir = function () {
-  this.vivo = false; clearTimeout(this.tIdle); if (this.raf) cancelAnimationFrame(this.raf);
+  this.vivo = false; clearTimeout(this.tIdle);
   document.removeEventListener("visibilitychange", this.onVis);
   this.v.forEach(function (v) { try { v.pause(); v.removeAttribute("src"); v.load(); } catch (e) {} });
  };

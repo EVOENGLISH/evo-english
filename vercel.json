@@ -7,7 +7,7 @@
   ],
   "headers": [
     {
-      "source": "/clip-(.*)",
+      "source": "/clip(.*)",
       "headers": [
         {
           "key": "Cache-Control",
