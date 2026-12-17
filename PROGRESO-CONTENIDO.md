@@ -181,3 +181,10 @@
 - Cambios entre clips solo en momentos en que la cabeza está en la postura de reposo (lista medida por clip); fundidos de 0.45 s. El reposo se reinicia en la postura base mientras corre un gesto, así al volver coincide.
 - El texto de Levo ya no aparece al recibirse: se muestra cuando su voz empieza (o a los 9 s si la voz falla). El primer mensaje de bienvenida sigue visible desde el inicio.
 - Ya no hay saludo en video, ni celebra/ánimo/rasca (se quedaron en la foto anterior; hacen falta clips nuevos con el fondo blanco). sw v169.
+
+## Actualización 118 — Ojos siempre abiertos, sin video de escuchar, regreso exacto al reposo
+- El reposo original tenía partes con los ojos entrecerrados ("aburrido"). Se reemplazaron los ojos de TODOS los clips por los ojos abiertos de la foto base (seguidos con la cabeza) y se agregaron parpadeos cortos. Así ningún clip tiene una expresión distinta y no se nota el cambio.
+- El reposo usa solo los primeros 3.5 s (antes de que la cabeza se acerque a la cámara), de ida y vuelta.
+- Se quitó el clip de escuchar: al escuchar Levo se queda en reposo respirando.
+- Bug corregido: el reposo seguía corriendo escondido mientras Levo hablaba y al volver caía en cualquier punto (a veces en la parte aburrida). Ahora se pausa en la postura base y se reanuda desde ahí al terminar de hablar.
+- Archivos nuevos clip8-levo-*. sw v170.
