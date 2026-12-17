@@ -123,3 +123,14 @@
 ## Actualización 107 — Modo oscuro: letras y logo
 - guias.js: los estilos del chip "Tu guía" se cargan desde el inicio (antes el lobo salía gigante en Habla si no se había abierto el selector de guía).
 - tema.js: en modo oscuro, tarjetas/tutores/temas de Habla con fondo oscuro y letras claras; logo de la barra lateral con placa clara; burbuja del login legible. sw v158.
+
+## Actualización 108 — Bocinita rápida
+- say(t, r, rapido): en las bocinitas de lecciones y aventuras, si la voz buena no llega en ~2.5 s se habla de inmediato con la del aparato; la buena sigue preparándose y queda guardada para la próxima vez. sw v159.
+
+## Actualización 109 — Levo en video y nueva pantalla de plática
+- clips.js (nuevo): reproductor de clips (EvoClips). Elige el video corto de Levo según el estado de la plática: saludo (al entrar), escuchando (mientras el alumno habla), pensando (mientras responde), hablando (mientras suena su voz), celebra / ánimo (según si hubo error o avance), aburrido (si el alumno tarda ~26 s) y adiós/celebra (al terminar). En reposo, la foto "respira" y de vez en cuando hace un gesto. Todos los clips arrancan en la misma foto (clip-levo-poster.jpg) y se funden de vuelta a ella sin saltos. Con "reducir movimiento", ahorro de datos o si un clip falla, queda solo la foto: nunca se rompe.
+- Clips (sueltos en la raíz): clip-levo-saludo/escuchando/pensando/hablando/celebra/animo/aburrido/adios.mp4 + clip-levo-poster.jpg (sin audio, sin marca de agua, ~0.45 MB c/u). Para sumar a Leva: subir clip-leva-*.mp4 y su poster, y agregar el bloque "leva" en CAT de clips.js.
+- conversar.js: tarjeta del personaje con video (16:9) + reloj de sesión de 5:00 (se puede terminar antes tocándolo); aro de color según estado (escucha azul, piensa ámbar, habla verde); burbujas con rebote; la burbuja que se está diciendo se ilumina; micrófono con "mantén presionado para hablar" (suelta = enviar, desliza ← = cancelar, desliza ↑ = dejar grabando; el toque corto sigue igual); pantalla de resumen al terminar (mensajes, palabras, racha o minutos, 1–3 estrellas guardadas en el aparato, "Seguir 5 minutos más").
+- index.html: EvoRec.start devuelve también cancel() (cancelar sin gastar voz); se carga clips.js.
+- vercel.json: los clips se guardan 3 días en el navegador. sw v160.
+- Leva sigue con su animación anterior hasta que lleguen sus clips (ya tiene reloj, burbujas, micrófono de mantener y resumen).

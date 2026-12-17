@@ -4679,7 +4679,7 @@ var AventuraEngine = (function () {
   if (nombre === "av-abrir") { showAvPanel(el.dataset.mid); return; }
   if (!estado) return;
   var p = pasoActual();
-  if (nombre === "av-say") { say(el.dataset.s); return; }
+  if (nombre === "av-say") { say(el.dataset.s, undefined, true); return; }
   if (nombre === "av-opt") { if (!estado.resuelto) { estado.sel = +el.dataset.i; redraw(); } return; }
   if (nombre === "av-w") { if (!estado.resuelto) { estado.piezas.push(+el.dataset.i); redraw(); } return; }
   if (nombre === "av-unw") { if (!estado.resuelto) { estado.piezas.splice(+el.dataset.i, 1); redraw(); } return; }

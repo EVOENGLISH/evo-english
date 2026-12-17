@@ -2683,6 +2683,7 @@ function unitView(lv,n){var us=UNITS[lv]||UNITS.A1,u=us[n-1];if(!u)return unitsV
 <script src="levo-chat.js"></script>
 <script src="victoria.js"></script>
 <script src="guiadas.js"></script>
+<script src="clips.js"></script>
 <script src="conversar.js"></script>
 <script src="legal.js"></script>
 <script src="telemetria.js"></script><script src="iconos.js"></script><script src="videos-evo.js"></script><script src="certificado.js"></script><script src="mundial.js"></script><script src="batalla.js"></script>
@@ -3014,7 +3015,7 @@ if(window.speechSynthesis){refreshVoices();speechSynthesis.onvoiceschanged=refre
 function speakBrowser(text,rate){if(!window.speechSynthesis)return;try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(text);u.lang="en-US";u.rate=rate||TTS_RATE;u.pitch=1.04;if(BEST_VOICE)u.voice=BEST_VOICE;speechSynthesis.speak(u)}catch(_){}}
 function partirVoz(text){var partes=(text.match(/[^.!?]+[.!?]*\s*/g)||[text]).map(function(x){return x.trim()}).filter(Boolean).reduce(function(a,sn){var l=a.length?a[a.length-1]:null;if(l&&a.length>1&&l.length<60&&(l+" "+sn).length<=280)a[a.length-1]=l+" "+sn;else if(sn.length>280){for(var k=0;k<sn.length;k+=280)a.push(sn.slice(k,k+280))}else a.push(sn);return a},[]);
   if(!partes.length)partes=[text];return partes}
-async function say(t,r){var text=T(t).replace(/[“”]/g,""),rate=r||TTS_RATE;
+async function say(t,r,rapido){var text=T(t).replace(/[“”]/g,""),rate=r||TTS_RATE;
  try{if(window.__sayAu){window.__sayAu.pause();window.__sayAu=null}}catch(_){}
  if(ttsProvider()!="browser"){
   var partes=partirVoz(text);
@@ -3022,7 +3023,10 @@ async function say(t,r){var text=T(t).replace(/[“”]/g,""),rate=r||TTS_RATE;
   var pend=partes.map(function(p){return fetchTTSAudio(p)}); // se piden todas a la vez; suena la primera en cuanto llega
   for(var i=0;i<partes.length;i++){
    if(tok!==window.__sayTok)return;
-   var url=await pend[i];
+   var url;
+   // Modo rápido (bocinitas de lecciones): si la voz buena tarda más de ~2.5 s, habla ya la del
+   // aparato para no hacer esperar; la buena sigue preparándose y queda guardada para la próxima.
+   if(rapido&&i===0){var lt={};url=await Promise.race([pend[0],new Promise(function(rs){setTimeout(function(){rs(lt)},2500)})]);if(url===lt){speakBrowser(text,rate);return}}else{url=await pend[i]}
    if(tok!==window.__sayTok)return;
    if(!url){if(!ok)break;return}
    ok=true;await playAudioUrl(url,rate)}
@@ -3230,14 +3234,14 @@ var EvoRec=(function(){
  function usar(){return ok()&&(isIOS||!hasSR)}
  function mimePick(){var c=["audio/mp4","audio/webm;codecs=opus","audio/webm","audio/ogg;codecs=opus"];for(var i=0;i<c.length;i++){try{if(MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(c[i]))return c[i]}catch(_){}}return""}
  var NOHEAR="No te escuché. Acércate al micrófono, habla un poco más fuerte y vuelve a intentar.";
- function start(o){var ctl={stop:function(){}},stopped=false;
+ function start(o){var cancelled=false,ctl={stop:function(){},cancel:function(){cancelled=true;ctl.stop()}},stopped=false;
   navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}}).then(function(stream){
    var mime=mimePick(),rec;
    try{rec=mime?new MediaRecorder(stream,{mimeType:mime}):new MediaRecorder(stream)}catch(e){stream.getTracks().forEach(function(t){t.stop()});o.onError("No pude abrir el micrófono.");return}
    var chunks=[],spoke=false,lastVoice=0,t0=Date.now(),ac=null,tick=null,alive=false,detect=true;
    rec.ondataavailable=function(e){if(e.data&&e.data.size)chunks.push(e.data)};
    function fin(){clearInterval(tick);try{ac&&ac.close()}catch(_){};stream.getTracks().forEach(function(t){t.stop()})}
-   rec.onstop=function(){fin();
+   rec.onstop=function(){fin();if(cancelled)return;
     if((detect&&!spoke)||!chunks.length){o.onError(NOHEAR);return}
     var blob=new Blob(chunks,{type:rec.mimeType||mime||"audio/mp4"});
     if(blob.size<1500){o.onError(NOHEAR);return}
@@ -4465,7 +4469,7 @@ document.addEventListener("click",function(e){
  if(x.classList.contains("go"))wolfReact();
  if(x.dataset.say){var qtEl=document.querySelector(".qt");if(qtEl)say(qtEl.textContent)}
  var a=x.dataset.a;
- if(a=="say")say(x.dataset.s,parseFloat(x.dataset.r)||TTS_RATE);
+ if(a=="say")say(x.dataset.s,parseFloat(x.dataset.r)||TTS_RATE,true);
  else if(a=="all"&&RUN)sayAll(cs().lines.map(function(l){return l[1]}));
  else if(a=="back")goBack();
  else if(a=="miccancel")closeMicModal();

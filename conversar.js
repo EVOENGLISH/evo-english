@@ -242,7 +242,34 @@
    ".cv-live{margin:0 0 8px;padding:10px 14px;border-radius:16px;background:#E8F7EF;border:1px solid #BFE8D2;color:#0B3B2B;font:600 16px/1.35 'DM Sans',sans-serif;max-height:96px;overflow:auto}",
    ".cv-live:empty{display:none}",
    "@media (prefers-reduced-motion:reduce){.cv-big.rec{animation:none!important}}",
-   "@media (prefers-reduced-motion:reduce){.cv-bg,.cv-glow,.cv-wolf,.cv-rings i,.f,.lf,.cv-dots i,.cv-mic.rec{animation:none!important}.f{opacity:.7}}"
+   "@media (prefers-reduced-motion:reduce){.cv-bg,.cv-glow,.cv-wolf,.cv-rings i,.f,.lf,.cv-dots i,.cv-mic.rec{animation:none!important}.f{opacity:.7}}",
+   /* ---- más jugo: burbujas con rebote, mensaje que se está diciendo, micrófono de mantener, reloj y resumen ---- */
+   ".cv-m{animation:cv-pop .42s cubic-bezier(.2,1.5,.4,1) both;transform-origin:0 100%}.cv-m.me{transform-origin:100% 100%;background:linear-gradient(135deg,#1F7BFF,#0057E6);box-shadow:0 6px 16px rgba(0,87,230,.22)}",
+   ".cv-m.bot{box-shadow:0 4px 14px rgba(11,34,71,.07)}",
+   "@keyframes cv-pop{from{opacity:0;transform:translateY(12px) scale(.92)}to{opacity:1;transform:none}}",
+   ".cv-m.bot.hab{border-color:#34D399;box-shadow:0 0 0 2px rgba(52,211,153,.7),0 8px 22px rgba(18,168,95,.22)}",
+   ".cv-m.bot.hab .cv-ab:first-child{background:#12A85F;color:#fff;animation:cv-bt .9s ease-in-out infinite}",
+   "@keyframes cv-bt{50%{transform:scale(1.14)}}",
+   ".cv-ab{transition:transform .15s,background .2s}.cv-ab:active{transform:scale(.9)}",
+   ".cv-big{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;transition:transform .18s,background .2s}",
+   ".cv-big.hold{transform:scale(1.14)}.cv-big.cancel{background:linear-gradient(145deg,#8A97AE,#5F6D85)!important;animation:none!important}.cv-big.lock{background:linear-gradient(145deg,#6D5BF0,#4B38C9)!important}",
+   ".cv-timer{position:absolute;right:12px;bottom:12px;z-index:5;display:flex;align-items:center;gap:6px;min-height:32px;padding:4px 12px;border-radius:99px;background:rgba(11,42,34,.6);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.25);color:#D6F5E4;font:700 13px 'DM Sans',sans-serif;font-variant-numeric:tabular-nums;cursor:pointer}",
+   ".cv-timer svg{width:15px;height:15px}.cv-timer.low{background:rgba(196,70,44,.82);border-color:rgba(255,255,255,.45)}",
+   ".cv-fin{position:absolute;left:0;right:0;bottom:0;z-index:45;display:flex;align-items:flex-end;justify-content:center;background:rgba(6,22,17,.55);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);animation:cv-fade .3s both}",
+   "@keyframes cv-fade{from{opacity:0}to{opacity:1}}",
+   ".cv-fin-card{width:min(100%,520px);margin:0 auto;box-sizing:border-box;padding:20px 18px calc(18px + env(safe-area-inset-bottom,0px));border-radius:26px 26px 0 0;background:linear-gradient(180deg,#123A2E,#0B2A22);color:#EAFBF2;box-shadow:0 -12px 40px rgba(0,0,0,.35);animation:cv-up .45s cubic-bezier(.2,1.2,.4,1) both;text-align:center}",
+   "@keyframes cv-up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}",
+   ".cv-fin-card h2{margin:0;font:700 24px 'Space Grotesk',Arial,sans-serif}.cv-fin-card small{display:block;margin:4px 0 14px;color:#A9D9C3;font-size:14px}",
+   ".cv-fin-s{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}",
+   ".cv-fin-s div{padding:10px 4px;border-radius:16px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12)}",
+   ".cv-fin-s b{display:flex;align-items:center;justify-content:center;gap:4px;font:700 22px 'Space Grotesk',sans-serif}.cv-fin-s b img{width:22px;height:22px}.cv-fin-s span{display:block;font-size:12px;color:#A9D9C3}",
+   ".cv-fin-q{margin:0 0 6px;font-weight:700}",
+   ".cv-fin-st{display:flex;justify-content:center;gap:6px;margin-bottom:16px}",
+   ".cv-star{width:52px;height:52px;border:0;background:none;cursor:pointer;font-size:38px;line-height:1;color:#4C6B5E;transition:transform .15s,color .15s}",
+   ".cv-star.on{color:#FFC93C;text-shadow:0 0 14px rgba(255,201,60,.6);transform:scale(1.1)}",
+   ".cv-fin-b{display:block;width:100%;min-height:50px;margin-top:8px;border-radius:16px;border:1px solid rgba(255,255,255,.25);background:transparent;color:#EAFBF2;font:700 16px 'DM Sans',sans-serif;cursor:pointer}",
+   ".cv-fin-b.main{background:linear-gradient(145deg,#12A85F,#0B7A5A);border-color:transparent;box-shadow:0 8px 20px rgba(18,168,95,.35)}",
+   "@media (prefers-reduced-motion:reduce){.cv-m,.cv-m.bot.hab .cv-ab:first-child,.cv-fin,.cv-fin-card{animation:none!important}.cv-big,.cv-ab{transition:none}}"
   ].join("\n");
   var st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
  }
@@ -401,23 +428,26 @@
   var micOk = !!(window.SpeechRecognition || window.webkitSpeechRecognition || (window.EvoRec && window.EvoRec.ok()));
   setTimeout(montar, 0);
   var w = p.poses ? p.poses.idle : "";
+  var clipOk = !!(window.EvoClips && window.EvoClips.tiene(p.id));
   var lucis = "";
   for (var i = 1; i <= 7; i++) lucis += '<i class="f f' + i + '"></i>';
   var hojas = "";
   for (var j = 1; j <= 4; j++) hojas += '<i class="lf lf' + j + '"></i>';
   return '<div class="cv-chat" id="cv-chat" role="main">'
-   + '<div class="cv-stage" id="cv-stage" data-estado="idle">'
+   + '<div class="cv-stage' + (clipOk ? ' has-clips' : '') + '" id="cv-stage" data-estado="idle">'
    + '<div class="cv-bg"></div><div class="cv-mist"></div>'
    + '<div class="cv-fx" aria-hidden="true">' + lucis + hojas + '</div>'
    + '<div class="cv-glow" aria-hidden="true"></div>'
    + '<div class="cv-rings" aria-hidden="true"><i></i><i></i><i></i></div>'
    + '<div class="cv-wolf" aria-hidden="true"><img class="cv-w on" id="cv-wa" src="' + w + '" alt=""><img class="cv-w" id="cv-wb" src="' + w + '" alt="">' + (p.frames ? '<div class="cv-fr" id="cv-fr"><img class="on" data-f="closed" src="' + p.frames.closed + '" alt=""><img data-f="half" src="' + p.frames.half + '" alt=""><img data-f="open" src="' + p.frames.open + '" alt=""></div>' : p.jaw ? '<i class="cv-mouth" id="cv-mouth"></i><div class="cv-jaw" id="cv-jaw"><img src="' + w + '" alt=""></div>' : '') + '</div>'
+   + (clipOk ? window.EvoClips.html(p.id) : '')
    + '<div class="cv-bar">'
    + '<button type="button" class="cv-btn" data-cv="salir" aria-label="Salir de la conversación">' + IC.back + '</button>'
    + '<div class="cv-who"><b>' + esc(p.nombre) + '</b><small id="cv-sub">' + (S.tema ? esc(S.tema.n) : "Habla de lo que quieras") + '</small></div>'
    + '<button type="button" class="cv-btn' + (S.hablar ? " on" : "") + '" data-cv="voz" aria-pressed="' + S.hablar + '" aria-label="Voz de ' + esc(p.nombre) + '">' + IC.sound + '</button>'
    + '<button type="button" class="cv-btn" data-cv="nueva" aria-label="Nueva conversación">' + IC.refresh + '</button></div>'
    + '<div class="cv-state" id="cv-state" aria-live="polite">En línea</div>'
+   + '<button type="button" class="cv-timer" id="cv-timer" data-cv="fin" aria-label="Terminar la sesión y ver el resumen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg><span id="cv-tt">5:00</span></button>'
    + (S.tema && S.tema.guiada ? '<div class="cv-prog" id="cv-prog" aria-live="polite"></div>' : '')
    + '<div class="cv-cap" id="cv-cap" hidden></div>'
    + '</div>'
@@ -426,7 +456,7 @@
    + '<button type="button" class="cv-sug" id="cv-sug" data-cv="sug" hidden>' + IC.bulb + '<span id="cv-sugt"></span></button>'
    + '<div class="cv-live" id="cv-live" aria-live="polite"></div>'
    + (micOk ? '<div class="cv-voice" id="cv-voice"><button type="button" class="cv-kb" data-cv="kb" aria-label="Escribir en vez de hablar">' + IC.kb + '</button><button type="button" class="cv-big" id="cv-mic" data-cv="mic" aria-label="Toca para hablar">' + IC.mic + '</button><button type="button" class="cv-lang' + (S.lang === "es" ? " es" : "") + '" id="cv-lang" data-cv="lang" aria-label="Idioma con el que hablas al micrófono">' + (S.lang === "es" ? "ES" : "EN") + '<small>' + (S.lang === "es" ? "español" : "inglés") + '</small></button></div>' : '')
-   + '<p class="cv-lbl" id="cv-note">' + (micOk ? "Toca el micrófono para hablar" : "Tu navegador no permite hablar aquí. Escribe tu mensaje.") + '</p>'
+   + '<p class="cv-lbl" id="cv-note">' + (micOk ? "Mantén presionado para hablar, o toca una vez" : "Tu navegador no permite hablar aquí. Escribe tu mensaje.") + '</p>'
    + '<form class="cv-row" id="cv-form" autocomplete="off"' + (micOk ? ' hidden' : '') + '>'
    + '<input class="cv-in" id="cv-in" type="text" maxlength="' + MAX_CHARS + '" placeholder="Write in English…" aria-label="Tu mensaje">'
    + '<button type="submit" class="cv-send" id="cv-send" aria-label="Enviar">' + IC.send + '</button></form>'
@@ -453,12 +483,17 @@
   els.stage = document.getElementById("cv-stage"); els.wa = document.getElementById("cv-wa"); els.wb = document.getElementById("cv-wb");
   els.state = document.getElementById("cv-state"); els.cap = document.getElementById("cv-cap");
   els.sug = document.getElementById("cv-sug"); els.sugt = document.getElementById("cv-sugt");
+  els.tt = document.getElementById("cv-tt"); els.timer = document.getElementById("cv-timer");
+  els.in.addEventListener("input", function () { if (window.EvoClips) window.EvoClips.actividad(); });
+  if (window.EvoClips && els.stage.classList.contains("has-clips")) window.EvoClips.activar(S.char, els.stage); else if (window.EvoClips) window.EvoClips.destruir();
+  clearInterval(S.relojId); S.relojId = setInterval(relojTick, 1000); relojTick();
   els.form.addEventListener("submit", function (e) { e.preventDefault(); enviar(els.in.value); });
   S.msgs.forEach(function (m) { pintar(m); });
   var ult = S.msgs.filter(function (m) { return m.r === "bot"; }).pop(); if (ult) caption(ult.t);
   pose(S.estado === "talk" ? "idle" : S.estado);
   mostrarSug(S.sugerencia);
   els.msgs.scrollTop = els.msgs.scrollHeight;
+  if (!S.saludado) { S.saludado = true; setTimeout(function () { if (window.EvoClips) window.EvoClips.gesto("saludo"); }, 500); }
  }
 
  var ETIQ = { idle: "En línea", think: "Pensando…", talk: "Hablando", listen: "Te escucho" };
@@ -466,6 +501,15 @@
   var p = pj(); S.estado = estado;
   if (els.stage) els.stage.setAttribute("data-estado", estado);
   if (els.state) els.state.textContent = ETIQ[estado] || "En línea";
+  if (window.EvoClips && window.EvoClips.activo()) {
+   window.EvoClips.estado(estado === "happy" ? "idle" : estado);
+   if (estado === "idle" && S.pend) { var g = S.pend; S.pend = ""; setTimeout(function () { if (S.estado === "idle" && window.EvoClips) window.EvoClips.gesto(g); }, 500); }
+  }
+  if (els.msgs) {
+   var bs = els.msgs.querySelectorAll(".cv-m.bot");
+   for (var bi = 0; bi < bs.length; bi++) bs[bi].classList.remove("hab");
+   if (estado === "talk" && bs.length) bs[bs.length - 1].classList.add("hab");
+  }
   if (!p.poses || !els.wa) return;
   var img = p.poses[estado === "think" ? "think" : estado === "happy" ? "happy" : (estado === "talk" && !p.jaw) ? "talk" : "idle"];
   var on = els.wa.classList.contains("on") ? els.wa : els.wb, off = on === els.wa ? els.wb : els.wa;
@@ -628,13 +672,16 @@
     sumarUso();
     var p = parsear(r.text);
     if (p.mem) S.mem = p.mem;
+    var subio = !!(p.step && p.step > (S.paso || 1));
     if (p.step) avanzarGuiada(p.step);
+    if (!p.fix) S.buenos = (S.buenos || 0) + 1;
+    S.pend = p.fix ? "animo" : (subio || (S.buenos % 3 === 0) ? "celebra" : "");
     S.hist.push({ role: "model", parts: [{ text: ("<say>" + p.say + "</say>").slice(0, 560) }] });
     if (p.fix) { mine.fix = p.fix; pintarFix(mine); }
     var bot = { r: "bot", t: p.say, es: "", verEs: false };
     S.msgs.push(bot); pintar(bot); caption(p.say);
     mostrarSug(p.tr);
-    if (S.hablar) hablar(p.say); else pose(p.fix ? "idle" : "happy");
+    if (S.hablar) hablar(p.say); else pose(p.fix || S.pend ? "idle" : "happy");
   } else {
     S.hist.pop();
     pose("idle");
@@ -646,7 +693,7 @@
   }
   S.busy = false; els.send.disabled = false; if (els.mic) els.mic.disabled = false;
   if (els.form && !els.form.hidden) els.in.focus();
-  else if (els.mic) nota("Toca el micrófono para hablar");
+  else if (els.mic) nota("Mantén presionado para hablar, o toca una vez");
  }
 
 function recToggle() {
@@ -686,6 +733,7 @@ function recToggle() {
    if (els.mic) { els.mic.classList.remove("rec"); els.mic.setAttribute("aria-label", "Toca para hablar"); }
    if (S.estado === "listen") pose("idle");
    var t = acumulado.trim();
+   if (S.descartar) { S.descartar = false; if (els.live) els.live.textContent = ""; if (els.in) els.in.value = ""; nota("Cancelado. Mantén el micrófono para hablar otra vez."); return; }
    if (t) { if (els.live) els.live.textContent = ""; enviar(t); nota(""); }
    else { if (els.live) els.live.textContent = ""; nota(fallos ? "No te escuché bien. Toca el micrófono e intenta de nuevo." : "No te escuché. Toca el micrófono y habla."); }
   }
@@ -722,6 +770,8 @@ function recToggle() {
   }
   var p = pj(), n = nombreAlumno();
   S.tema = tema; S.hist = []; S.sugerencia = ""; S.busy = false; S.mem = ""; S.paso = 1; S.guiadaFin = false; S.xpGuiada = 0;
+  S.t0 = Date.now(); S.limite = 300000; S.saludado = false; S.pend = ""; S.buenos = 0; S.finAbierto = false;
+  try { if (window.EvoClips) window.EvoClips.precargar(S.char); } catch (e) {}
   if (tema && tema.guiada) S.mem = "Level: " + tema.guiada.lv + ";";
   var open = tema ? tema.open : "Hi" + (n ? ", " + n : "") + "! I'm " + p.nombre + ". What do you want to talk about today? Anything you like!";
   var es = tema ? tema.es : "¡Hola" + (n ? ", " + n : "") + "! Soy " + p.nombre + ". ¿De qué quieres hablar hoy? ¡Lo que quieras!";
@@ -729,6 +779,110 @@ function recToggle() {
   var viejo = document.getElementById("cv-chat"); if (viejo) viejo.remove();
   if (location.hash === "#/conversar/chat") window.dispatchEvent(new Event("hashchange")); else location.hash = "#/conversar/chat";
  }
+
+ /* ---------- reloj de la sesión y resumen final ---------- */
+ function fmtReloj(ms) { var s = Math.max(0, Math.ceil(ms / 1000)), m = Math.floor(s / 60); return m + ":" + (s % 60 < 10 ? "0" : "") + (s % 60); }
+ function relojTick() {
+  if (!els.tt || !document.getElementById("cv-chat")) { clearInterval(S.relojId); return; }
+  var resta = (S.limite || 300000) - (Date.now() - (S.t0 || Date.now()));
+  els.tt.textContent = fmtReloj(resta);
+  if (els.timer) els.timer.classList.toggle("low", resta <= 30000);
+  if (resta <= 0 && !S.finAbierto && !S.busy && !S.recCtl && !S.rec) mostrarFin(true);
+ }
+ function rachaActual() { try { return (typeof PROG !== "undefined" && PROG && PROG.streak) || 0; } catch (e) { return 0; } }
+ function mostrarFin(auto) {
+  if (S.finAbierto || !els.chat || !els.stage) return;
+  S.finAbierto = true;
+  try { if (S.recCtl) { var rc = S.recCtl; S.recCtl = null; (rc.cancel || rc.stop)(); } if (S.rec) { S.descartar = true; S.manual = true; S.rec.stop(); } } catch (e) {}
+  try { if (window.speechSynthesis) window.speechSynthesis.cancel(); if (window.__sayAu) { window.__sayAu.pause(); window.__sayAu = null; } } catch (e) {}
+  var mias = S.msgs.filter(function (m) { return m.r === "me"; });
+  var palabras = mias.reduce(function (a, m) { return a + (String(m.t).trim().split(/\s+/).filter(Boolean).length); }, 0);
+  var minutos = Math.max(1, Math.round((Date.now() - (S.t0 || Date.now())) / 60000));
+  var n = nombreAlumno(), p = pj(), hablo = mias.length >= 2;
+  var racha = rachaActual();
+  var d = document.createElement("div"); d.className = "cv-fin"; d.id = "cv-fin"; d.setAttribute("role", "dialog"); d.setAttribute("aria-modal", "true"); d.setAttribute("aria-labelledby", "cv-fin-t");
+  d.style.top = els.stage.offsetHeight + "px";
+  d.innerHTML = '<div class="cv-fin-card">'
+   + '<h2 id="cv-fin-t">' + (hablo ? "¡Buen trabajo" + (n ? ", " + esc(n) : "") + "!" : (auto ? "¡Se acabó el tiempo!" : "Sesión terminada")) + '</h2>'
+   + '<small>' + (hablo ? "Practicaste con " + esc(p.nombre) + " durante " + minutos + (minutos === 1 ? " minuto" : " minutos") : "Todavía no hablaste mucho. ¡Inténtalo otra vez!") + '</small>'
+   + '<div class="cv-fin-s"><div><b>' + mias.length + '</b><span>mensajes</span></div><div><b>' + palabras + '</b><span>palabras</span></div>'
+   + (racha ? '<div><b><img src="fx-flame-on.webp" alt="">' + racha + '</b><span>' + (racha === 1 ? "día de racha" : "días de racha") + '</span></div></div>' : '<div><b>' + minutos + '</b><span>' + (minutos === 1 ? "minuto" : "minutos") + '</span></div></div>')
+   + (hablo ? '<p class="cv-fin-q">¿Cómo te fue hoy?</p><div class="cv-fin-st" role="group" aria-label="Califica tu práctica">'
+     + [1, 2, 3].map(function (i) { return '<button type="button" class="cv-star" data-cv="est" data-n="' + i + '" aria-label="' + i + (i === 1 ? " estrella" : " estrellas") + '">★</button>'; }).join("") + '</div>' : '')
+   + '<button type="button" class="cv-fin-b main" data-cv="mas">Seguir 5 minutos más</button>'
+   + '<button type="button" class="cv-fin-b" data-cv="salir">Salir</button></div>';
+  els.chat.appendChild(d);
+  if (window.EvoClips) window.EvoClips.gesto(hablo ? "celebra" : "adios");
+  var b = d.querySelector(".cv-fin-b.main"); if (b) b.focus({ preventScroll: true });
+ }
+ function cerrarFin(seguir) {
+  var d = document.getElementById("cv-fin"); if (d) d.remove();
+  S.finAbierto = false;
+  if (seguir) { S.limite = (S.limite || 300000) + 300000; relojTick(); }
+ }
+ function guardarEstrellas(n) {
+  try {
+   var u = window.LoginOnboarding && window.LoginOnboarding.usuarioActual && window.LoginOnboarding.usuarioActual();
+   var k = "evoConvEstrellas:" + ((u && u.usuario) || "anon"), a = JSON.parse(localStorage.getItem(k) || "[]");
+   a.push({ t: Date.now(), n: n, tema: S.tema ? S.tema.id : "libre", guia: S.char }); localStorage.setItem(k, JSON.stringify(a.slice(-60)));
+  } catch (e) {}
+ }
+
+ /* ---------- micrófono: mantén presionado para hablar ---------- */
+ // Toque corto = como siempre (toca, habla, toca). Mantener = habla y suelta para enviar.
+ // Desliza a la izquierda para cancelar o hacia arriba para dejarlo grabando.
+ var HOLD = { t: 0, st: "", x0: 0, y0: 0, zona: "" };
+ function grabando() { return !!(S.recCtl || S.rec); }
+ function descartarGrab() {
+  S.descartar = true;
+  try {
+   if (S.recCtl) { var c = S.recCtl; S.recCtl = null; if (c.cancel) c.cancel(); else c.stop(); S.descartar = false; }
+   else if (S.rec) { S.manual = true; S.rec.stop(); }
+  } catch (e) {}
+  if (els.mic) { els.mic.classList.remove("rec", "hold", "cancel", "lock"); els.mic.setAttribute("aria-label", "Toca para hablar"); }
+  if (els.live) els.live.textContent = "";
+  if (S.estado === "listen") pose("idle");
+  nota("Cancelado. Mantén el micrófono para hablar otra vez.");
+ }
+ function holdZona(x, y) { var dx = x - HOLD.x0, dy = y - HOLD.y0; return dx < -70 ? "cancel" : (dy < -70 ? "lock" : ""); }
+ document.addEventListener("pointerdown", function (e) {
+  var m = e.target.closest && e.target.closest("#cv-mic");
+  if (!m || m.disabled || S.busy || grabando()) return;
+  HOLD.x0 = e.clientX; HOLD.y0 = e.clientY; HOLD.st = "espera"; HOLD.zona = "";
+  clearTimeout(HOLD.t);
+  HOLD.t = setTimeout(function () {
+   if (HOLD.st !== "espera") return;
+   HOLD.st = "hold"; S.noClick = true;
+   micToggle();
+   if (!grabando()) { HOLD.st = ""; return; }
+   m.classList.add("hold"); nota("Suelta para enviar · ← desliza para cancelar · ↑ para dejarlo grabando");
+   try { if (navigator.vibrate) navigator.vibrate(12); } catch (er) {}
+  }, 320);
+ });
+ document.addEventListener("pointermove", function (e) {
+  if (HOLD.st !== "hold" || !els.mic) return;
+  var z = holdZona(e.clientX, e.clientY);
+  if (z === HOLD.zona) return;
+  HOLD.zona = z;
+  els.mic.classList.toggle("cancel", z === "cancel"); els.mic.classList.toggle("lock", z === "lock");
+  nota(z === "cancel" ? "Suelta para cancelar" : z === "lock" ? "Suelta para dejarlo grabando" : "Suelta para enviar · ← cancelar · ↑ fijar");
+ });
+ function holdFin(e) {
+  clearTimeout(HOLD.t);
+  var st = HOLD.st; HOLD.st = "";
+  if (st !== "hold") return;
+  setTimeout(function () { S.noClick = false; }, 450);
+  if (!els.mic) return;
+  els.mic.classList.remove("hold");
+  if (!grabando()) { els.mic.classList.remove("cancel", "lock"); return; }
+  var z = e && e.type === "pointercancel" ? "lock" : (e ? holdZona(e.clientX, e.clientY) : HOLD.zona);
+  if (z === "cancel") descartarGrab();
+  else if (z === "lock") { els.mic.classList.remove("cancel"); els.mic.classList.add("lock"); nota("Grabando… toca el micrófono para enviar"); }
+  else { els.mic.classList.remove("cancel", "lock"); micToggle(); }
+ }
+ document.addEventListener("pointerup", holdFin);
+ document.addEventListener("pointercancel", holdFin);
+ document.addEventListener("contextmenu", function (e) { if (e.target.closest && e.target.closest("#cv-mic")) e.preventDefault(); });
 
  /* ---------- eventos ---------- */
  document.addEventListener("click", function (e) {
@@ -742,7 +896,10 @@ function recToggle() {
   else if (a === "salir") { try { S.manual = true; if (S.rec) S.rec.stop(); var rc = S.recCtl; S.recCtl = null; if (rc) rc.stop(); if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (er) {} location.hash = "#/conversar"; }
   else if (a === "nueva") { empezar(S.tema ? S.tema.id : ""); }
   else if (a === "voz") { S.hablar = !S.hablar; x.classList.toggle("on", S.hablar); x.setAttribute("aria-pressed", S.hablar); if (!S.hablar) { try { window.speechSynthesis && window.speechSynthesis.cancel(); } catch (er) {} } }
-  else if (a === "mic") micToggle();
+  else if (a === "mic") { if (S.noClick) return; micToggle(); if (els.mic) els.mic.classList.remove("lock", "cancel"); }
+  else if (a === "fin") mostrarFin(false);
+  else if (a === "mas") cerrarFin(true);
+  else if (a === "est") { var nn = parseInt(x.dataset.n, 10) || 0; var ss = document.querySelectorAll(".cv-star"); for (var si = 0; si < ss.length; si++) ss[si].classList.toggle("on", si < nn); guardarEstrellas(nn); }
   else if (a === "lang") {
    S.lang = S.lang === "es" ? "en" : "es"; try { localStorage.setItem("evoConvLang", S.lang); } catch (er) {}
    x.classList.toggle("es", S.lang === "es"); x.firstChild.nodeValue = S.lang === "es" ? "ES" : "EN"; x.querySelector("small").textContent = S.lang === "es" ? "español" : "inglés";
@@ -756,6 +913,7 @@ function recToggle() {
  window.addEventListener("hashchange", function () {
   if (location.hash !== "#/conversar/chat") {
    var c = document.getElementById("cv-chat"); if (c) c.remove();
+   clearInterval(S.relojId); S.finAbierto = false; if (window.EvoClips) window.EvoClips.destruir();
    try { S.manual = true; if (S.rec) S.rec.stop(); var rc2 = S.recCtl; S.recCtl = null; if (rc2) rc2.stop(); } catch (e) {}
   }
  });
