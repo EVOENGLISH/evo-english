@@ -18,8 +18,7 @@
      - Sin datos inventados: el número de racha sale de PROG.streak.
    Para apagarlo sin tocar código:  localStorage.setItem("evoRachaClip","off")
 
-   Para sumar a LEVA basta con agregar sus 4 videos (racha-leva-*.mp4 y .jpg)
-   y llenar el bloque "leva" de CLIPS (abajo).
+   Cada alumno ve los clips del guía que eligió (Levo o Leva).
    ========================================================================== */
 (function () {
  "use strict";
@@ -31,7 +30,12 @@
    varios:     { v: "racha-levo-varios-dias.mp4", p: "racha-levo-varios-dias.jpg" },
    perdida:    { v: "racha-levo-perdida.mp4",     p: "racha-levo-perdida.jpg" }
   },
-  leva: null /* pendiente: cuando existan los de Leva, van aquí con la misma forma */
+  leva: {
+   por_perder: { v: "racha-leva-por-perder.mp4", p: "racha-leva-por-perder.jpg" },
+   pocos:      { v: "racha-leva-pocos-dias.mp4",  p: "racha-leva-pocos-dias.jpg" },
+   varios:     { v: "racha-leva-varios-dias.mp4", p: "racha-leva-varios-dias.jpg" },
+   perdida:    { v: "racha-leva-perdida.mp4",     p: "racha-leva-perdida.jpg" }
+  }
  };
 
  var reducir = false;
@@ -48,9 +52,12 @@
   try { var u = window.LoginOnboarding && window.LoginOnboarding.usuarioActual && window.LoginOnboarding.usuarioActual(); return (u && u.usuario) || "anon"; } catch (e) { return "anon"; }
  }
  function guia() {
-  /* hoy solo existe Levo; cuando haya clips de Leva se lee aquí el guía elegido */
+  /* el guía que eligió el alumno (Levo o Leva); si no hay, Levo */
   if (!CLIPS.leva) return "levo";
-  try { return /leva/i.test(localStorage.getItem("evoGuia:" + usuario()) || "") ? "leva" : "levo"; } catch (e) { return "levo"; }
+  try {
+   var g = (window.EvoGuia && window.EvoGuia.get && window.EvoGuia.get()) || localStorage.getItem("evoGuia:" + usuario()) || "";
+   return /leva/i.test(g) ? "leva" : "levo";
+  } catch (e) { return "levo"; }
  }
  function visto(k) { try { return sessionStorage.getItem("evoRachaVisto:" + k) === "1"; } catch (e) { return false; } }
  function marcar(k) { try { sessionStorage.setItem("evoRachaVisto:" + k, "1"); } catch (e) {} }
@@ -164,7 +171,7 @@
   setTimeout(function () { if (!fin) go.classList.add("show"); }, 6500); /* por si el video se atora */
 
   function sonido() {
-   var b = document.createElement("button"); b.type = "button"; b.className = "rc-snd"; b.textContent = "🔊 Toca para oír a Levo";
+   var b = document.createElement("button"); b.type = "button"; b.className = "rc-snd"; b.textContent = "🔊 Toca para oír";
    b.addEventListener("click", function (ev) { ev.stopPropagation(); v.muted = false; try { v.currentTime = 0; v.play(); } catch (er) {} if (b.parentNode) b.parentNode.removeChild(b); });
    card.appendChild(b);
   }
@@ -182,7 +189,7 @@
   if (reducir || ahorro()) {
    /* sin arranque automático: foto + botón de play */
    clearTimeout(corte); listo = true;
-   var pb = document.createElement("button"); pb.type = "button"; pb.className = "rc-play"; pb.setAttribute("aria-label", "Ver el mensaje de Levo"); pb.textContent = "▶";
+   var pb = document.createElement("button"); pb.type = "button"; pb.className = "rc-play"; pb.setAttribute("aria-label", "Ver el mensaje de tu guía"); pb.textContent = "▶";
    pb.addEventListener("click", function (ev) { ev.stopPropagation(); if (pb.parentNode) pb.parentNode.removeChild(pb); arrancar(); });
    card.appendChild(pb);
    go.classList.add("show");
