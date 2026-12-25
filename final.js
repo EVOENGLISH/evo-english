@@ -223,7 +223,9 @@
     btn(leva ? "Mantén tu racha, hermana" : "Mantén tu racha, bro", final) + '</section>';
   }
   html += '</div>';
-  setTimeout(function () { iniciar(id, tarjetas); }, 50);
+  /* clip de racha de LEVO: sale justo al terminar la lección, y al cerrarse empiezan las pantallas de siempre */
+  var arrancar = function () { iniciar(id, tarjetas); };
+  if (window.EvoRachaClip && window.EvoRachaClip.antes) window.EvoRachaClip.antes(arrancar); else setTimeout(arrancar, 50);
   return html;
  }
 
