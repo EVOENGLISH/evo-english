@@ -7,7 +7,7 @@
    ========================================================================== */
 "use strict";
 
-var PRECIO_CENTAVOS = 1000; // PRUEBA: $10 MXN (antes 5900). Stripe MXN exige mínimo $10.
+var PRECIO_CENTAVOS = 5900; // $59 MXN al mes (precio real de lanzamiento)
 var NOMBRE_PLAN = "EVO ENGLISH — Plan mensual";
 
 module.exports = async function handler(req, res) {
